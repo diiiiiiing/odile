@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend+Giga&family=Lexend+Zetta&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="closed/orb.css?v=2">
 <link rel="preconnect" href="https://cdn.sanity.io" crossorigin>
 <link rel="preconnect" href="https://zgrgr7sj.api.sanity.io" crossorigin>
 <style>
@@ -29,9 +30,11 @@
        five across; three across for film stills. Every picture takes its
        column's full width at its own proportions: never cropped, never
        narrower than its neighbours
-     · every line of text that isn't a grid sits on the bottom: the index,
-       the infos, a project's line and the overview's hover line all end a
-       margin above the bottom edge, on the same baseline; rows step by 40 */
+     · lists (projects, infos) hang from the top, across the whole width, on
+       four columns: the margin · one cell in (284) · the centre · the right
+       edge; a project's line and the gallery's hover line sit at the bottom,
+       on the first three; rows step by 40
+     · nothing scrolls but a grid that outgrows the window */
   :root{
     --u:calc(100vw / 1920);
     --fs:clamp(8.5px,calc(12 * var(--u)),13px);
@@ -74,9 +77,18 @@
      what scrolls passes cleanly under them */
   body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(2 * var(--m) + var(--fl));background:#fff;z-index:55;pointer-events:none;}
   #band{position:fixed;left:0;right:0;bottom:0;height:calc(2 * var(--m) + var(--fs));background:#fff;z-index:28;pointer-events:none;display:none;}
-  body[data-view=overview] #band,body[data-view=project] #band{display:block;}
+  body[data-view=gallery] #band,body[data-view=project] #band{display:block;}
   /* while a picture is enlarged the page under it holds still */
   html.locked{overflow:hidden;}
+
+  /* ── LOADING — the Siri (work2's, the closed page's orb) on white for
+     three seconds, then the site shows through ── */
+  #loader{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:#fff;
+    transition:opacity .8s var(--ease);}
+  #loader.out{opacity:0;pointer-events:none;}
+  #loader .orb-stage{position:relative;width:150px;height:150px;}
+  #loader .orb{position:absolute;inset:0;animation:orb-in .8s ease both;}
+  @keyframes orb-in{from{opacity:0}to{opacity:1}}
 
   /* ── VIEWS ── only the open one is on the page; it rises in as the last
      one fades out */
@@ -95,6 +107,9 @@
   .line>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .line>span:nth-child(2){padding-right:1.5em;}
   .line>span:last-child{text-align:right;}
+  /* the lists' row: four columns across the page */
+  .line.l4{width:100%;padding:0 var(--m);grid-template-columns:calc(var(--c2) - var(--m)) calc(var(--mid) - var(--c2)) minmax(0,1fr) auto;}
+  .line.l4>span:nth-child(3){padding-right:1.5em;}
   .hoverlabel{position:fixed;left:0;bottom:var(--m);z-index:40;opacity:0;transition:opacity .35s var(--ease);pointer-events:none;}
   .hoverlabel.on{opacity:1;}
 
@@ -111,40 +126,37 @@
   .mason.hovering .tile{opacity:var(--fade);}
   .mason.hovering .tile.lit{opacity:1;}
 
-  /* ── OVERVIEW · GALLERY — grids from y=285, a gap at the end ── */
-  #overview,#gallery{padding:var(--top) 0 var(--gap);}
-  /* ── INDEX · INFOS — lists set on the bottom of the window, the last line
-     a margin up, where a project's line sits; a page only if they outgrow it */
-  #index.on,#infos.on{display:flex;flex-direction:column;justify-content:flex-end;min-height:100svh;
-    padding:calc(2 * var(--m) + var(--fl) + var(--step)) 0 var(--m);}
-  #index .line:last-child,#infos #cv>.line:last-child{height:auto;min-height:0;}
+  /* ── GALLERY — the grid from y=285, a gap at the end ── */
+  #gallery{padding:var(--top) 0 var(--gap);}
+  /* ── PROJECTS · INFOS — lists from y=153, one window high: no scrolling */
+  #projects,#infos{padding:var(--label) 0 var(--m);}
+  .head{opacity:var(--mute);}
 
-  /* ── INDEX ── */
-  #index .rows{display:flex;flex-direction:column;}
-  #index .line{height:var(--step);align-items:start;transition:opacity .45s var(--ease);}
-  #index .rows.hovering .line{opacity:var(--fade);}
-  #index .rows.hovering .line.near{opacity:var(--mute);}
-  #index .rows.hovering .line.lit{opacity:1;}
-  /* the project under the pointer, large: the grid's last three columns,
-     the window's full height, against the right edge — over the list and
-     the header band, under the nav */
-  #preview{position:fixed;right:0;top:0;bottom:0;width:calc(3 * var(--cell) + 2 * var(--gap));
-    z-index:58;pointer-events:none;}
-  #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right center;
+  /* ── PROJECTS ── */
+  #projects .rows{display:flex;flex-direction:column;}
+  #projects .line{height:var(--step);align-items:start;transition:opacity .45s var(--ease);}
+  #projects .rows.hovering .line{opacity:var(--fade);}
+  #projects .rows.hovering .line.near{opacity:var(--mute);}
+  #projects .rows.hovering .line.lit{opacity:1;}
+  /* the project under the pointer, in the middle of the window, large, over
+     the list (cut-out PNGs will sit straight on the text) — under the nav */
+  #preview{position:fixed;left:50%;top:50%;width:calc(3 * var(--cell) + 2 * var(--gap));height:min(72svh,calc(760 * var(--u)));
+    transform:translate(-50%,-50%);z-index:58;pointer-events:none;}
+  #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;
     opacity:0;transition:opacity .45s var(--ease);}
   #preview>.in{opacity:1;}
   #preview>.out{opacity:0!important;}
 
-  /* ── INFOS ── the index's rows, holding the CV */
+  /* ── INFOS ── the projects' rows, holding the CV */
   #infos .line{min-height:var(--step);align-items:start;}
   #infos .line>span{white-space:normal;}
-  #infos .line .wrap{grid-column:2 / span 2;line-height:1.5;}
+  #infos .line .wrap{grid-column:2 / span 3;line-height:1.5;}
   #infos .gapline{height:var(--step);}
   #infos .lc{text-transform:none;}
 
   /* ── PROJECT ── a film alone in the middle, or the project's grid */
   #project .stage{min-height:100svh;display:flex;align-items:center;justify-content:center;
-    padding:var(--top) 0 calc(var(--top) * .75);transition:opacity .5s var(--ease),transform .7s var(--ease);}
+    padding:var(--label) 0 calc(2 * var(--m) + var(--fs) + var(--step));transition:opacity .5s var(--ease),transform .7s var(--ease);}
   #project.texting .stage{opacity:var(--fade);}
   .film{display:flex;align-items:center;justify-content:center;width:100%;}
   .film video{max-width:calc(682 * var(--u));max-height:calc(511 * var(--u));width:auto;height:auto;cursor:pointer;
@@ -187,10 +199,17 @@
     .mason.wide .col{flex-basis:100%;}
     .line{width:100%;padding-right:var(--m);grid-template-columns:minmax(0,1fr) auto;row-gap:9px;column-gap:16px;align-content:start;}
     #band{height:84px;}
-    body[data-view=overview] #band{display:none;}
+    body[data-view=gallery] #band{display:none;}
     .line>span:nth-child(2){grid-column:1;grid-row:2;padding:0;}
     .line>span:nth-child(3){grid-column:2;grid-row:1;}
     #infos .line .wrap{grid-column:1 / span 2;}
+    .line.l4{grid-template-columns:minmax(0,1fr) auto;}
+    .line.l4>span:nth-child(1){grid-column:1;grid-row:1;}
+    .line.l4>span:nth-child(4){grid-column:2;grid-row:1;}
+    .line.l4>span:nth-child(2){grid-column:1;grid-row:2;}
+    .line.l4>span:nth-child(3){grid-column:2;grid-row:2;padding:0;text-align:right;}
+    .line.l4.head{display:none;}
+    #projects,#infos{padding-top:92px;}
     .hoverlabel,#preview{display:none;}
     .film video{max-width:calc(100vw - 2 * var(--m));max-height:55vh;}
     .barline{bottom:calc(var(--m) + 30px);right:0;}
@@ -203,21 +222,112 @@
 </head>
 <body>
 
-<a id="logo" class="cap hl" href="#overview">D-ng.xyz</a>
+<a id="logo" class="cap hl" href="#gallery">D-ng.xyz</a>
 <nav id="nav" class="tc">
-  <a class="cap hl" href="#overview" data-to="overview">Overview</a>
-  <a class="cap hl" href="#index" data-to="index">Index</a>
   <a class="cap hl" href="#gallery" data-to="gallery">Gallery</a>
+  <a class="cap hl" href="#projects" data-to="projects">Projects</a>
   <a class="cap hl" href="#infos" data-to="infos">Infos</a>
 </nav>
 
+<div id="loader"><div class="orb-stage"><div class="orb">
+  <div class="orb-shadow" aria-hidden="true" style="left:50%;top:50%;translate:-50% -50%;"><img src="closed/orb-shadow.svg" alt=""></div>
+  <div class="siri m125-43180" aria-hidden="true">
+    <!-- every layer, seen through the glass (#orb-glass) -->
+    <div class="orb-under">
+      <!-- base disc -->
+      <div class="ab m125-43381" style="left:0;top:0;width:150px;height:150px;"><img class="fill" src="closed/orb-base.svg" alt=""></div>
+      <!-- ying (exclusion, as in Figma) -->
+      <div class="ab t3d" style="mix-blend-mode:exclusion;height:150px;inset:0 0.91% 0 24.9%;width:111.28121185302734px;overflow:visible;">
+        <div style="position:relative;width:100%;height:100%;opacity:.75;transform-origin:37.194px 75px;transform:translateZ(-2.594px);">
+          <div class="ab ctr cq" style="inset:0 calc(0.91% - 1.02px) 0 calc(24.9% - 27.71px);">
+            <div style="flex:none;width:100cqw;height:100cqh;rotate:180deg;position:relative;"><img class="fill" src="closed/orb-ying.svg" alt=""></div>
+          </div>
+          <div class="ab ctr cq" style="inset:19% calc(43.76% + 15.57px) 67.76% calc(43.16% - 20.64px);">
+            <div style="flex:none;width:100cqw;height:100cqh;rotate:180deg;position:relative;"><img class="fill" src="closed/orb-ying-dot.svg" alt=""></div>
+          </div>
+        </div>
+      </div>
+      <!-- yang (exclusion) -->
+      <div class="ab t3d cq" style="mix-blend-mode:exclusion;height:152.05886840820312px;inset:-0.19% -1.12% -1.18% -1.67%;width:154.1819305419922px;overflow:visible;">
+        <div class="ctr t3d" style="position:relative;width:100%;height:100%;">
+          <div class="t3d" style="flex:none;width:154.1819305419922px;height:152.05886840820312px;rotate:180deg;">
+            <div style="position:relative;width:100%;height:100%;transform-origin:37.133px 73.617px;transform:translateZ(-0.865px);">
+              <div style="width:154.1819305419922px;height:152.05886840820312px;transform-origin:0 0;transform:matrix(-1,0,0,-1,154.1819305419922,152.05886840820312);">
+                <div class="ab" style="inset:calc(-0.19% + 0.29px) calc(-1.12% + 1.72px) calc(-1.18% + 1.8px) calc(-1.67% + 2.58px);"><img class="fill" src="closed/orb-yang.svg" alt=""></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- intersect -->
+      <div class="ab ctr t3d cq" style="inset:33.24px 31.16px 6.61px 7.86px;">
+        <div class="t3d" style="flex:none;width:hypot(58.2667cqw,44.3882cqh);height:hypot(-41.7333cqw,55.6118cqh);transform:matrix(cos(atan2(44.3882cqh,58.2667cqw)),cos(atan2(58.2667cqw,44.3882cqh)),cos(atan2(55.6118cqh,-41.7333cqw)),cos(atan2(-41.7333cqw,55.6118cqh)),0,0);">
+          <div class="m125-43693" style="position:relative;width:100%;height:100%;"><img class="fill" src="closed/orb-intersect.svg" alt=""></div>
+        </div>
+      </div>
+      <!-- blue, right -->
+      <div class="ab ctr t3d cq" style="inset:33.18px 8.45px 30.29px 43.87px;">
+        <div class="t3d" style="flex:none;width:hypot(0.472582cqw,99.3971cqh);height:hypot(-99.5274cqw,0.602939cqh);transform:matrix(cos(atan2(99.3971cqh,0.472582cqw)),cos(atan2(0.472582cqw,99.3971cqh)),cos(atan2(0.602939cqh,-99.5274cqw)),cos(atan2(-99.5274cqw,0.602939cqh)),0,0);">
+          <div class="m125-43994" style="position:relative;width:100%;height:100%;"><img class="fill" src="closed/orb-blue-right.svg" alt=""></div>
+        </div>
+      </div>
+      <!-- green, left -->
+      <div class="ab ctr t3d cq" style="inset:17.65px 8.44px 25.88px 10.73px;">
+        <div class="t3d" style="flex:none;width:hypot(90.1272cqw,15.9915cqh);height:hypot(-9.87277cqw,84.0085cqh);transform:matrix(cos(atan2(15.9915cqh,90.1272cqw)),cos(atan2(90.1272cqw,15.9915cqh)),cos(atan2(84.0085cqh,-9.87277cqw)),cos(atan2(-9.87277cqw,84.0085cqh)),0,0);">
+          <div class="m125-44295" style="position:relative;width:100%;height:100%;"><img class="fill" src="closed/orb-green-left.svg" alt=""></div>
+        </div>
+      </div>
+      <!-- second intersect -->
+      <div class="ab m125-44596" style="inset:10.05px 26.69px 44.71px 26.72px;"><img class="fill" src="closed/orb-intersect-2.svg" alt=""></div>
+      <!-- red, vertical -->
+      <div class="ab ctr t3d" style="left:9.34px;top:34.03px;width:127.67px;height:77.207px;">
+        <div class="t3d" style="flex:none;transform:matrix(0.2531103193759918,0.9674374461174011,-0.9674374461174011,0.2531103193759918,0,0);">
+          <div class="m125-44897" style="position:relative;width:48.606px;height:119.251px;"><img class="fill" src="closed/orb-red-vertical.svg" alt=""></div>
+        </div>
+      </div>
+      <!-- green, horizontal -->
+      <div class="ab ctr t3d" style="left:16.05px;top:24.52px;width:123.11px;height:100.774px;">
+        <div class="t3d" style="flex:none;transform:matrix(0.5687589049339294,-0.8225043416023254,-0.8225043416023254,-0.5687589049339294,0,0);">
+          <div class="m125-45198" style="position:relative;width:36.449px;height:124.473px;"><img class="fill" src="closed/orb-green-horizontal.svg" alt=""></div>
+        </div>
+      </div>
+      <!-- the highlight: a white disc and its glow, blurred by the animation -->
+      <div class="ab t3d" style="left:42.13px;top:43.92px;width:68.07723236083984px;height:68.07723236083984px;overflow:visible;">
+        <div class="m125-45650" style="position:relative;width:100%;height:100%;">
+          <div class="glow m125-45801" style="left:0;top:0;width:68.077px;height:68.077px;"></div>
+          <div class="glow m125-45952" style="left:15.91px;top:13.84px;width:34.467px;height:34.467px;"></div>
+        </div>
+      </div>
+    </div>
+    <!-- rim (plus-darker) -->
+    <div class="ab" style="mix-blend-mode:plus-darker;left:50%;top:calc(50% - 0.14px);translate:-50% -50%;width:150px;height:150.287px;"><img class="fill" src="closed/orb-rim.svg" alt=""></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="orb-glass" x="-10" y="-10" width="170" height="170" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+        <feImage x="0" y="0" width="150" height="150" preserveAspectRatio="none" result="lens"/>
+        <feFlood flood-color="rgb(128,128,128)" result="still"/>
+        <feComposite in="lens" in2="still" operator="over" result="map"/>
+        <feGaussianBlur in="SourceGraphic" stdDeviation=".8" result="frost"/>
+        <feDisplacementMap class="orb-disp" data-k="1.08" in="frost" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="dR"/>
+        <feDisplacementMap class="orb-disp" data-k="1" in="frost" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="dG"/>
+        <feDisplacementMap class="orb-disp" data-k=".92" in="frost" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="dB"/>
+        <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+        <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+        <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+        <feBlend in="r" in2="g" mode="screen" result="rg"/>
+        <feBlend in="rg" in2="b" mode="screen" result="glass"/>
+        <feComposite in="glass" in2="lens" operator="in" result="inside"/>
+        <feComposite in="SourceGraphic" in2="lens" operator="out" result="outside"/>
+        <feMerge><feMergeNode in="outside"/><feMergeNode in="inside"/></feMerge>
+      </filter>
+    </svg>
+  </div>
+  </div></div></div>
 <div id="band"></div>
 <div class="hoverlabel tc" id="hoverlabel"><div class="line"><span></span><span></span><span></span></div></div>
 
 <main>
-  <section class="view" id="overview" aria-label="Overview"><div class="mason rise" id="ovGrid"></div></section>
-  <section class="view" id="index" aria-label="Index"><div class="rows tc rise" id="rows"></div></section>
-  <section class="view" id="gallery" aria-label="Gallery"><div class="mason rise" id="galGrid"></div></section>
+  <section class="view" id="gallery" aria-label="Gallery"><div class="mason rise" id="ovGrid"></div></section>
+  <section class="view" id="projects" aria-label="Projects"><div class="rows tc rise" id="rows"></div></section>
   <section class="view" id="infos" aria-label="Infos"><div class="tc rise" id="cv"></div></section>
   <section class="view" id="project" aria-label="Project">
     <div class="stage rise" id="stage"></div>
@@ -248,7 +358,6 @@ const Q=`{
       _type=="mediaImage"=>{"url":image.asset->url,"ar":image.asset->metadata.dimensions.aspectRatio},
       _type=="mediaVideo"=>{"url":video.asset->url}}
   },
-  "gallery":*[_id=="workGallery"][0].media[]{_type,"url":asset->url,"ar":asset->metadata.dimensions.aspectRatio},
   "about":*[_id=="about"][0]
 }`;
 const $=s=>document.querySelector(s);
@@ -264,7 +373,7 @@ const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'
 const canHover=()=>matchMedia('(hover:hover) and (min-width:761px)').matches;
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return{};}};
-let P=[],GAL=[],ABOUT=null,GP=null;
+let P=[],ABOUT=null;
 /* the proportions of videos, once read, are remembered (images bring theirs) */
 const AR=recall('w3-ar');
 
@@ -272,7 +381,7 @@ function shape(p){
   const shown=(p.media||[]).filter(m=>m&&m.url&&!m.hidden).map(m=>({
     url:m.url,ar:m.ar||AR[m.url]||null,video:m._type==='mediaVideo'||m._type==='file'||isVid(m.url)}));
   return{
-    title:p.title||p.displayTitle||'Untitled',
+    title:p.title||p.displayTitle||'Untitled',year:p.year||'',
     client:plus(p.client||(p.displayTitle&&p.displayTitle!==p.title?p.displayTitle:'')),
     what:plus(word(p.subtitle||(p.tags||[]).filter(t=>!/^(commercial|personal)$/i.test(t)).join(' + '))),
     desc:(p.description||[]).filter(b=>b&&b._type==='block').map(b=>{
@@ -322,20 +431,35 @@ async function load(){
     const {result}=await r.json();
     P=(result.projects||[]).map(shape);
     const seen=new Set();P.forEach(p=>{let s=slug(p.title),b=s,n=2;while(seen.has(s))s=b+'-'+n++;seen.add(s);p.slug=s;p.base='#p/'+s;});
-    GAL=(result.gallery||[]).filter(m=>m&&m.url).map(m=>({url:m.url,ar:m.ar||AR[m.url]||null,video:m._type==='file'||isVid(m.url)}));
     ABOUT=result.about||null;
-    GP={isGal:true,base:'#gallery',slug:'gallery',title:'Gallery',client:'',what:'',media:GAL,stills:GAL};
   }catch(e){}
   build();route();
   (async()=>{for(const p of P)await ensureFilm(p);
-    /* films found on a first visit leave the overview */
-    const ov=$('#ovGrid'),keep=(ov._tiles||[]).filter(t=>!isFilm(t._it.m)||t._it.m===t._it.p.thumb);
+    /* films found on a first visit leave the gallery */
+    const ov=$('#ovGrid'),keep=(ov._tiles||[]).filter(t=>!isFilm(t._it.m));
     if(keep.length!==(ov._tiles||[]).length){ov._tiles.filter(t=>!keep.includes(t)).forEach(t=>t.remove());ov._tiles=keep;deal(ov);}
   })();
 }
 
 /* ── MEDIA ── */
-const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&v.closest('.view.on'))v.play().catch(()=>{});else v.pause();}),{threshold:.1});
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&v.closest('.view.on')&&!(LB&&v.closest('#stage')))v.play().catch(()=>{if(!v.muted)blocked(v);});else v.pause();}),{threshold:.1});
+
+/* ── SOUND — a video alone on its page (a film, the one video among a
+   project's pictures, an enlarged one) plays with its sound on. A browser
+   that won't let sound start before the visitor has touched the page gets
+   it muted, and the sound comes on with their first click ── */
+let armed=null;
+const stageSolo=()=>{const vs=stage.querySelectorAll('video');return vs.length===1?vs[0]:null;};
+const soundTarget=()=>LB?[...lb.querySelectorAll('.fig video')].pop()||null:state.view==='project'?stageSolo():null;
+function refreshSound(){if(LB)lbFill();else if(state.view==='project'&&cur)ctl();}
+function blocked(v){
+  v.muted=true;v.play().catch(()=>{});sound=false;refreshSound();
+  if(armed)return;
+  armed=e=>{armed=null;if(e.target.closest?.('#tSnd,#lSnd'))return;
+    const t=soundTarget();if(t){sound=true;t.muted=false;t.play().catch(()=>{});refreshSound();}};
+  addEventListener('pointerdown',armed,{once:true,capture:true});
+}
+function setSound(on){sound=on;const v=soundTarget();if(v){v.muted=!on;if(on)v.play().catch(()=>blocked(v));}refreshSound();}
 function replayVisible(){document.querySelectorAll('.view.on video').forEach(v=>{io.unobserve(v);io.observe(v);});}
 function mediaEl(m,w,eager){
   let el;
@@ -383,16 +507,17 @@ addEventListener('resize',relayout);
 function fill(lineEl,a,b,c){const s=lineEl.children;s[0].textContent=a;s[1].textContent=b;s[2].textContent=c;}
 const fillP=(lineEl,p)=>fill(lineEl,or(p.title),or(p.client),or(p.what));
 function lineHTML(a,b,c){return `<div class="line"><span>${a}</span><span>${b}</span><span>${c}</span></div>`;}
+const line4=(a,b,c,d,k='')=>`<div class="line l4 ${k}"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></div>`;
 const hoverLabel=$('#hoverlabel');
 
 /* ── BUILD ── */
 function build(){
-  /* OVERVIEW — every piece of every project (its films aside: they have
-     their own page), each project's thumbnail first; the projects spread
-     evenly through the grid, so a long one doesn't pile up at the end.
-     Hovering one lights its project, the rest step back */
+  /* GALLERY — every piece of every project (not the thumbnails: those are
+     for the project list; nor the films: they have their own page); the
+     projects spread evenly through the grid, so a long one doesn't pile up
+     at the end. Hovering one lights its project, the rest step back */
   const picks=P.flatMap(p=>{
-    const own=[p.thumb,...p.media.filter(m=>m.url!==p.thumb?.url&&!isFilm(m))].filter(Boolean);
+    const own=p.media.filter(m=>!isFilm(m));
     return own.map((m,k)=>({p,m,at:(k+.5)/own.length}));
   }).sort((a,b)=>a.at-b.at);
   const ov=$('#ovGrid');
@@ -406,49 +531,48 @@ function build(){
   });
   ov.addEventListener('pointerleave',()=>{ov.classList.remove('hovering');hoverLabel.classList.remove('on');});
 
-  /* INDEX — the row under the pointer stays black, its neighbours grey, the
-     rest step back; its project shows on the right, cross-fading */
-  const rows=$('#rows');rows.innerHTML='';
-  P.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line';a.dataset.i=i;
-    a.innerHTML=`<span>${esc(or(p.title))}</span><span>${esc(or(p.client))}</span><span>${esc(or(p.what))}</span>`;rows.appendChild(a);});
+  /* PROJECTS — the row under the pointer stays black, its neighbours grey,
+     the rest step back; its thumbnail comes up in the middle, over the list */
+  const rows=$('#rows');rows.innerHTML=line4('Project','Client','Discipline','Year','head');
+  P.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line l4';a.dataset.i=i;
+    a.innerHTML=`<span>${esc(or(p.title))}</span><span>${esc(or(p.client))}</span><span>${esc(or(p.what))}</span><span>${esc(or(p.year))}</span>`;rows.appendChild(a);});
   const prev=$('#preview');let curI=-1;
   const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>c.remove(),500);});
   rows.addEventListener('pointerover',e=>{
     const a=e.target.closest('.line');if(!a||!canHover())return;
     const i=+a.dataset.i;if(i===curI)return;curI=i;
     rows.classList.add('hovering');
-    rows.querySelectorAll('.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
+    rows.querySelectorAll('a.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
     const m=P[i].thumb||P[i].media[0];clearPrev();if(!m)return;
     const el=mediaEl(m,1200,true);prev.appendChild(el);if(el.tagName==='VIDEO')el.play().catch(()=>{});
   });
   rows.addEventListener('pointerleave',()=>{rows.classList.remove('hovering');curI=-1;clearPrev();});
 
-  /* GALLERY — the CMS's gallery in order; nothing fades, a click enlarges */
-  mason($('#galGrid'),GAL.map(m=>({m})),5,(t,it,i)=>{t.tabIndex=0;t.addEventListener('click',()=>go(`#gallery/${i+1}`));
-    t.addEventListener('keydown',e=>{if(e.key==='Enter')go(`#gallery/${i+1}`);});});
-
   buildInfos();
 }
 
 function buildInfos(){
+  /* the projects' list, holding the CV: same four columns, same steps,
+     a grey heading over each table */
   const d=ABOUT||{};const off=k=>!!d[k];
+  const link=(u,t)=>`<a class="hl" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
   let h='';
   const name=String(d.name||'Thomas Ding').replace(/\s*[—–-]\s*/,' ');
-  h+=lineHTML(esc(name),off('hideServices')?'None':esc(or(plus(d.services))),
-       off('hideLocation')?'None':`${esc(or(d.location))}${d.showTime?' <span id="clock"></span>':''}`);
+  h+=line4('Name','Services','Location',d.showTime?'Local Time':'','head');
+  h+=line4(esc(name),off('hideServices')?'None':esc(or(plus(d.services))),off('hideLocation')?'None':esc(or(d.location)),d.showTime?'<span id="clock"></span>':'');
   if(!off('hideCurrent')&&(d.currentText||d.currentPlace))
-    h+=lineHTML('Currently',`${esc((d.currentText||'').replace(/^currently\s*/i,''))} ${d.currentUrl?`<a class="hl" href="${esc(d.currentUrl)}" target="_blank" rel="noopener">${esc(d.currentPlace)}</a>`:esc(d.currentPlace||'')}`,'');
-  h+='<div class="gapline"></div>';
-  if(!off('hideExperiences'))(d.experiences||[]).filter(x=>x&&(x.company||x.role)).forEach(x=>{
-    const co=x.url?`<a class="hl" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.company)}</a>`:esc(or(x.company));
-    h+=lineHTML(esc(or([x.from,x.to].filter(Boolean).join(' — '))),co,esc(or(x.role)));
-  });
+    h+=line4('Currently',`${esc((d.currentText||'').replace(/^currently\s*/i,''))} ${d.currentUrl?link(d.currentUrl,d.currentPlace):esc(d.currentPlace||'')}`,'','');
+  const xp=off('hideExperiences')?[]:(d.experiences||[]).filter(x=>x&&(x.company||x.role));
+  if(xp.length){
+    h+='<div class="gapline"></div>'+line4('Experience','Role','','Years','head');
+    xp.forEach(x=>{h+=line4(x.url?link(x.url,x.company):esc(or(x.company)),esc(or(x.role)),'',esc(or([x.from,x.to].filter(Boolean).join(' — '))));});
+  }
   const cl=String(d.clients||'').split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
-  if(cl.length&&!off('hideClients')){h+='<div class="gapline"></div>';h+=`<div class="line"><span>Clients</span><span class="wrap">${cl.map(esc).join(' + ')}</span></div>`;}
+  if(cl.length&&!off('hideClients')){h+='<div class="gapline"></div>';h+=`<div class="line l4"><span>Clients</span><span class="wrap">${cl.map(esc).join(' + ')}</span></div>`;}
   h+='<div class="gapline"></div>';
   const ig=(d.instagram||'').replace(/^@/,'');
-  h+=lineHTML('Contact',d.email&&!off('hideEmail')?`<button class="hl lc" id="mail" data-email="${esc(d.email)}">${esc(d.email)}</button>`:'None',
-       ig&&!off('hideInstagram')?`<a class="hl" href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">Instagram</a>`:'None');
+  h+=line4('Contact',d.email&&!off('hideEmail')?`<button class="hl lc" id="mail" data-email="${esc(d.email)}">${esc(d.email)}</button>`:'None',
+       ig&&!off('hideInstagram')?`<a class="hl" href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">Instagram</a>`:'None','');
   $('#cv').innerHTML=h;
   const mail=$('#mail');
   if(mail)mail.addEventListener('click',()=>{navigator.clipboard?.writeText(mail.dataset.email);const t=mail.textContent;mail.textContent='Copied';setTimeout(()=>mail.textContent=t,1400);});
@@ -457,23 +581,24 @@ function buildInfos(){
 }
 
 /* ── PROJECT ── */
-let cur=null,mode='grid',sound=false,from='#overview';
+let cur=null,mode='grid',sound=true,from='#gallery';
 const stage=$('#stage'),pctl=$('#pctl'),ptext=$('#ptext');
 function renderProject(p,m){
-  cur=p;mode=m;
+  cur=p;mode=m;sound=true;
   $('#project').classList.remove('texting');
   fillP($('#plabel .line'),p);
   stage.innerHTML='';
   if(mode==='film'){
     const box=document.createElement('div');box.className='film';
-    const v=mediaEl(p.film,0,true);v.muted=!sound;v.autoplay=true;
-    v.addEventListener('click',()=>{sound=!sound;v.muted=!sound;ctl();});
+    const v=mediaEl(p.film,0,true);v.muted=false;
+    v.addEventListener('click',()=>setSound(!sound));
     box.appendChild(v);stage.appendChild(box);
   }else{
     const g=document.createElement('div');g.className='mason';stage.appendChild(g);
     /* a film's stills three across, wide; a project's pictures five across */
     mason(g,p.stills.map(m=>({m})),p.film?3:5,(t,it,i)=>{t.tabIndex=0;t.addEventListener('click',()=>go(`${p.base}/${i+1}`));
       t.addEventListener('keydown',e=>{if(e.key==='Enter')go(`${p.base}/${i+1}`);});});
+    const sv=stageSolo();if(sv)sv.muted=false;
   }
   let h='';
   if(p.desc.length)h+=`<div class="para">${p.desc.map(r=>`<p>${r.map(x=>x.href?`<a href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)).join('')}</p>`).join('')}</div>`;
@@ -488,13 +613,13 @@ const nextOf=p=>P[(P.indexOf(p)+1)%P.length];
 function ctl(){
   const p=cur;let h='';
   if(p.desc.length||p.credits.length||p.link)h+=`<button class="hl cap" id="tTxt">${$('#project').classList.contains('texting')?'[−]':'[+]'} Text</button>`;
-  if(mode==='film')h+=`<button class="hl cap" id="tSnd">Sound ${sound?'On':'Off'}</button>`;
+  if(stageSolo())h+=`<button class="hl cap" id="tSnd">Sound ${sound?'On':'Off'}</button>`;
   if(p.film)h+=mode==='film'?(p.stills.length?`<a class="hl cap" href="${p.base}/stills">[+] Stills</a>`:''):`<a class="hl cap" href="${p.base}">[+] Film</a>`;
   if(P.length>1)h+=`<a class="hl cap" href="${nextOf(p).base}">Next</a>`;
   h+=`<a class="hl cap" href="${from}">Back</a>`;
   pctl.innerHTML=h;
   $('#tTxt')?.addEventListener('click',()=>{$('#project').classList.toggle('texting');ctl();});
-  $('#tSnd')?.addEventListener('click',()=>{sound=!sound;const v=stage.querySelector('video');if(v)v.muted=!sound;ctl();});
+  $('#tSnd')?.addEventListener('click',()=>setSound(!sound));
 }
 
 /* ── ENLARGED ── */
@@ -511,7 +636,7 @@ function place(fig,r){Object.assign(fig.style,{width:r.w+'px',height:r.h+'px',tr
 function lbFill(){
   const {list,i,p}=LB,m=list[i];
   const line=$('#lbline .line');
-  if(p.isGal)fill(line,'Gallery','','');else fillP(line,p);
+  fillP(line,p);
   let h=`<span class="cap">${pad(i+1)} / ${pad(list.length)}</span>`;
   if(m.video)h+=`<button class="hl cap" id="lSnd">Sound ${sound?'On':'Off'}</button>`;
   if(list.length>1)h+=`<button class="hl cap" id="lPrev">Previous</button><button class="hl cap" id="lNext">Next</button>`;
@@ -520,14 +645,14 @@ function lbFill(){
   $('#lPrev')?.addEventListener('click',()=>lbStep(-1));
   $('#lNext')?.addEventListener('click',()=>lbStep(1));
   $('#lClose').addEventListener('click',()=>go(LB.back));
-  $('#lSnd')?.addEventListener('click',()=>{sound=!sound;const v=lb.querySelector('.fig video');if(v)v.muted=!sound;lbFill();});
+  $('#lSnd')?.addEventListener('click',()=>setSound(!sound));
 }
 function figFor(m,thumbImg){
   const fig=document.createElement('div');fig.className='fig';
   /* the thumbnail's picture first (already loaded), the full one over it */
   if(thumbImg&&thumbImg.tagName==='IMG'){const lo=new Image();lo.src=thumbImg.currentSrc||thumbImg.src;fig.appendChild(lo);}
   const hi=mediaEl(m,2400,true);hi.classList.add('hi');
-  if(hi.tagName==='VIDEO'){io.unobserve(hi);hi.muted=!sound;hi.autoplay=true;hi.play().catch(()=>{});}
+  if(hi.tagName==='VIDEO'){io.unobserve(hi);sound=true;hi.muted=false;hi.play().catch(()=>blocked(hi));}
   fig.appendChild(hi);
   if(LB.list.length<2)fig.classList.add('solo');
   fig.addEventListener('click',()=>LB&&(LB.list.length>1?lbStep(1):go(LB.back)));
@@ -538,6 +663,7 @@ function lbOpen(p,grid,i,back){
   if(LB&&LB.p===p){if(LB.i!==i){LB.i=i;lbShow();}return;}
   if(LB)lbClose(true);
   LB={p,list,i,grid,back};
+  stage.querySelectorAll('video').forEach(v=>v.pause());
   const t=tileOf(i),r1=lbRect(m);
   const fig=figFor(m,t?.querySelector('img'));lb.appendChild(fig);place(fig,r1);
   const r0=t?.getBoundingClientRect();
@@ -565,7 +691,8 @@ function lbClose(now){
   if(!LB)return;
   const figs=[...lb.querySelectorAll('.fig')],fig=figs[figs.length-1],was=LB,t=tileOf(LB.i);LB=null;
   lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.classList.remove('locked');
-  const done=()=>{figs.forEach(f=>f.remove());(was.grid?._tiles||[]).forEach(x=>x.classList.remove('away'));};
+  const done=()=>{figs.forEach(f=>f.remove());(was.grid?._tiles||[]).forEach(x=>x.classList.remove('away'));
+    const sv=stageSolo();if(sv)sv.muted=!sound;replayVisible();if(state.view==='project'&&cur)ctl();};
   if(now||!fig){done();return;}
   const r0=t?.getBoundingClientRect(),w=parseFloat(fig.style.width),h=parseFloat(fig.style.height);
   fig.style.transition='transform .65s var(--ease),opacity .45s ease';
@@ -577,7 +704,8 @@ let sx=null;
 lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
 lb.addEventListener('touchend',e=>{if(sx===null||!LB)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)lbStep(d<0?1:-1);sx=null;},{passive:true});
 
-/* ── ROUTES ── #overview · #index · #gallery[/n] · #infos · #p/slug[/stills|/n]
+/* ── ROUTES ── #gallery · #projects · #infos · #p/slug[/stills|/n]
+   (#overview and #index, the old names, still lead to the first two)
    Views cross-fade (out .2s, in .5s); an enlarged piece opens over its grid
    without the grid moving, once the grid is there */
 let state={view:null,key:null},routeN=0,leaveT=0,afterShow=null;
@@ -603,10 +731,10 @@ function show(id,key,here,render,after){
 }
 async function route(){
   const n=++routeN;
-  const h=decodeURIComponent(location.hash.slice(1))||'overview';
-  const pm=h.match(/^p\/([^/]+)(?:\/(.+))?$/),gm=h.match(/^gallery(?:\/(\d+))?$/);
+  const h0=decodeURIComponent(location.hash.slice(1))||'gallery',h={overview:'gallery',index:'projects'}[h0]||h0;
+  const pm=h.match(/^p\/([^/]+)(?:\/(.+))?$/);
   if(pm){
-    const p=P.find(x=>x.slug===pm[1]);if(!p){go('#overview');return;}
+    const p=P.find(x=>x.slug===pm[1]);if(!p){go('#gallery');return;}
     if(!p.filmKnown){await ensureFilm(p);if(n!==routeN)return;}
     const sub=pm[2],num=+sub;
     const m=p.film&&!sub?'film':'grid';
@@ -615,16 +743,10 @@ async function route(){
       num>0?()=>lbOpen(p,stage.querySelector('.mason'),num-1,p.film?`${p.base}/stills`:p.base):null);
     return;
   }
-  if(gm){
-    if(!gm[1])lbClose();
-    from='#gallery';document.title='Gallery — D-NG.XYZ';
-    show('gallery','gallery','gallery',null,gm[1]&&GP?()=>lbOpen(GP,$('#galGrid'),+gm[1]-1,'#gallery'):null);
-    return;
-  }
   lbClose();
-  const v=['overview','index','infos'].includes(h)?h:'overview';
+  const v=['gallery','projects','infos'].includes(h)?h:'gallery';
   from='#'+v;
-  document.title=(v==='overview'?'':v[0].toUpperCase()+v.slice(1)+' — ')+'D-NG.XYZ';
+  document.title=(v==='gallery'?'':v[0].toUpperCase()+v.slice(1)+' — ')+'D-NG.XYZ';
   show(v,v,v);
 }
 addEventListener('hashchange',route);
@@ -645,6 +767,9 @@ stage.addEventListener('click',e=>{
   if(pr.classList.contains('texting')&&!e.target.closest('#ptext')){pr.classList.remove('texting');ctl();e.stopPropagation();}
 },true);
 load();
+/* the loading Siri: three seconds, then it fades onto the site */
+setTimeout(()=>{const l=$('#loader');l.classList.add('out');setTimeout(()=>l.remove(),900);},3000);
 </script>
+<script src="closed/orb.js?v=2"></script>
 </body>
 </html>
