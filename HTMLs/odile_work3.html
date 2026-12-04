@@ -134,9 +134,8 @@
   #ovGrid .tile{position:absolute;left:0;top:0;}
   #ovGrid.hovering .tile{opacity:var(--fade);}
   #ovGrid.hovering .tile.lit{opacity:1;}
-  /* ── PROJECTS · INFOS — lists in the middle of the window's height */
-  #projects.on,#infos.on{display:flex;flex-direction:column;justify-content:center;min-height:100svh;
-    padding:calc(2 * var(--m) + var(--fl) + var(--step)) 0;}
+  /* ── PROJECTS · INFOS — lists from y=153 on the grid, one window high */
+  #projects,#infos{padding:var(--label) 0 var(--m);}
   .head{opacity:var(--mute);}
 
   /* ── PROJECTS ── */
@@ -218,7 +217,7 @@
     .line.l4>span:nth-child(2){grid-column:1;grid-row:2;}
     .line.l4>span:nth-child(3){grid-column:2;grid-row:2;padding:0;text-align:right;}
     .line.l4.head{display:none;}
-    #projects.on,#infos.on{padding:92px 0 60px;}
+    #projects,#infos{padding-top:92px;}
     .hoverlabel,#preview{display:none;}
     .film video{max-width:calc(100vw - 2 * var(--m));max-height:55vh;}
     .barline{bottom:calc(var(--m) + 30px);right:0;}
