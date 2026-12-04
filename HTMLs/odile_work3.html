@@ -193,6 +193,7 @@
   #lb.open{pointer-events:auto;}
   #lb.open .veil{opacity:1;}
   #lb .fig{position:fixed;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;cursor:e-resize;}
+  #lb .fig.back{cursor:w-resize;}
   #lb .fig.solo{cursor:zoom-out;}
   #lb .fig img,#lb .fig video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
   #lb .fig .hi{opacity:0;transition:opacity .5s ease;}
@@ -738,7 +739,10 @@ function figFor(m,thumbImg){
   if(hi.tagName==='VIDEO'){io.unobserve(hi);sound=loud(m);hi.muted=!sound;hi.play().catch(()=>{if(sound)blocked(hi);});}
   fig.appendChild(hi);
   if(LB.list.length<2)fig.classList.add('solo');
-  fig.addEventListener('click',()=>LB&&(LB.list.length>1?lbStep(1):go(LB.back)));
+  /* the picture's left half goes back, its right half on */
+  const side=e=>{const r=fig.getBoundingClientRect();return e.clientX<r.left+r.width/2?-1:1;};
+  fig.addEventListener('pointermove',e=>fig.classList.toggle('back',side(e)<0));
+  fig.addEventListener('click',e=>LB&&(LB.list.length>1?lbStep(side(e)):go(LB.back)));
   return fig;
 }
 function lbOpen(p,grid,i,back,find){
