@@ -14,83 +14,85 @@
 <link rel="preconnect" href="https://zgrgr7sj.api.sanity.io" crossorigin>
 <style>
   /* work3 — PORTFOLIO-CLEAN › COMMERCIAL V2 (Figma 201:308), drawn at 1920×1081
-     and kept to its rules at every width:
-     · white ground, black type, nothing else; grey only as the fade of what
-       is not under the pointer
-     · two faces: Lexend Zetta for the name (16px, capitals), Lexend Giga for
-       everything else (14px, −1.4px, capitalised words)
-     · a 20px margin all round
-     · three text columns shared by every line on the site: 20px · 284px (one
-       grid cell) · right-aligned on the centre (960px)
-     · the image grid: square cells of 284px, 125px apart, edge to edge — five
-       across; three across, 556px wide, for film stills
-     · lists step by 50px from y=285; the one-line project label sits at the
-       bottom, 20px up; the hover label at y=153
-     Every px of the 1920 frame is written in vw (÷19.2) so the page keeps its
-     proportions; type keeps its size. */
+     and kept to its rules at every width. Everything — type included — is the
+     1920 frame scaled to the window (1px of Figma = 1/19.2 vw), so the page
+     keeps its proportions on any screen:
+     · white ground, black type; grey only as the fade of what is not under
+       the pointer, or the place you're in
+     · Lexend Zetta for the name (16), Lexend Giga for everything else (14,
+       −10%, capitalised words)
+     · a 20 margin all round
+     · three text columns shared by every line: 20 · 284 (one grid cell) ·
+       right-aligned on the centre (960)
+     · the image grid: square cells of 284, 125 apart, edge to edge — five
+       across; three across, 556 wide, for film stills
+     · lists step by 50 from y=285; the project's line sits 20 up from the
+       bottom; the hover line at y=153 */
   :root{
-    --m:20px;
-    --c2:14.792vw;          /* 284 / 1920 — second column, one grid cell in */
-    --mid:50vw;             /* 960 — third column ends on the centre */
-    --cell:14.792vw;        /* 284 */
-    --gap:6.51vw;           /* 125 */
-    --wide:28.99vw;         /* the three-across cell: (100vw − 2 gaps) / 3 */
-    --top:clamp(140px,26.36vh,285px);   /* where lists and the overview start */
-    --label:clamp(80px,14.15vh,153px);  /* the hover label */
-    --step:50px;            /* list pitch */
-    --fade:.12;             /* what is not under the pointer */
-    --mute:.42;             /* index rows next to the one under the pointer */
+    --u:calc(100vw / 1920);                    /* one Figma px */
+    --fs:clamp(9px,calc(14 * var(--u)),15px);  /* text */
+    --fl:clamp(10px,calc(16 * var(--u)),17px); /* the name */
+    --m:max(12px,calc(20 * var(--u)));
+    --c2:calc(284 * var(--u));
+    --mid:50vw;
+    --cell:calc(284 * var(--u));
+    --gap:calc(125 * var(--u));
+    --wide:calc((100vw - 2 * var(--gap)) / 3);
+    --top:calc(285 * var(--u));
+    --label:calc(153 * var(--u));
+    --step:max(26px,calc(50 * var(--u)));
+    --sp:calc(50 * var(--u));                  /* space between the nav's words */
+    --fade:.12;
+    --mute:.42;
     --t:.35s cubic-bezier(.22,1,.36,1);
   }
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
   html,body{background:#fff;color:#000;}
   body{
-    font-family:'Lexend Giga',system-ui,sans-serif;font-size:14px;letter-spacing:-1.4px;line-height:1.45;
+    font-family:'Lexend Giga',system-ui,sans-serif;font-size:var(--fs);letter-spacing:-.1em;line-height:1.45;
     -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
-    min-height:100vh;
   }
   a,a:visited{color:inherit;text-decoration:none;}
   button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-transform:inherit;}
   img,video{display:block;max-width:100%;}
-  /* every line of type is trimmed to its capitals, so positions read as in
-     Figma (cap top at y) */
+  /* every line is trimmed to its capitals, so positions read as in Figma */
   .cap{text-box:trim-both cap alphabetic;}
   .tc{text-transform:capitalize;}
   :focus-visible{outline:1px solid #000;outline-offset:4px;}
 
-  /* ── HEADER ── the name on the left (home), the other places on the right */
+  /* ── HEADER ── the name (home) on the left; on the right the four places,
+     always the same four in the same spot — the one you're in is greyed */
   #logo{position:fixed;left:var(--m);top:var(--m);z-index:50;
-    font-family:'Lexend Zetta',system-ui,sans-serif;font-size:16px;letter-spacing:0;text-transform:uppercase;line-height:1;}
-  #nav{position:fixed;right:var(--m);top:var(--m);z-index:50;display:flex;gap:50px;line-height:1;}
-  #nav a[aria-current]{display:none;}   /* the place you're in is not offered */
-  @media (hover:hover){#nav a:hover,#logo:hover,.hl:hover{opacity:.42;}}
+    font-family:'Lexend Zetta',system-ui,sans-serif;font-size:var(--fl);letter-spacing:0;text-transform:uppercase;line-height:1;}
+  #nav{position:fixed;right:var(--m);top:var(--m);z-index:50;display:flex;gap:var(--sp);line-height:1;}
+  #nav a[aria-current]{opacity:var(--mute);}
+  @media (hover:hover){#nav a:hover,#logo:hover,.hl:hover{opacity:var(--mute);}}
   #nav a,#logo,.hl{transition:opacity .25s ease;}
 
-  /* ── VIEWS ── one shows at a time, cross-fading */
-  .view{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s;}
-  .view.on{opacity:1;visibility:visible;transition:opacity .35s ease;}
-  main{position:relative;}
-  .view{position:absolute;left:0;top:0;width:100%;}
-  .view.on{position:relative;}
+  /* ── VIEWS ── only the one you're in exists on the page (nothing else can
+     make it scroll); it fades in */
+  .view{display:none;}
+  .view.on{display:block;animation:in .35s ease both;}
+  @keyframes in{from{opacity:0}to{opacity:1}}
 
   /* ── THE LINE — title · client · disciplines on the shared columns ── */
   .line{display:grid;grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,1fr) auto;
     width:var(--mid);padding-left:var(--m);align-items:baseline;line-height:1;}
   .line>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-box:trim-both cap alphabetic;}
   .line>span:last-child{text-align:right;}
-  .line>span:nth-child(2){padding-right:24px;}
+  .line>span:nth-child(2){padding-right:1.5em;}
 
-  /* hover label (overview, gallery) */
+  /* hover line (overview, gallery) */
   .hoverlabel{position:fixed;left:0;top:var(--label);z-index:40;opacity:0;transition:opacity .25s ease;pointer-events:none;}
   .hoverlabel.on{opacity:1;}
 
   /* ── GRIDS ── */
-  .grid{display:grid;grid-template-columns:repeat(5,var(--cell));column-gap:var(--gap);row-gap:var(--gap);}
+  .grid{display:grid;grid-template-columns:repeat(5,var(--cell));gap:var(--gap);}
   .grid.wide{grid-template-columns:repeat(3,var(--wide));}
   .tile{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer;
     transition:opacity var(--t);}
   .grid.wide .tile{aspect-ratio:auto;height:var(--cell);}
-  .tile img,.tile video{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .5s ease;}
+  .tile img,.tile video{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;opacity:0;transition:opacity .5s ease;}
   .tile .in{opacity:1;}
   /* as in Figma: the outer columns hold their pictures against the page's
      edges, the inner ones centre them — the grid reads edge to edge */
@@ -99,100 +101,96 @@
   .grid.wide .tile{justify-content:center;}
   .grid.wide .tile:nth-child(3n+1){justify-content:flex-start;}
   .grid.wide .tile:nth-child(3n){justify-content:flex-end;}
-  .tile img,.tile video{width:auto;height:auto;max-width:100%;max-height:100%;}
   .grid.hovering .tile{opacity:var(--fade);}
   .grid.hovering .tile.lit{opacity:1;}
 
-  /* ── OVERVIEW / GALLERY ── */
-  #overview,#gallery{padding:var(--top) 0 calc(var(--top) * .6);}
+  /* ── OVERVIEW / GALLERY / INDEX / INFOS ── they start at y=285 and end one
+     margin under their last row */
+  #overview,#gallery,#index,#infos{padding:var(--top) 0 calc(var(--top) * .5);}
 
   /* ── INDEX ── */
-  #index{padding:var(--top) 0 120px;}
   #index .rows{display:flex;flex-direction:column;}
   #index .line{height:var(--step);align-items:start;transition:opacity var(--t);}
   #index .rows.hovering .line{opacity:var(--fade);}
   #index .rows.hovering .line.near{opacity:var(--mute);}
   #index .rows.hovering .line.lit{opacity:1;}
-  /* the project under the pointer, shown in the right half */
-  #preview{position:fixed;left:57vw;right:6vw;top:10vh;bottom:9.5vh;z-index:10;pointer-events:none;
-    display:flex;align-items:center;justify-content:center;}
-  #preview img,#preview video{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;
-    opacity:0;transition:opacity .3s ease;}
+  /* the project under the pointer, in the grid's own place: the last two
+     columns over the first two rows — held against the right edge */
+  #preview{position:fixed;right:0;top:var(--top);width:calc(2 * var(--cell) + var(--gap));height:calc(2 * var(--cell) + var(--gap));
+    z-index:10;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;}
+  #preview img,#preview video{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;opacity:0;transition:opacity .3s ease;}
   #preview .in{opacity:1;}
 
   /* ── INFOS — the index's rows, holding the CV ── */
-  #infos{padding:var(--top) 0 120px;}
   #infos .line{min-height:var(--step);align-items:start;}
   #infos .line>span{white-space:normal;}
-  #infos .line .wrap{grid-column:2 / span 2;line-height:20px;margin-top:-4px;}
+  #infos .line .wrap{grid-column:2 / span 2;line-height:1.45;}
   #infos .gapline{height:var(--step);}
   #infos .lc{text-transform:none;}
 
-  /* ── PROJECT ── */
-  #project{min-height:100vh;}
-  #project .stage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:120px 0 140px;
-    transition:opacity var(--t);}
+  /* ── PROJECT ── exactly one screen tall unless its grid needs more */
+  #project .stage{min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:calc(120 * var(--u) + 40px) 0 calc(120 * var(--u) + 50px);transition:opacity var(--t);}
   #project.texting .stage{opacity:var(--fade);}
-  /* one piece, alone in the middle — a film, or a picture opened from the grid */
-  .single{display:flex;align-items:center;justify-content:center;width:100%;min-height:calc(100vh - 230px);}
-  .single img,.single video{max-width:35.52vw;max-height:47.27vh;width:auto;height:auto;object-fit:contain;cursor:pointer;
+  /* one piece alone in the middle — a film, or a picture opened from a grid */
+  .single{display:flex;align-items:center;justify-content:center;width:100%;}
+  .single img,.single video{max-width:calc(682 * var(--u));max-height:calc(511 * var(--u));width:auto;height:auto;object-fit:contain;cursor:pointer;
     opacity:0;transition:opacity .5s ease;}
+  .single video{cursor:pointer;}
   .single .in{opacity:1;}
-  .single .step{position:fixed;top:60px;bottom:60px;width:30vw;z-index:5;cursor:w-resize;}
+  .single .step{position:fixed;top:15vh;bottom:15vh;width:30vw;z-index:5;cursor:w-resize;}
   .single .step.prev{left:0;}
   .single .step.next{right:0;cursor:e-resize;}
   #project .grid{width:100%;}
-  /* the bottom line, and its controls on the right */
-  #plabel{position:fixed;left:0;bottom:21px;z-index:30;}
-  #pctl{position:fixed;right:var(--m);bottom:21px;z-index:30;display:flex;gap:50px;line-height:1;}
+  /* the bottom line, and the controls on the right — Back always last */
+  #plabel{position:fixed;left:0;bottom:var(--m);z-index:30;}
+  #pctl{position:fixed;right:var(--m);bottom:var(--m);z-index:30;display:flex;gap:var(--sp);line-height:1;}
   /* the project's text, over the faded pictures, in the left half */
-  #ptext{position:fixed;left:0;bottom:71px;z-index:29;width:var(--mid);
-    opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s;max-height:calc(100vh - 160px);overflow:auto;scrollbar-width:none;}
+  #ptext{position:fixed;left:0;bottom:calc(var(--m) + var(--step));z-index:29;width:var(--mid);
+    opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s;max-height:calc(100vh - 2 * var(--top));overflow:auto;scrollbar-width:none;}
   #ptext::-webkit-scrollbar{display:none;}
   #project.texting #ptext{opacity:1;visibility:visible;transition:opacity .3s ease;}
-  #ptext .para{margin-left:var(--c2);padding-right:0;line-height:20px;text-transform:none;}   /* sentences stay sentences */
-  #ptext .para p+p{margin-top:20px;}
+  #ptext .para{margin-left:var(--c2);line-height:1.45;text-transform:none;}   /* sentences stay sentences */
+  #ptext .para p+p{margin-top:1.45em;}
   #ptext .para a{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;}
-  #ptext .credits{margin-top:30px;}
-  #ptext .credits .line{height:25px;}
-  #ptext .visit{display:inline-block;margin:30px 0 0 var(--c2);}
+  #ptext .credits{margin-top:2em;}
+  #ptext .credits .line{height:calc(var(--step) / 2);}
+  #ptext .visit{display:inline-block;margin:2em 0 0 var(--c2);}
 
   /* ── PHONE — the same rules on two columns: the grid goes two across (one
      across for stills), lines stack, nothing depends on hovering ── */
   @media (max-width:760px){
-    :root{--cell:43.5vw;--gap:13vw;--wide:100vw;--top:120px;--step:58px;}
+    :root{--fs:10.5px;--fl:12px;--m:16px;--cell:42vw;--gap:calc(100vw - 2 * 42vw);--wide:100vw;--top:96px;--step:64px;--sp:18px;}
     .grid{grid-template-columns:repeat(2,var(--cell));}
     .grid .tile:nth-child(n){justify-content:center;}
     .grid .tile:nth-child(2n+1){justify-content:flex-start;}
     .grid .tile:nth-child(2n){justify-content:flex-end;}
-    .grid.wide .tile:nth-child(n){justify-content:center;}
     .grid.wide{grid-template-columns:1fr;}
+    .grid.wide .tile:nth-child(n){justify-content:center;}
     .grid.wide .tile{height:56vw;}
-    #nav{gap:22px;}
-    .line{width:100%;padding-right:var(--m);grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:auto;row-gap:8px;}
+    .line{width:100%;padding-right:var(--m);grid-template-columns:minmax(0,1fr) auto;row-gap:9px;align-content:start;}
     .line>span:nth-child(2){grid-column:1;grid-row:2;padding:0;}
     .line>span:nth-child(3){grid-column:2;grid-row:1;}
     #infos .line .wrap{grid-column:1 / span 2;}
     .hoverlabel,#preview{display:none;}
-    .single img,.single video{max-width:calc(100vw - 40px);max-height:60vh;}
+    .single img,.single video{max-width:calc(100vw - 2 * var(--m));max-height:55vh;}
     .single .step{display:none;}
-    #plabel{bottom:60px;}
-    #pctl{bottom:21px;gap:22px;}
+    #plabel{bottom:calc(var(--m) + 30px);}
     #ptext{width:100%;bottom:110px;padding-right:var(--m);}
     #ptext .para,#ptext .visit{margin-left:var(--m);}
-    #project .stage{padding:110px 0 140px;}
+    #project .stage{padding:80px 0 120px;}
   }
-  @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;}}
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important;}}
 </style>
 </head>
 <body>
 
 <a id="logo" class="cap" href="#overview">D-ng.xyz</a>
 <nav id="nav" class="tc">
-  <a class="cap" href="#infos" data-to="infos">Infos</a>
   <a class="cap" href="#overview" data-to="overview">Overview</a>
   <a class="cap" href="#index" data-to="index">Index</a>
   <a class="cap" href="#gallery" data-to="gallery">Gallery</a>
+  <a class="cap" href="#infos" data-to="infos">Infos</a>
 </nav>
 
 <div class="hoverlabel tc" id="hoverlabel"><div class="line cap"><span></span><span></span><span></span></div></div>
@@ -245,9 +243,6 @@ function shape(p){
     video:m._type==='mediaVideo'||m._type==='file'||isVid(m.url)
   }));
   const shown=media.filter(m=>!m.hidden);
-  /* a film project (videos are at least half of it) opens on its first film */
-  const nv=shown.filter(m=>m.video).length;
-  const film=nv&&nv>=shown.length/2?shown.find(m=>m.video):null;
   return{
     title:p.title||p.displayTitle||'Untitled',
     client:plus(p.client||(p.displayTitle&&p.displayTitle!==p.title?p.displayTitle:'')),
@@ -260,9 +255,9 @@ function shape(p){
     credits:(p.credits||[]).filter(c=>c&&(c.role||c.name)),
     link:p.link||'',
     thumb:p.thumb?.url?{url:p.thumb.url,ar:p.thumb.ar,video:false}:(shown.find(m=>!m.video)||shown[0]||null),
-    media:shown,film,
-    /* a film's page opens on the film; the rest are its stills */
-    stills:film?shown.filter(m=>m!==film):shown,
+    /* the film (if any) is found once its videos' lengths are known
+       (ensureFilm); until then every piece is a still */
+    media:shown,film:null,stills:shown,filmKnown:!shown.some(m=>m.video),
   };
 }
 async function load(){
@@ -276,6 +271,38 @@ async function load(){
     GP={isGal:true,base:'#gallery',slug:'gallery',title:'Gallery',client:'',what:'',desc:[],credits:[],link:'',film:null,media:GAL,stills:GAL};
   }catch(e){P=[];GAL=[];}
   build();route();
+  /* learn every project's film in the background, one project at a time */
+  (async()=>{for(const p of P)await ensureFilm(p);})();
+}
+
+/* ── FILMS ── a project opens on one film alone in the middle only when it
+   has a video longer than 40 seconds (its longest); everything else is a
+   still. Lengths are read from the videos' headers and remembered */
+const FILM_MIN=40;
+let DUR={};try{DUR=JSON.parse(localStorage.getItem('w3-dur')||'{}');}catch(e){}
+const saveDur=()=>{try{localStorage.setItem('w3-dur',JSON.stringify(DUR));}catch(e){}};
+function duration(url){
+  if(url in DUR)return Promise.resolve(DUR[url]);
+  return new Promise(res=>{
+    const v=document.createElement('video');let done=false;
+    const end=(d,keep)=>{if(done)return;done=true;if(keep){DUR[url]=d;saveDur();}v.removeAttribute('src');v.load();res(d);};
+    v.preload='metadata';v.muted=true;
+    v.onloadedmetadata=()=>end(isFinite(v.duration)?v.duration:0,true);
+    v.onerror=()=>end(0,false);setTimeout(()=>end(0,false),10000);
+    v.src=url;
+  });
+}
+const pending=new Map();
+function ensureFilm(p){
+  if(p.filmKnown)return Promise.resolve();
+  if(pending.has(p))return pending.get(p);
+  const job=(async()=>{
+    const vids=p.media.filter(m=>m.video);
+    for(let i=0;i<vids.length;i+=4)await Promise.all(vids.slice(i,i+4).map(async m=>{m.d=await duration(m.url);}));
+    const long=vids.filter(m=>m.d>FILM_MIN).sort((a,b)=>b.d-a.d)[0]||null;
+    p.film=long;p.stills=long?p.media.filter(m=>m!==long):p.media;p.filmKnown=true;
+  })();
+  pending.set(p,job);return job;
 }
 
 /* ── MEDIA ── an image or a muted looping film, faded in once it has loaded */
@@ -307,10 +334,11 @@ function lineHTML(a,b,c,cls=''){return `<div class="line cap ${cls}"><span>${a}<
 
 /* ── BUILD ── */
 const hoverLabel=document.querySelector('#hoverlabel .line');
+const canHover=()=>matchMedia('(hover:hover) and (min-width:761px)').matches;
 function hoverable(grid,getP){
   if(!matchMedia('(hover:hover)').matches)return;
   grid.addEventListener('pointerover',e=>{
-    const t=e.target.closest('.tile');if(!t)return;
+    const t=e.target.closest('.tile');if(!t||!canHover())return;
     const p=getP(t);
     grid.classList.add('hovering');
     grid.querySelectorAll('.tile').forEach(x=>x.classList.toggle('lit',x===t||(p&&getP(x)===p)));
@@ -325,7 +353,7 @@ function build(){
      of its pieces later, in another column; hovering one lights the project */
   const ov=document.getElementById('ovGrid');ov.innerHTML='';
   const n=P.length, second=P.map((p,i)=>P[(i+Math.ceil(n/2))%n]);
-  const picks=[...P.map(p=>({p,m:p.thumb})),...second.map(p=>({p,m:p.media.find(m=>!m.video&&m.url!==p.thumb?.url)||p.film||p.thumb}))].filter(x=>x.m);
+  const picks=[...P.map(p=>({p,m:p.thumb})),...second.map(p=>({p,m:p.media.find(m=>!m.video&&m.url!==p.thumb?.url)||p.media.find(m=>m.video)||p.thumb}))].filter(x=>x.m);
   picks.forEach(({p,m})=>{const t=tile(m,700);t.dataset.slug=p.slug;t.tabIndex=0;t.setAttribute('role','link');t.setAttribute('aria-label',p.title);
     t.addEventListener('click',()=>go('#p/'+p.slug));t.addEventListener('keydown',e=>{if(e.key==='Enter')go('#p/'+p.slug);});ov.appendChild(t);});
   hoverable(ov,t=>P.find(p=>p.slug===t.dataset.slug));
@@ -340,7 +368,7 @@ function build(){
   const prev=document.getElementById('preview');
   if(matchMedia('(hover:hover)').matches){
     rows.addEventListener('pointerover',e=>{
-      const a=e.target.closest('.line');if(!a)return;
+      const a=e.target.closest('.line');if(!a||!canHover())return;
       const i=+a.dataset.i;
       rows.classList.add('hovering');
       rows.querySelectorAll('.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',Math.abs(k-i)>0&&Math.abs(k-i)<=2);});
@@ -430,7 +458,8 @@ function ctl(){
   if(p.film){
     if(mode==='single'&&idx===-1){if(p.stills.length)h+=`<a class="hl cap" href="${p.base}/stills">[+] Stills</a>`;}
     else h+=`<a class="hl cap" href="${p.base}">[+] Video</a>`;
-  }else if(mode==='single')h+=`<a class="hl cap" href="${gridOf(p)}">[+] Grid</a>`;
+  }
+  h+=`<a class="hl cap" href="${backOf()}">Back</a>`;
   pctl.innerHTML=h;
   document.getElementById('tTxt')?.addEventListener('click',()=>{document.getElementById('project').classList.toggle('texting');ctl();});
   document.getElementById('tSnd')?.addEventListener('click',()=>{sound=!sound;const v=stage.querySelector('video');if(v)v.muted=!sound;ctl();});
@@ -442,6 +471,12 @@ function ptextFill(p){
   if(p.link)h+=`<a class="visit hl cap" href="${esc(p.link)}" target="_blank" rel="noopener">Visit The Project ↗</a>`;
   ptext.innerHTML=h;
 }
+/* one level up: a piece opened from a grid goes back to the grid, anything
+   else to the list it came from */
+function backOf(){
+  if(mode==='single'&&idx>=0)return gridOf(cur);
+  return cur.isGal?'#gallery':from;
+}
 function step(d){
   const n=cur.stills.length;go(one(cur,((idx+d)%n+n)%n+1));
 }
@@ -450,9 +485,8 @@ function step(d){
 function go(h){if(location.hash===h)route();else location.hash=h;}
 function show(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
-  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.to===id));
-  /* on a project, the nav offers the lists and the infos */
-  if(id==='project')document.querySelector('#nav a[data-to="overview"]').setAttribute('aria-current','');
+  const here=id==='project'?(cur?.isGal?'gallery':from.slice(1)):id;
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.to===here));
   document.getElementById('preview').innerHTML='';
   document.querySelectorAll('.hovering').forEach(g=>g.classList.remove('hovering'));
   hoverLabel.parentNode.classList.remove('on');
@@ -461,12 +495,15 @@ function show(id){
   window.scrollTo(0,0);
   requestAnimationFrame(replayVisible);
 }
-function route(){
+let routeN=0;
+async function route(){
+  const n=++routeN;
   const h=decodeURIComponent(location.hash.slice(1))||'overview';
   const m=h.match(/^p\/([^/]+)(?:\/(.+))?$/);
   document.querySelectorAll('#project video').forEach(v=>v.pause());
   if(m){
     const p=P.find(x=>x.slug===m[1]);if(!p){go('#overview');return;}
+    if(!p.filmKnown){await ensureFilm(p);if(n!==routeN)return;}
     const sub=m[2];
     if(!sub)showProject(p,p.film?'single':'grid',p.film?-1:0);
     else if(sub==='stills'||sub==='grid')showProject(p,'grid');
@@ -474,8 +511,7 @@ function route(){
     show('project');return;
   }
   const g=h.match(/^gallery\/(\d+)$/);
-  if(g&&GP&&GAL.length){showProject(GP,'single',Math.max(0,+g[1]-1));show('project');
-    document.querySelector('#nav a[data-to="gallery"]').removeAttribute('aria-current');return;}
+  if(g&&GP&&GAL.length){showProject(GP,'single',Math.max(0,+g[1]-1));show('project');return;}
   const v=['overview','index','gallery','infos'].includes(h)?h:'overview';
   from='#'+v;
   document.title=(v==='overview'?'':v[0].toUpperCase()+v.slice(1)+' — ')+'D-NG.XYZ';
@@ -488,8 +524,7 @@ addEventListener('keydown',e=>{
   const pr=document.getElementById('project');
   if(e.key==='Escape'){
     if(pr.classList.contains('texting')){pr.classList.remove('texting');ctl();}
-    else if(mode==='single'&&idx>=0)go(gridOf(cur));
-    else go(cur.isGal?'#gallery':from);
+    else go(backOf());
   }
   if(mode==='single'&&idx>=0&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))step(e.key==='ArrowRight'?1:-1);
 });
