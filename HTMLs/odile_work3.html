@@ -719,12 +719,12 @@ function lbFill(){
   const line=$('#lbline .line');
   const gp=p.isGal?G.items[i].p:null;
   if(p.isGal){if(gp)fillP(line,gp);else fill(line,'Gallery','','');}else fillP(line,p);
-  let h=`<span class="cap">${pad(i+1)} / ${pad(list.length)}</span>`;
+  /* only what the picture can't do itself: sound, the way to its project
+     (it closes with a click round it or Esc, steps with its halves) */
+  let h='';
   if(m.video)h+=`<button class="hl cap" id="lSnd">Sound ${sound?'On':'Off'}</button>`;
   if(gp)h+=`<a class="hl cap" href="${gp.base}">View Project</a>`;
-  h+=`<button class="hl cap" id="lClose">Close</button>`;
   $('#lbctl').innerHTML=h;
-  $('#lClose').addEventListener('click',()=>go(LB.back));
   $('#lSnd')?.addEventListener('click',()=>setSound(!sound));
 }
 function figFor(m,thumbImg){
