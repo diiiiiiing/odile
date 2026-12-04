@@ -189,7 +189,7 @@
      middle of the page as the page whitens behind it; ← → or a click step
      through, Esc or Close sends it back into its place ── */
   #lb{position:fixed;inset:0;z-index:50;pointer-events:none;}
-  #lb .veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s var(--ease);}
+  #lb .veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s var(--ease);cursor:zoom-out;}
   #lb.open{pointer-events:auto;}
   #lb.open .veil{opacity:1;}
   #lb .fig{position:fixed;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;cursor:e-resize;}
@@ -780,6 +780,8 @@ function lbClose(now){
   else fig.style.opacity=0;
   setTimeout(done,660);
 }
+/* a click in the empty space round the picture closes it */
+lb.querySelector('.veil').addEventListener('click',()=>{if(LB)go(LB.back);});
 let sx=null;
 lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
 lb.addEventListener('touchend',e=>{if(sx===null||!LB)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)lbStep(d<0?1:-1);sx=null;},{passive:true});
