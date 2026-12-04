@@ -97,26 +97,24 @@
      below its place, smaller, settling with the faintest overshoot; its
      shadow comes after it, as if it had just landed. Leaving: a breath in,
      then it sinks back and dissolves, the shadow first */
-  #loader .orb{position:absolute;inset:0;animation:siri-in 1.25s cubic-bezier(.22,1,.36,1) both;}
-  #loader.bye .orb{animation:siri-out .65s cubic-bezier(.45,0,.2,1) both;}
-  @keyframes siri-in{0%{opacity:0;transform:translateY(10px) scale(.62);}
-    40%{opacity:1;}62%{transform:translateY(-1px) scale(1.025);}100%{opacity:1;transform:none;}}
-  @keyframes siri-out{0%{opacity:1;transform:none;}30%{opacity:1;transform:scale(1.04);}
-    100%{opacity:0;transform:translateY(4px) scale(.72);}}
-  #loader .orb-shadow img{animation:shadow-in 1.1s cubic-bezier(.22,1,.36,1) .3s both;}
-  #loader.bye .orb-shadow img{animation:shadow-out .35s ease both;}
-  @keyframes shadow-in{from{opacity:0;transform:scale(.75);}to{opacity:1;transform:none;}}
-  @keyframes shadow-out{to{opacity:0;transform:scale(.85);}}
+  #loader .orb{position:absolute;inset:0;animation:siri-in 1.1s cubic-bezier(.22,1,.36,1) both;}
+  #loader.bye .orb{animation:siri-out .6s cubic-bezier(.4,0,.2,1) both;}
+  @keyframes siri-in{0%{opacity:0;transform:scale(.88);}100%{opacity:1;transform:none;}}
+  @keyframes siri-out{to{opacity:0;transform:scale(.94);}}
+  #loader .orb-shadow img{animation:shadow-in 1.1s ease .15s both;}
+  #loader.bye .orb-shadow img{animation:shadow-out .4s ease both;}
+  @keyframes shadow-in{from{opacity:0;}to{opacity:1;}}
+  @keyframes shadow-out{to{opacity:0;}}
   /* the colours turn inside the ball, slowly, as the voice comes */
-  #loader .siri .orb-under{animation:siri-swirl 6s linear infinite;}
+  #loader .siri .orb-under{animation:siri-swirl 14s linear infinite;}
   @keyframes siri-swirl{to{transform:rotate(360deg);}}
   /* the aura: the orb's own red, blue and green, soft, turning the other
      way, swelling with the voice */
   #loader .aura{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;pointer-events:none;
     opacity:0;transition:opacity .8s ease .25s;will-change:transform,opacity;}
-  #loader.live .aura{opacity:.85;}
+  #loader.live .aura{opacity:.3;}
   #loader.bye .aura{opacity:0;transition:opacity .45s ease;}
-  #loader .aura i{position:absolute;inset:0;border-radius:50%;animation:siri-swirl 7s linear infinite reverse;
+  #loader .aura i{position:absolute;inset:0;border-radius:50%;animation:siri-swirl 16s linear infinite reverse;
     background:radial-gradient(circle at 34% 38%,rgba(236,64,96,.55),rgba(236,64,96,0) 42%),
       radial-gradient(circle at 68% 44%,rgba(60,140,255,.55),rgba(60,140,255,0) 42%),
       radial-gradient(circle at 48% 70%,rgba(40,200,150,.5),rgba(40,200,150,0) 42%);filter:blur(22px);}
@@ -895,8 +893,8 @@ load();
   const frame=t=>{
     if(!l.isConnected)return;
     const s=(t-t0)/1000,on=Math.max(0,Math.min(1,(s-.9)/.5,(2.4-s)/.35));
-    const v=on*(.045*Math.sin(s*7.1)+.03*Math.sin(s*12.3+1.3)+.022*Math.sin(s*19.7+2.1)+.02);
-    st.style.transform=`scale(${1+v})`;au.style.transform=`scale(${.9+v*4})`;
+    const v=on*(.014*Math.sin(s*5.3)+.009*Math.sin(s*9.1+1.3)+.006*Math.sin(s*14.7+2.1));
+    st.style.transform=`scale(${1+v})`;au.style.transform=`scale(${.85+v*3})`;
     requestAnimationFrame(frame);
   };
   if(!still)requestAnimationFrame(frame);
