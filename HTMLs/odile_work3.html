@@ -88,9 +88,29 @@
   #loader{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:#fff;
     transition:opacity .8s var(--ease);}
   #loader.out{opacity:0;pointer-events:none;}
-  #loader .orb-stage{position:relative;width:150px;height:150px;}
-  #loader .orb{position:absolute;inset:0;animation:orb-in .8s ease both;}
-  @keyframes orb-in{from{opacity:0}to{opacity:1}}
+  /* as Apple's Siri: the orb blooms out of a point with a spring, listens —
+     it breathes to an uneven voice, its colours swirling inside the glass,
+     a coloured aura swelling behind it — then answers: a short swell, and
+     it folds back into a point. Transforms and opacity only */
+  #loader .orb-stage{position:relative;width:150px;height:150px;will-change:transform;}
+  #loader .orb{position:absolute;inset:0;animation:siri-in .95s cubic-bezier(.2,.9,.25,1.25) both;}
+  #loader.bye .orb{animation:siri-out .5s cubic-bezier(.5,0,.75,0) both;}
+  @keyframes siri-in{0%{opacity:0;transform:scale(.12);}45%{opacity:1;}70%{transform:scale(1.07);}100%{opacity:1;transform:scale(1);}}
+  @keyframes siri-out{0%{transform:scale(1);opacity:1;}30%{transform:scale(1.1);opacity:1;}100%{transform:scale(.05);opacity:0;}}
+  /* the colours turn inside the ball, slowly, as the voice comes */
+  #loader .siri .orb-under{animation:siri-swirl 6s linear infinite;}
+  @keyframes siri-swirl{to{transform:rotate(360deg);}}
+  /* the aura: the orb's own red, blue and green, soft, turning the other
+     way, swelling with the voice */
+  #loader .aura{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;pointer-events:none;
+    opacity:0;transition:opacity .8s ease .25s;will-change:transform,opacity;}
+  #loader.live .aura{opacity:.85;}
+  #loader.bye .aura{opacity:0;transition:opacity .35s ease;}
+  #loader .aura i{position:absolute;inset:0;border-radius:50%;animation:siri-swirl 7s linear infinite reverse;
+    background:radial-gradient(circle at 34% 38%,rgba(236,64,96,.55),rgba(236,64,96,0) 42%),
+      radial-gradient(circle at 68% 44%,rgba(60,140,255,.55),rgba(60,140,255,0) 42%),
+      radial-gradient(circle at 48% 70%,rgba(40,200,150,.5),rgba(40,200,150,0) 42%);filter:blur(22px);}
+  @media (prefers-reduced-motion:reduce){#loader .orb,#loader .siri .orb-under,#loader .aura i{animation:none!important;}}
 
   /* ── VIEWS ── only the open one is on the page; it rises in as the last
      one fades out */
@@ -238,7 +258,7 @@
   <a class="cap hl" href="#infos" data-to="infos">Infos</a>
 </nav>
 
-<div id="loader"><div class="orb-stage"><div class="orb">
+<div id="loader"><div class="aura" aria-hidden="true"><i></i></div><div class="orb-stage"><div class="orb">
   <div class="orb-shadow" aria-hidden="true" style="left:50%;top:50%;translate:-50% -50%;"><img src="closed/orb-shadow.svg" alt=""></div>
   <div class="siri m125-43180" aria-hidden="true">
     <!-- every layer, seen through the glass (#orb-glass) -->
@@ -855,8 +875,24 @@ stage.addEventListener('click',e=>{
   if(pr.classList.contains('texting')&&!e.target.closest('#ptext')){pr.classList.remove('texting');ctl();e.stopPropagation();}
 },true);
 load();
-/* the loading Siri: three seconds, then it fades onto the site */
-setTimeout(()=>{const l=$('#loader');l.classList.add('out');setTimeout(()=>l.remove(),900);},3000);
+/* the loading Siri: three seconds — it blooms, listens, answers and folds
+   away — then the white fades onto the site */
+(()=>{
+  const l=$('#loader'),st=l.querySelector('.orb-stage'),au=l.querySelector('.aura'),t0=performance.now();
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  setTimeout(()=>l.classList.add('live'),350);
+  /* the voice: a few out-of-step waves, loudest in the middle of listening */
+  const frame=t=>{
+    if(!l.isConnected)return;
+    const s=(t-t0)/1000,on=Math.max(0,Math.min(1,(s-.7)/.4,(2.55-s)/.3));
+    const v=on*(.045*Math.sin(s*7.1)+.03*Math.sin(s*12.3+1.3)+.022*Math.sin(s*19.7+2.1)+.02);
+    st.style.transform=`scale(${1+v})`;au.style.transform=`scale(${.9+v*4})`;
+    requestAnimationFrame(frame);
+  };
+  if(!still)requestAnimationFrame(frame);
+  setTimeout(()=>l.classList.add('bye'),2500);
+  setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),900);},3000);
+})();
 </script>
 <script src="closed/orb.js?v=2"></script>
 </body>
