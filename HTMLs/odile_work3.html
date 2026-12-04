@@ -25,16 +25,15 @@
      · Lexend Zetta for the name, Lexend Giga for everything else (−10%,
        capitalised words)
      · two measures: the margin (20) and the gap (125)
-     · three text columns for every line on the site: the margin · one grid
-       cell in (284) · right-aligned on the centre
+     · every line of text on the four columns below
      · image grids: columns one cell wide (284), a gap apart, edge to edge —
        five across; three across for film stills. Every picture takes its
        column's full width at its own proportions: never cropped, never
        narrower than its neighbours
-     · lists (projects, infos) hang from the top, across the whole width, on
-       four columns: the margin · one cell in (284) · the centre · the right
-       edge; a project's line and the gallery's hover line sit at the bottom,
-       on the first three; rows step by 40
+     · four columns: the margin · one cell in (284) · the centre · the right
+       edge. Lists (projects, infos) hang from y=153; a project's line, an
+       enlarged picture's and the gallery's hover line sit at the bottom,
+       controls taking the fourth column; rows step by 40
      · nothing scrolls but a grid that outgrows the window */
   :root{
     --u:calc(100vw / 1920);
@@ -69,8 +68,8 @@
   .hl{transition:opacity .3s var(--ease);}
   @media (hover:hover){.hl:hover{opacity:var(--mute);}}
 
-  /* ── HEADER ── the name (home) on the left; the four places on the right,
-     always the same four in the same spot, the one you're in greyed */
+  /* ── HEADER ── the name (home) on the left; the three places on the right,
+     always the same in the same spot, the one you're in greyed */
   #logo{position:fixed;left:var(--m);top:var(--m);z-index:60;
     font-family:'Lexend Zetta',system-ui,sans-serif;font-size:var(--fl);letter-spacing:0;text-transform:uppercase;line-height:1;}
   #nav{position:fixed;right:var(--m);top:var(--m);z-index:60;display:flex;gap:var(--sp);line-height:1;}
@@ -88,15 +87,10 @@
   #loader{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:#fff;
     transition:opacity .9s cubic-bezier(.4,0,.2,1);}
   #loader.out{opacity:0;pointer-events:none;}
-  /* as Apple's Siri: the orb blooms out of a point with a spring, listens —
-     it breathes to an uneven voice, its colours swirling inside the glass,
-     a coloured aura swelling behind it — then answers: a short swell, and
-     it folds back into a point. Transforms and opacity only */
+  /* after Apple's Siri, quietly: the orb fades in from just under its size,
+     breathes faintly, its colours turning slowly in the glass over a pale
+     coloured haze, and fades out. Transforms and opacity only */
   #loader .orb-stage{position:relative;width:150px;height:150px;will-change:transform;}
-  /* arriving: it rises out of the white rather than popping — a little
-     below its place, smaller, settling with the faintest overshoot; its
-     shadow comes after it, as if it had just landed. Leaving: a breath in,
-     then it sinks back and dissolves, the shadow first */
   #loader .orb{position:absolute;inset:0;animation:siri-in 1.1s cubic-bezier(.22,1,.36,1) both;}
   #loader.bye .orb{animation:siri-out .6s cubic-bezier(.4,0,.2,1) both;}
   @keyframes siri-in{0%{opacity:0;transform:scale(.88);}100%{opacity:1;transform:none;}}
@@ -154,8 +148,6 @@
   .tile img,.tile video{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .6s var(--ease);}
   .tile .in{opacity:1;}
   .tile.away{visibility:hidden;}          /* its picture is out, enlarged */
-  .mason.hovering .tile{opacity:var(--dim);}
-  .mason.hovering .tile.lit{opacity:1;}
 
   /* ── GALLERY — endless both ways: the page is very tall and you land in
      its middle; only the pieces near the window are on the page ── */
@@ -214,8 +206,9 @@
   #ptext .visit{display:inline-block;margin:2em 0 0 var(--c2);}
 
   /* ── ENLARGED — a picture grows out of its place in the grid to the
-     middle of the page as the page whitens behind it; ← → or a click step
-     through, Esc or Close sends it back into its place ── */
+     middle of the page as the page whitens behind it; ← →, a swipe or a
+     click on either half steps through; Esc or a click round it sends it
+     back into its place ── */
   #lb{position:fixed;inset:0;z-index:50;pointer-events:none;}
   #lb .veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s var(--ease);cursor:zoom-out;}
   #lb.open{pointer-events:auto;}
@@ -237,14 +230,14 @@
     .line{width:100%;padding-right:var(--m);grid-template-columns:minmax(0,1fr) auto;row-gap:9px;column-gap:16px;align-content:start;}
     #band{height:84px;}
     body[data-view=gallery] #band{display:none;}
-    .line>span:nth-child(2){grid-column:1;grid-row:2;padding:0;}
+    .line>span:nth-child(2){grid-column:1;grid-row:2;padding-left:0;padding-right:0;}
     .line>span:nth-child(3){grid-column:2;grid-row:1;}
     #infos .line .wrap{grid-column:1 / span 2;}
     .line.l4{grid-template-columns:minmax(0,1fr) auto;}
     .line.l4>span:nth-child(1){grid-column:1;grid-row:1;}
     .line.l4>span:nth-child(4){grid-column:2;grid-row:1;}
     .line.l4>span:nth-child(2){grid-column:1;grid-row:2;}
-    .line.l4>span:nth-child(3){grid-column:2;grid-row:2;padding:0;text-align:right;}
+    .line.l4>span:nth-child(3){grid-column:2;grid-row:2;padding-left:0;padding-right:0;text-align:right;}
     .line.l4.head{display:none;}
     #projects,#infos{padding-top:92px;}
     .hoverlabel,#preview{display:none;}
@@ -406,7 +399,6 @@ const plus=s=>String(s||'').replace(/\s+[-–—&]\s+|\s*,\s*/g,' + ');
 const word=s=>{s=String(s||'');return s===s.toUpperCase()?s.toLowerCase():s;};
 /* a field left empty says so */
 const or=s=>String(s??'').trim()||'None';
-const pad=n=>String(n).padStart(2,'0');
 const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project';
 const canHover=()=>matchMedia('(hover:hover) and (min-width:761px)').matches;
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
@@ -436,10 +428,11 @@ function shape(p){
 /* ── FILMS — a project opens on one film alone in the middle only when it
    has a video longer than 40 seconds (its longest); everything else is a
    still. Lengths are read from the videos' headers and remembered ── */
-const FILM_MIN=40,DUR=recall('w3-dur');
+const FILM_MIN=40,DUR=recall('w3-dur'),probing=new Map();
 function probe(url){
   if(url in DUR)return Promise.resolve(DUR[url]);
-  return new Promise(res=>{
+  if(probing.has(url))return probing.get(url);
+  const pr=new Promise(res=>{
     const v=document.createElement('video');let done=false;
     const end=(d,keep)=>{if(done)return;done=true;
       if(keep){DUR[url]=d;store('w3-dur',DUR);if(v.videoWidth){AR[url]=v.videoWidth/v.videoHeight;store('w3-ar',AR);}}
@@ -449,6 +442,8 @@ function probe(url){
     v.onerror=()=>end(0,false);setTimeout(()=>end(0,false),10000);
     v.src=url;
   });
+  probing.set(url,pr);pr.then(()=>probing.delete(url));
+  return pr;
 }
 const isFilm=m=>m.video&&(DUR[m.url]||0)>FILM_MIN;
 const pending=new Map();
@@ -531,7 +526,9 @@ function deal(el){
   const n=matchMedia('(max-width:760px)').matches?(el._cols===3?1:2):el._cols;
   el.classList.toggle('wide',el._cols===3);
   const cols=[...Array(n)].map(()=>{const c=document.createElement('div');c.className='col';return c;});
-  const h=new Array(n).fill(0),g=125/284;
+  const W=innerWidth,phone=W<=760,gp=phone?16:125*W/1920,
+        cw=n===1?W-32:el._cols===3?(W-2*gp)/3:phone?(W-48)/2:284*W/1920,g=gp/cw;
+  const h=new Array(n).fill(0);
   el._tiles.forEach(t=>{
     const ar=t._it.m.ar||1.5;t.style.aspectRatio=ar;
     const k=h.indexOf(Math.min(...h));cols[k].appendChild(t);h[k]+=1/ar+g;
@@ -561,12 +558,12 @@ function build(){
   const prev=$('#preview');let curI=-1;
   const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>c.remove(),500);});
   rows.addEventListener('pointerover',e=>{
-    const a=e.target.closest('.line');if(!a||!canHover())return;
+    const a=e.target.closest('a.line');if(!a||!canHover())return;
     const i=+a.dataset.i;if(i===curI)return;curI=i;
     rows.classList.add('hovering');
     rows.querySelectorAll('a.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
     const m=P[i].thumb||P[i].media[0];clearPrev();if(!m)return;
-    const el=mediaEl(m,1200,true);prev.appendChild(el);if(el.tagName==='VIDEO')el.play().catch(()=>{});
+    const el=mediaEl(m,1200,true);prev.appendChild(el);if(el.tagName==='VIDEO'){io.unobserve(el);el.play().catch(()=>{});}
   });
   rows.addEventListener('pointerleave',()=>{rows.classList.remove('hovering');curI=-1;clearPrev();});
 
@@ -804,7 +801,7 @@ function lbClose(now){
   const figs=[...lb.querySelectorAll('.fig')],fig=figs[figs.length-1],was=LB,t=tileOf(LB.i);LB=null;
   lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.classList.remove('locked');
   const done=()=>{figs.forEach(f=>f.remove());unaway();
-    const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur)ctl();};
+    const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur)ctl();galRender();};
   if(now||!fig){done();return;}
   const r0=t?.getBoundingClientRect(),w=parseFloat(fig.style.width),h=parseFloat(fig.style.height);
   fig.style.transition='transform .65s var(--ease),opacity .45s ease';
@@ -883,8 +880,7 @@ stage.addEventListener('click',e=>{
   if(pr.classList.contains('texting')&&!e.target.closest('#ptext')){pr.classList.remove('texting');ctl();e.stopPropagation();}
 },true);
 load();
-/* the loading Siri: three seconds — it blooms, listens, answers and folds
-   away — then the white fades onto the site */
+/* the loading Siri: three seconds, then the white fades onto the site */
 (()=>{
   const l=$('#loader'),st=l.querySelector('.orb-stage'),au=l.querySelector('.aura'),t0=performance.now();
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
