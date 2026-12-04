@@ -29,8 +29,9 @@
        five across; three across for film stills. Every picture takes its
        column's full width at its own proportions: never cropped, never
        narrower than its neighbours
-     · lists start at 285 and step by 40; lines at the bottom sit a margin up;
-       the hover line at 153 */
+     · every line of text that isn't a grid sits on the bottom: the index,
+       the infos, a project's line and the overview's hover line all end a
+       margin above the bottom edge, on the same baseline; rows step by 40 */
   :root{
     --u:calc(100vw / 1920);
     --fs:clamp(8.5px,calc(12 * var(--u)),13px);
@@ -72,15 +73,21 @@
   /* a white band behind the header and one behind the project's bottom line:
      what scrolls passes cleanly under them */
   body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(2 * var(--m) + var(--fl));background:#fff;z-index:55;pointer-events:none;}
-  #project::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(2 * var(--m) + var(--fs));background:#fff;z-index:28;pointer-events:none;}
+  #band{position:fixed;left:0;right:0;bottom:0;height:calc(2 * var(--m) + var(--fs));background:#fff;z-index:28;pointer-events:none;display:none;}
+  body[data-view=overview] #band,body[data-view=project] #band{display:block;}
+  /* while a picture is enlarged the page under it holds still */
+  html.locked{overflow:hidden;}
 
   /* ── VIEWS ── only the open one is on the page; it rises in as the last
      one fades out */
-  .view{display:none;}
-  .view.on{display:block;opacity:0;transform:translateY(calc(12 * var(--u)));
-    transition:opacity .5s var(--ease),transform .7s var(--ease);}
-  .view.on.shown{opacity:1;transform:none;}
-  .view.on.leaving{opacity:0;transform:none;transition:opacity .2s ease;}
+  /* (only the content rises, not the view: a moved view would carry its
+     fixed lines along with it; nothing it moves can make the page scroll) */
+  .view{display:none;overflow:clip;}
+  .view.on{display:block;opacity:0;transition:opacity .5s var(--ease);}
+  .view.on.shown{opacity:1;}
+  .view.on.leaving{opacity:0;transition:opacity .2s ease;}
+  .rise{transform:translateY(calc(12 * var(--u)));transition:transform .7s var(--ease);}
+  .view.shown .rise,.view.leaving .rise{transform:none;}
 
   /* ── THE LINE — title · client · disciplines on the shared columns ── */
   .line{display:grid;grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,1fr) auto;
@@ -88,7 +95,7 @@
   .line>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .line>span:nth-child(2){padding-right:1.5em;}
   .line>span:last-child{text-align:right;}
-  .hoverlabel{position:fixed;left:0;top:var(--label);z-index:40;opacity:0;transition:opacity .35s var(--ease);pointer-events:none;}
+  .hoverlabel{position:fixed;left:0;bottom:var(--m);z-index:40;opacity:0;transition:opacity .35s var(--ease);pointer-events:none;}
   .hoverlabel.on{opacity:1;}
 
   /* ── GRIDS — columns of equal width, pictures at their own proportions ── */
@@ -104,8 +111,13 @@
   .mason.hovering .tile{opacity:var(--fade);}
   .mason.hovering .tile.lit{opacity:1;}
 
-  /* ── OVERVIEW · GALLERY · INDEX · INFOS — from y=285, a gap at the end ── */
-  #overview,#gallery,#index,#infos{padding:var(--top) 0 var(--gap);}
+  /* ── OVERVIEW · GALLERY — grids from y=285, a gap at the end ── */
+  #overview,#gallery{padding:var(--top) 0 var(--gap);}
+  /* ── INDEX · INFOS — lists set on the bottom of the window, the last line
+     a margin up, where a project's line sits; a page only if they outgrow it */
+  #index.on,#infos.on{display:flex;flex-direction:column;justify-content:flex-end;min-height:100svh;
+    padding:calc(2 * var(--m) + var(--fl) + var(--step)) 0 var(--m);}
+  #index .line:last-child,#infos #cv>.line:last-child{height:auto;min-height:0;}
 
   /* ── INDEX ── */
   #index .rows{display:flex;flex-direction:column;}
@@ -113,11 +125,12 @@
   #index .rows.hovering .line{opacity:var(--fade);}
   #index .rows.hovering .line.near{opacity:var(--mute);}
   #index .rows.hovering .line.lit{opacity:1;}
-  /* the project under the pointer, where the grid's last two columns would
-     be over its first two rows, against the right edge */
-  #preview{position:fixed;right:0;top:var(--top);width:calc(2 * var(--cell) + var(--gap));height:calc(2 * var(--cell) + var(--gap));
-    z-index:10;pointer-events:none;}
-  #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right top;
+  /* the project under the pointer, large: the grid's last three columns,
+     the window's full height, against the right edge — over the list and
+     the header band, under the nav */
+  #preview{position:fixed;right:0;top:0;bottom:0;width:calc(3 * var(--cell) + 2 * var(--gap));
+    z-index:58;pointer-events:none;}
+  #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right center;
     opacity:0;transition:opacity .45s var(--ease);}
   #preview>.in{opacity:1;}
   #preview>.out{opacity:0!important;}
@@ -130,8 +143,8 @@
   #infos .lc{text-transform:none;}
 
   /* ── PROJECT ── a film alone in the middle, or the project's grid */
-  #project .stage{min-height:100vh;display:flex;align-items:center;justify-content:center;
-    padding:var(--top) 0 calc(var(--top) * .75);transition:opacity .5s var(--ease);}
+  #project .stage{min-height:100svh;display:flex;align-items:center;justify-content:center;
+    padding:var(--top) 0 calc(var(--top) * .75);transition:opacity .5s var(--ease),transform .7s var(--ease);}
   #project.texting .stage{opacity:var(--fade);}
   .film{display:flex;align-items:center;justify-content:center;width:100%;}
   .film video{max-width:calc(682 * var(--u));max-height:calc(511 * var(--u));width:auto;height:auto;cursor:pointer;
@@ -173,7 +186,8 @@
     .mason{padding:0 var(--m);}
     .mason.wide .col{flex-basis:100%;}
     .line{width:100%;padding-right:var(--m);grid-template-columns:minmax(0,1fr) auto;row-gap:9px;column-gap:16px;align-content:start;}
-    #project::after{height:84px;}
+    #band{height:84px;}
+    body[data-view=overview] #band{display:none;}
     .line>span:nth-child(2){grid-column:1;grid-row:2;padding:0;}
     .line>span:nth-child(3){grid-column:2;grid-row:1;}
     #infos .line .wrap{grid-column:1 / span 2;}
@@ -197,15 +211,16 @@
   <a class="cap hl" href="#infos" data-to="infos">Infos</a>
 </nav>
 
+<div id="band"></div>
 <div class="hoverlabel tc" id="hoverlabel"><div class="line"><span></span><span></span><span></span></div></div>
 
 <main>
-  <section class="view" id="overview" aria-label="Overview"><div class="mason" id="ovGrid"></div></section>
-  <section class="view" id="index" aria-label="Index"><div class="rows tc" id="rows"></div></section>
-  <section class="view" id="gallery" aria-label="Gallery"><div class="mason" id="galGrid"></div></section>
-  <section class="view" id="infos" aria-label="Infos"><div class="tc" id="cv"></div></section>
+  <section class="view" id="overview" aria-label="Overview"><div class="mason rise" id="ovGrid"></div></section>
+  <section class="view" id="index" aria-label="Index"><div class="rows tc rise" id="rows"></div></section>
+  <section class="view" id="gallery" aria-label="Gallery"><div class="mason rise" id="galGrid"></div></section>
+  <section class="view" id="infos" aria-label="Infos"><div class="tc rise" id="cv"></div></section>
   <section class="view" id="project" aria-label="Project">
-    <div class="stage" id="stage"></div>
+    <div class="stage rise" id="stage"></div>
     <div id="ptext" class="tc"></div>
     <div class="barline tc" id="plabel"><div class="line"><span></span><span></span><span></span></div></div>
     <div class="ctl tc" id="pctl"></div>
@@ -288,6 +303,7 @@ function probe(url){
     v.src=url;
   });
 }
+const isFilm=m=>m.video&&(DUR[m.url]||0)>FILM_MIN;
 const pending=new Map();
 function ensureFilm(p){
   if(p.filmKnown)return Promise.resolve();
@@ -311,7 +327,11 @@ async function load(){
     GP={isGal:true,base:'#gallery',slug:'gallery',title:'Gallery',client:'',what:'',media:GAL,stills:GAL};
   }catch(e){}
   build();route();
-  (async()=>{for(const p of P)await ensureFilm(p);})();
+  (async()=>{for(const p of P)await ensureFilm(p);
+    /* films found on a first visit leave the overview */
+    const ov=$('#ovGrid'),keep=(ov._tiles||[]).filter(t=>!isFilm(t._it.m)||t._it.m===t._it.p.thumb);
+    if(keep.length!==(ov._tiles||[]).length){ov._tiles.filter(t=>!keep.includes(t)).forEach(t=>t.remove());ov._tiles=keep;deal(ov);}
+  })();
 }
 
 /* ── MEDIA ── */
@@ -367,10 +387,14 @@ const hoverLabel=$('#hoverlabel');
 
 /* ── BUILD ── */
 function build(){
-  /* OVERVIEW — every project twice: its thumbnail, then another of its
-     pieces further on; hovering one lights the project, the rest step back */
-  const n=P.length,second=P.map((p,i)=>P[(i+Math.ceil(n/2))%n]);
-  const picks=[...P.map(p=>({p,m:p.thumb})),...second.map(p=>({p,m:p.media.find(m=>!m.video&&m.url!==p.thumb?.url)||p.media.find(m=>m.video)||p.thumb}))].filter(x=>x.m);
+  /* OVERVIEW — every piece of every project (its films aside: they have
+     their own page), each project's thumbnail first; the projects spread
+     evenly through the grid, so a long one doesn't pile up at the end.
+     Hovering one lights its project, the rest step back */
+  const picks=P.flatMap(p=>{
+    const own=[p.thumb,...p.media.filter(m=>m.url!==p.thumb?.url&&!isFilm(m))].filter(Boolean);
+    return own.map((m,k)=>({p,m,at:(k+.5)/own.length}));
+  }).sort((a,b)=>a.at-b.at);
   const ov=$('#ovGrid');
   mason(ov,picks,5,(t,it)=>{t.dataset.slug=it.p.slug;t.tabIndex=0;t.setAttribute('role','link');t.setAttribute('aria-label',it.p.title);
     t.addEventListener('click',()=>go(it.p.base));t.addEventListener('keydown',e=>{if(e.key==='Enter')go(it.p.base);});});
@@ -523,7 +547,7 @@ function lbOpen(p,grid,i,back){
     t.classList.add('away');
   }else{fig.style.transition='none';fig.style.opacity=0;}
   fig.getBoundingClientRect();
-  lbFill();lb.classList.add('open');lb.setAttribute('aria-hidden','false');
+  lbFill();lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.documentElement.classList.add('locked');
   requestAnimationFrame(()=>{fig.style.transition='transform .8s var(--ease),opacity .45s ease';place(fig,r1);fig.style.opacity=1;});
 }
 function lbStep(d){if(!LB)return;const n=LB.list.length;LB.i=((LB.i+d)%n+n)%n;history.replaceState(null,'',`${LB.p.base}/${LB.i+1}`);lbShow();}
@@ -540,7 +564,7 @@ function lbShow(){
 function lbClose(now){
   if(!LB)return;
   const figs=[...lb.querySelectorAll('.fig')],fig=figs[figs.length-1],was=LB,t=tileOf(LB.i);LB=null;
-  lb.classList.remove('open');lb.setAttribute('aria-hidden','true');
+  lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.classList.remove('locked');
   const done=()=>{figs.forEach(f=>f.remove());(was.grid?._tiles||[]).forEach(x=>x.classList.remove('away'));};
   if(now||!fig){done();return;}
   const r0=t?.getBoundingClientRect(),w=parseFloat(fig.style.width),h=parseFloat(fig.style.height);
@@ -562,6 +586,7 @@ function show(id,key,here,render,after){
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.to===here));
   if(state.view===id&&state.key===key){after?.();return;}
   state={view:id,key};
+  document.body.dataset.view=id;
   hoverLabel.classList.remove('on');
   document.querySelectorAll('.hovering').forEach(g=>g.classList.remove('hovering'));
   $('#preview').replaceChildren();
