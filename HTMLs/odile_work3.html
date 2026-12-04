@@ -50,6 +50,7 @@
     --step:max(22px,calc(40 * var(--u)));
     --sp:calc(50 * var(--u));
     --fade:.12;
+    --dim:.4;          /* pictures stepping back under the pointer: gently */
     --mute:.42;
     --ease:cubic-bezier(.22,1,.36,1);
   }
@@ -120,19 +121,19 @@
   .mason .col{flex:0 0 var(--cell);display:flex;flex-direction:column;gap:var(--gap);}
   .mason.wide .col{flex-basis:calc((100vw - 2 * var(--gap)) / 3);}
   .tile{position:relative;width:100%;cursor:pointer;background:#f4f4f4;
-    transition:opacity .45s var(--ease),background-color .6s ease;}
+    transition:opacity .6s var(--ease),background-color .6s ease;}
   .tile.ready{background-color:transparent;}
   .tile img,.tile video{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .6s var(--ease);}
   .tile .in{opacity:1;}
   .tile.away{visibility:hidden;}          /* its picture is out, enlarged */
-  .mason.hovering .tile{opacity:var(--fade);}
+  .mason.hovering .tile{opacity:var(--dim);}
   .mason.hovering .tile.lit{opacity:1;}
 
   /* ── GALLERY — endless both ways: the page is very tall and you land in
      its middle; only the pieces near the window are on the page ── */
   #ovGrid{position:relative;width:100%;}
   #ovGrid .tile{position:absolute;left:0;top:0;}
-  #ovGrid.hovering .tile{opacity:var(--fade);}
+  #ovGrid.hovering .tile{opacity:var(--dim);}
   #ovGrid.hovering .tile.lit{opacity:1;}
   /* ── PROJECTS · INFOS — lists from y=153 on the grid, one window high */
   #projects,#infos{padding:var(--label) 0 var(--m);}
