@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>D-NG.XYZ</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Giga&family=Lexend+Zetta&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.sanity.io" crossorigin>
+<link rel="preconnect" href="https://zgrgr7sj.api.sanity.io" crossorigin>
+<style>
+  /* work3 — PORTFOLIO-CLEAN › COMMERCIAL V2 (Figma 201:308), drawn at 1920×1081
+     and kept to its rules at every width:
+     · white ground, black type, nothing else; grey only as the fade of what
+       is not under the pointer
+     · two faces: Lexend Zetta for the name (16px, capitals), Lexend Giga for
+       everything else (14px, −1.4px, capitalised words)
+     · a 20px margin all round
+     · three text columns shared by every line on the site: 20px · 284px (one
+       grid cell) · right-aligned on the centre (960px)
+     · the image grid: square cells of 284px, 125px apart, edge to edge — five
+       across; three across, 556px wide, for film stills
+     · lists step by 50px from y=285; the one-line project label sits at the
+       bottom, 20px up; the hover label at y=153
+     Every px of the 1920 frame is written in vw (÷19.2) so the page keeps its
+     proportions; type keeps its size. */
+  :root{
+    --m:20px;
+    --c2:14.792vw;          /* 284 / 1920 — second column, one grid cell in */
+    --mid:50vw;             /* 960 — third column ends on the centre */
+    --cell:14.792vw;        /* 284 */
+    --gap:6.51vw;           /* 125 */
+    --wide:28.99vw;         /* the three-across cell: (100vw − 2 gaps) / 3 */
+    --top:clamp(140px,26.36vh,285px);   /* where lists and the overview start */
+    --label:clamp(80px,14.15vh,153px);  /* the hover label */
+    --step:50px;            /* list pitch */
+    --fade:.12;             /* what is not under the pointer */
+    --mute:.42;             /* index rows next to the one under the pointer */
+    --t:.35s cubic-bezier(.22,1,.36,1);
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html,body{background:#fff;color:#000;}
+  body{
+    font-family:'Lexend Giga',system-ui,sans-serif;font-size:14px;letter-spacing:-1.4px;line-height:1.45;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+    min-height:100vh;
+  }
+  a,a:visited{color:inherit;text-decoration:none;}
+  button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-transform:inherit;}
+  img,video{display:block;max-width:100%;}
+  /* every line of type is trimmed to its capitals, so positions read as in
+     Figma (cap top at y) */
+  .cap{text-box:trim-both cap alphabetic;}
+  .tc{text-transform:capitalize;}
+  :focus-visible{outline:1px solid #000;outline-offset:4px;}
+
+  /* ── HEADER ── the name on the left (home), the other places on the right */
+  #logo{position:fixed;left:var(--m);top:var(--m);z-index:50;
+    font-family:'Lexend Zetta',system-ui,sans-serif;font-size:16px;letter-spacing:0;text-transform:uppercase;line-height:1;}
+  #nav{position:fixed;right:var(--m);top:var(--m);z-index:50;display:flex;gap:50px;line-height:1;}
+  #nav a[aria-current]{display:none;}   /* the place you're in is not offered */
+  @media (hover:hover){#nav a:hover,#logo:hover,.hl:hover{opacity:.42;}}
+  #nav a,#logo,.hl{transition:opacity .25s ease;}
+
+  /* ── VIEWS ── one shows at a time, cross-fading */
+  .view{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s;}
+  .view.on{opacity:1;visibility:visible;transition:opacity .35s ease;}
+  main{position:relative;}
+  .view{position:absolute;left:0;top:0;width:100%;}
+  .view.on{position:relative;}
+
+  /* ── THE LINE — title · client · disciplines on the shared columns ── */
+  .line{display:grid;grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,1fr) auto;
+    width:var(--mid);padding-left:var(--m);align-items:baseline;line-height:1;}
+  .line>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-box:trim-both cap alphabetic;}
+  .line>span:last-child{text-align:right;}
+  .line>span:nth-child(2){padding-right:24px;}
+
+  /* hover label (overview, gallery) */
+  .hoverlabel{position:fixed;left:0;top:var(--label);z-index:40;opacity:0;transition:opacity .25s ease;pointer-events:none;}
+  .hoverlabel.on{opacity:1;}
+
+  /* ── GRIDS ── */
+  .grid{display:grid;grid-template-columns:repeat(5,var(--cell));column-gap:var(--gap);row-gap:var(--gap);}
+  .grid.wide{grid-template-columns:repeat(3,var(--wide));}
+  .tile{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    transition:opacity var(--t);}
+  .grid.wide .tile{aspect-ratio:auto;height:var(--cell);}
+  .tile img,.tile video{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .5s ease;}
+  .tile .in{opacity:1;}
+  /* as in Figma: the outer columns hold their pictures against the page's
+     edges, the inner ones centre them — the grid reads edge to edge */
+  .grid .tile:nth-child(5n+1){justify-content:flex-start;}
+  .grid .tile:nth-child(5n){justify-content:flex-end;}
+  .grid.wide .tile{justify-content:center;}
+  .grid.wide .tile:nth-child(3n+1){justify-content:flex-start;}
+  .grid.wide .tile:nth-child(3n){justify-content:flex-end;}
+  .tile img,.tile video{width:auto;height:auto;max-width:100%;max-height:100%;}
+  .grid.hovering .tile{opacity:var(--fade);}
+  .grid.hovering .tile.lit{opacity:1;}
+
+  /* ── OVERVIEW / GALLERY ── */
+  #overview,#gallery{padding:var(--top) 0 calc(var(--top) * .6);}
+
+  /* ── INDEX ── */
+  #index{padding:var(--top) 0 120px;}
+  #index .rows{display:flex;flex-direction:column;}
+  #index .line{height:var(--step);align-items:start;transition:opacity var(--t);}
+  #index .rows.hovering .line{opacity:var(--fade);}
+  #index .rows.hovering .line.near{opacity:var(--mute);}
+  #index .rows.hovering .line.lit{opacity:1;}
+  /* the project under the pointer, shown in the right half */
+  #preview{position:fixed;left:57vw;right:6vw;top:10vh;bottom:9.5vh;z-index:10;pointer-events:none;
+    display:flex;align-items:center;justify-content:center;}
+  #preview img,#preview video{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;
+    opacity:0;transition:opacity .3s ease;}
+  #preview .in{opacity:1;}
+
+  /* ── INFOS — the index's rows, holding the CV ── */
+  #infos{padding:var(--top) 0 120px;}
+  #infos .line{min-height:var(--step);align-items:start;}
+  #infos .line>span{white-space:normal;}
+  #infos .line .wrap{grid-column:2 / span 2;line-height:20px;margin-top:-4px;}
+  #infos .gapline{height:var(--step);}
+  #infos .lc{text-transform:none;}
+
+  /* ── PROJECT ── */
+  #project{min-height:100vh;}
+  #project .stage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:120px 0 140px;
+    transition:opacity var(--t);}
+  #project.texting .stage{opacity:var(--fade);}
+  /* one piece, alone in the middle — a film, or a picture opened from the grid */
+  .single{display:flex;align-items:center;justify-content:center;width:100%;min-height:calc(100vh - 230px);}
+  .single img,.single video{max-width:35.52vw;max-height:47.27vh;width:auto;height:auto;object-fit:contain;cursor:pointer;
+    opacity:0;transition:opacity .5s ease;}
+  .single .in{opacity:1;}
+  .single .step{position:fixed;top:60px;bottom:60px;width:30vw;z-index:5;cursor:w-resize;}
+  .single .step.prev{left:0;}
+  .single .step.next{right:0;cursor:e-resize;}
+  #project .grid{width:100%;}
+  /* the bottom line, and its controls on the right */
+  #plabel{position:fixed;left:0;bottom:21px;z-index:30;}
+  #pctl{position:fixed;right:var(--m);bottom:21px;z-index:30;display:flex;gap:50px;line-height:1;}
+  /* the project's text, over the faded pictures, in the left half */
+  #ptext{position:fixed;left:0;bottom:71px;z-index:29;width:var(--mid);
+    opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s;max-height:calc(100vh - 160px);overflow:auto;scrollbar-width:none;}
+  #ptext::-webkit-scrollbar{display:none;}
+  #project.texting #ptext{opacity:1;visibility:visible;transition:opacity .3s ease;}
+  #ptext .para{margin-left:var(--c2);padding-right:0;line-height:20px;text-transform:none;}   /* sentences stay sentences */
+  #ptext .para p+p{margin-top:20px;}
+  #ptext .para a{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;}
+  #ptext .credits{margin-top:30px;}
+  #ptext .credits .line{height:25px;}
+  #ptext .visit{display:inline-block;margin:30px 0 0 var(--c2);}
+
+  /* ── PHONE — the same rules on two columns: the grid goes two across (one
+     across for stills), lines stack, nothing depends on hovering ── */
+  @media (max-width:760px){
+    :root{--cell:43.5vw;--gap:13vw;--wide:100vw;--top:120px;--step:58px;}
+    .grid{grid-template-columns:repeat(2,var(--cell));}
+    .grid .tile:nth-child(n){justify-content:center;}
+    .grid .tile:nth-child(2n+1){justify-content:flex-start;}
+    .grid .tile:nth-child(2n){justify-content:flex-end;}
+    .grid.wide .tile:nth-child(n){justify-content:center;}
+    .grid.wide{grid-template-columns:1fr;}
+    .grid.wide .tile{height:56vw;}
+    #nav{gap:22px;}
+    .line{width:100%;padding-right:var(--m);grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:auto;row-gap:8px;}
+    .line>span:nth-child(2){grid-column:1;grid-row:2;padding:0;}
+    .line>span:nth-child(3){grid-column:2;grid-row:1;}
+    #infos .line .wrap{grid-column:1 / span 2;}
+    .hoverlabel,#preview{display:none;}
+    .single img,.single video{max-width:calc(100vw - 40px);max-height:60vh;}
+    .single .step{display:none;}
+    #plabel{bottom:60px;}
+    #pctl{bottom:21px;gap:22px;}
+    #ptext{width:100%;bottom:110px;padding-right:var(--m);}
+    #ptext .para,#ptext .visit{margin-left:var(--m);}
+    #project .stage{padding:110px 0 140px;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;}}
+</style>
+</head>
+<body>
+
+<a id="logo" class="cap" href="#overview">D-ng.xyz</a>
+<nav id="nav" class="tc">
+  <a class="cap" href="#infos" data-to="infos">Infos</a>
+  <a class="cap" href="#overview" data-to="overview">Overview</a>
+  <a class="cap" href="#index" data-to="index">Index</a>
+  <a class="cap" href="#gallery" data-to="gallery">Gallery</a>
+</nav>
+
+<div class="hoverlabel tc" id="hoverlabel"><div class="line cap"><span></span><span></span><span></span></div></div>
+
+<main>
+  <section class="view" id="overview" aria-label="Overview"><div class="grid" id="ovGrid"></div></section>
+  <section class="view" id="index" aria-label="Index"><div class="rows tc" id="rows"></div></section>
+  <section class="view" id="gallery" aria-label="Gallery"><div class="grid" id="galGrid"></div></section>
+  <section class="view" id="infos" aria-label="Infos"><div class="tc" id="cv"></div></section>
+  <section class="view" id="project" aria-label="Project">
+    <div class="stage" id="stage"></div>
+    <div id="ptext" class="tc"></div>
+    <div id="plabel" class="tc"><div class="line cap"><span></span><span></span><span></span></div></div>
+    <div id="pctl" class="tc"></div>
+  </section>
+</main>
+<div id="preview" aria-hidden="true"></div>
+
+<script>
+/* ── DATA — the CMS (Sanity), as work2 reads it ── */
+const PID='zgrgr7sj',DS='production';
+const Q=`{
+  "projects":*[_type=="project"]|order(year desc){
+    _id,title,subtitle,client,displayTitle,"year":string(year),description,link,"credits":credits[]{role,name},
+    "tags":tags[]->title,
+    "thumb":thumbnail.asset->{url,"ar":metadata.dimensions.aspectRatio},
+    "media":media[]{_type,"hidden":hidden==true,
+      _type=="image"=>{"url":asset->url,"ar":asset->metadata.dimensions.aspectRatio},
+      _type=="file"=>{"url":asset->url},
+      _type=="mediaImage"=>{"url":image.asset->url,"ar":image.asset->metadata.dimensions.aspectRatio},
+      _type=="mediaVideo"=>{"url":video.asset->url}}
+  },
+  "gallery":*[_id=="workGallery"][0].media[]{_type,"url":asset->url,"ar":asset->metadata.dimensions.aspectRatio},
+  "about":*[_id=="about"][0]
+}`;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isVid=u=>/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u||'');
+/* images come at the size they're shown, from Sanity's image CDN */
+const sized=(u,w)=>/cdn\.sanity\.io\/images\//.test(u)?`${u}?w=${w}&auto=format&q=82`:u;
+/* lists are written with " + " on this site; the CMS's other separators follow */
+const plus=s=>String(s||'').replace(/\s+[-–—&]\s+|\s*,\s*/g,' + ');
+/* a discipline typed all in capitals (FILM, VIDEOCLIP) reads as words */
+const word=s=>{s=String(s||'');return s===s.toUpperCase()?s.toLowerCase():s;};
+const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project';
+let P=[],GAL=[],ABOUT=null,GP=null;
+
+function shape(p){
+  const media=(p.media||[]).filter(m=>m&&m.url).map(m=>({
+    url:m.url,ar:m.ar||null,hidden:!!m.hidden,
+    video:m._type==='mediaVideo'||m._type==='file'||isVid(m.url)
+  }));
+  const shown=media.filter(m=>!m.hidden);
+  /* a film project (videos are at least half of it) opens on its first film */
+  const nv=shown.filter(m=>m.video).length;
+  const film=nv&&nv>=shown.length/2?shown.find(m=>m.video):null;
+  return{
+    title:p.title||p.displayTitle||'Untitled',
+    client:plus(p.client||(p.displayTitle&&p.displayTitle!==p.title?p.displayTitle:'')),
+    what:plus(word(p.subtitle||(p.tags||[]).filter(t=>!/^(commercial|personal)$/i.test(t)).join(' + '))),
+    year:p.year||'',
+    desc:(p.description||[]).filter(b=>b&&b._type==='block').map(b=>{
+      const defs=Object.fromEntries((b.markDefs||[]).map(d=>[d._key,d]));
+      return(b.children||[]).map(c=>({t:c.text||'',href:(c.marks||[]).map(k=>defs[k]).find(d=>d&&d._type==='link')?.href||null}));
+    }).filter(r=>r.some(x=>x.t.trim())),
+    credits:(p.credits||[]).filter(c=>c&&(c.role||c.name)),
+    link:p.link||'',
+    thumb:p.thumb?.url?{url:p.thumb.url,ar:p.thumb.ar,video:false}:(shown.find(m=>!m.video)||shown[0]||null),
+    media:shown,film,
+    /* a film's page opens on the film; the rest are its stills */
+    stills:film?shown.filter(m=>m!==film):shown,
+  };
+}
+async function load(){
+  try{
+    const r=await fetch(`https://${PID}.api.sanity.io/v2021-10-21/data/query/${DS}?query=${encodeURIComponent(Q)}`);
+    const {result}=await r.json();
+    P=(result.projects||[]).map(shape);
+    const seen=new Set();P.forEach(p=>{let s=slug(p.title),b=s,n=2;while(seen.has(s))s=b+'-'+n++;seen.add(s);p.slug=s;p.base='#p/'+s;});
+    GAL=(result.gallery||[]).filter(m=>m&&m.url).map(m=>({url:m.url,ar:m.ar,video:m._type==='file'||isVid(m.url)}));
+    ABOUT=result.about||null;
+    GP={isGal:true,base:'#gallery',slug:'gallery',title:'Gallery',client:'',what:'',desc:[],credits:[],link:'',film:null,media:GAL,stills:GAL};
+  }catch(e){P=[];GAL=[];}
+  build();route();
+}
+
+/* ── MEDIA ── an image or a muted looping film, faded in once it has loaded */
+function mediaEl(m,w,eager){
+  let el;
+  if(m.video){
+    el=document.createElement('video');
+    Object.assign(el,{muted:true,loop:true,playsInline:true,preload:'metadata'});
+    el.setAttribute('muted','');el.setAttribute('playsinline','');
+    el.src=m.url;
+    el.addEventListener('loadeddata',()=>el.classList.add('in'),{once:true});
+    watch(el);
+  }else{
+    el=new Image();el.decoding='async';el.loading=eager?'eager':'lazy';el.alt='';
+    el.src=sized(m.url,w);
+    if(el.complete&&el.naturalWidth)el.classList.add('in');
+    else el.addEventListener('load',()=>el.classList.add('in'),{once:true});
+  }
+  return el;
+}
+/* films play only while they're on screen */
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&v.closest('.view.on'))v.play().catch(()=>{});else v.pause();}),{threshold:.15});
+function watch(v){io.observe(v);}
+function replayVisible(){document.querySelectorAll('.view.on video').forEach(v=>{io.unobserve(v);io.observe(v);});}
+
+/* ── THE LINE ── */
+function fill(lineEl,p){const s=lineEl.children;s[0].textContent=p?.title||'';s[1].textContent=p?.client||'';s[2].textContent=p?.what||'';}
+function lineHTML(a,b,c,cls=''){return `<div class="line cap ${cls}"><span>${a}</span><span>${b}</span><span>${c}</span></div>`;}
+
+/* ── BUILD ── */
+const hoverLabel=document.querySelector('#hoverlabel .line');
+function hoverable(grid,getP){
+  if(!matchMedia('(hover:hover)').matches)return;
+  grid.addEventListener('pointerover',e=>{
+    const t=e.target.closest('.tile');if(!t)return;
+    const p=getP(t);
+    grid.classList.add('hovering');
+    grid.querySelectorAll('.tile').forEach(x=>x.classList.toggle('lit',x===t||(p&&getP(x)===p)));
+    if(p){fill(hoverLabel,p);hoverLabel.parentNode.classList.add('on');}else hoverLabel.parentNode.classList.remove('on');
+  });
+  grid.addEventListener('pointerleave',()=>{grid.classList.remove('hovering');hoverLabel.parentNode.classList.remove('on');});
+}
+function tile(m,w){const t=document.createElement('div');t.className='tile';t.appendChild(mediaEl(m,w));return t;}
+
+function build(){
+  /* OVERVIEW — every project twice: its thumbnail in the first rows, another
+     of its pieces later, in another column; hovering one lights the project */
+  const ov=document.getElementById('ovGrid');ov.innerHTML='';
+  const n=P.length, second=P.map((p,i)=>P[(i+Math.ceil(n/2))%n]);
+  const picks=[...P.map(p=>({p,m:p.thumb})),...second.map(p=>({p,m:p.media.find(m=>!m.video&&m.url!==p.thumb?.url)||p.film||p.thumb}))].filter(x=>x.m);
+  picks.forEach(({p,m})=>{const t=tile(m,700);t.dataset.slug=p.slug;t.tabIndex=0;t.setAttribute('role','link');t.setAttribute('aria-label',p.title);
+    t.addEventListener('click',()=>go('#p/'+p.slug));t.addEventListener('keydown',e=>{if(e.key==='Enter')go('#p/'+p.slug);});ov.appendChild(t);});
+  hoverable(ov,t=>P.find(p=>p.slug===t.dataset.slug));
+
+  /* INDEX */
+  const rows=document.getElementById('rows');rows.innerHTML='';
+  P.forEach((p,i)=>{
+    const a=document.createElement('a');a.href='#p/'+p.slug;a.className='line cap';a.dataset.i=i;
+    a.innerHTML=`<span>${esc(p.title)}</span><span>${esc(p.client)}</span><span>${esc(p.what)}</span>`;
+    rows.appendChild(a);
+  });
+  const prev=document.getElementById('preview');
+  if(matchMedia('(hover:hover)').matches){
+    rows.addEventListener('pointerover',e=>{
+      const a=e.target.closest('.line');if(!a)return;
+      const i=+a.dataset.i;
+      rows.classList.add('hovering');
+      rows.querySelectorAll('.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',Math.abs(k-i)>0&&Math.abs(k-i)<=2);});
+      const m=P[i].thumb||P[i].film;prev.innerHTML='';if(m)prev.appendChild(mediaEl(m,1400,true));
+      prev.querySelector('video')?.play().catch(()=>{});
+    });
+    rows.addEventListener('pointerleave',()=>{rows.classList.remove('hovering');prev.innerHTML='';});
+  }
+
+  /* GALLERY — the CMS's gallery, in order; a piece that belongs to a project
+     says so on hover and opens it */
+  const byUrl=new Map();P.forEach(p=>[p.thumb,...p.media].forEach(m=>m&&byUrl.set(m.url,p)));
+  const gg=document.getElementById('galGrid');gg.innerHTML='';
+  GAL.forEach((m,i)=>{const t=tile(m,700);const p=byUrl.get(m.url);if(p)t.dataset.slug=p.slug;t.dataset.i=i;t.tabIndex=0;
+    t.addEventListener('click',()=>go(p?'#p/'+p.slug:'#gallery/'+(i+1)));gg.appendChild(t);});
+  hoverable(gg,t=>t.dataset.slug?P.find(p=>p.slug===t.dataset.slug):null);
+
+  /* INFOS */
+  buildInfos();
+}
+
+function buildInfos(){
+  const d=ABOUT||{};const off=k=>!!d[k];
+  const L=(a,b,c,cls)=>lineHTML(a,b,c,cls);
+  let h='';
+  const name=String(d.name||'Thomas Ding').replace(/\s*[—–-]\s*/,' ');
+  h+=L(esc(name),off('hideServices')?'':esc(plus(d.services||'')),
+       off('hideLocation')?'':`${esc(d.location||'')}${d.showTime?' <span id="clock"></span>':''}`);
+  if(!off('hideCurrent')&&(d.currentText||d.currentPlace))
+    h+=L('Currently',`${esc((d.currentText||'').replace(/^currently\s*/i,''))} ${d.currentUrl?`<a class="hl" href="${esc(d.currentUrl)}" target="_blank" rel="noopener">${esc(d.currentPlace)}</a>`:esc(d.currentPlace||'')}`,'');
+  h+='<div class="gapline"></div>';
+  if(!off('hideExperiences'))(d.experiences||[]).filter(x=>x&&(x.company||x.role)).forEach((x,k)=>{
+    const co=x.url?`<a class="hl" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.company)}</a>`:esc(x.company||'');
+    h+=L(esc([x.from,x.to].filter(Boolean).join(' — ')),co,esc(x.role||''));
+  });
+  const cl=String(d.clients||'').split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
+  if(cl.length&&!off('hideClients')){h+='<div class="gapline"></div>';h+=`<div class="line cap"><span>Clients</span><span class="wrap">${cl.map(esc).join(' + ')}</span></div>`;}
+  h+='<div class="gapline"></div>';
+  const ig=(d.instagram||'').replace(/^@/,'');
+  h+=L('Contact',d.email&&!off('hideEmail')?`<button class="hl lc" id="mail" data-email="${esc(d.email)}">${esc(d.email)}</button>`:'',
+       ig&&!off('hideInstagram')?`<a class="hl" href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">Instagram</a>`:'');
+  document.getElementById('cv').innerHTML=h;
+  const mail=document.getElementById('mail');
+  if(mail)mail.addEventListener('click',()=>{navigator.clipboard?.writeText(mail.dataset.email);const t=mail.textContent;mail.textContent='Copied';setTimeout(()=>mail.textContent=t,1400);});
+  const clock=document.getElementById('clock');
+  if(clock){const tick=()=>clock.textContent=new Date().toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,20000);}
+}
+
+/* ── PROJECT ── a film opens on the film ("[+] Stills" for the rest); pictures
+   open on their grid, a click shows one alone in the middle */
+let cur=null,mode='grid',idx=0,sound=false,from='#overview';
+const stage=document.getElementById('stage'),pctl=document.getElementById('pctl'),ptext=document.getElementById('ptext');
+const one=(p,n)=>`${p.base}/${n}`;
+const gridOf=p=>p.isGal?'#gallery':`${p.base}/${p.film?'stills':'grid'}`;
+function showProject(p,m,i){
+  cur=p;mode=m;idx=i||0;
+  document.getElementById('project').classList.remove('texting');
+  fill(document.querySelector('#plabel .line'),p);
+  stage.innerHTML='';
+  if(mode==='single'){
+    const list=p.film&&idx===-1?[p.film]:p.stills;
+    const item=idx===-1?p.film:list[Math.max(0,Math.min(idx,list.length-1))];
+    const box=document.createElement('div');box.className='single';
+    const el=mediaEl(item,1600,true);
+    if(item.video){el.muted=!sound;el.autoplay=true;el.addEventListener('click',()=>{sound=!sound;el.muted=!sound;ctl();});}
+    else el.addEventListener('click',()=>go(gridOf(p)));
+    box.appendChild(el);
+    if(idx>=0&&p.stills.length>1){
+      ['prev','next'].forEach(d=>{const s=document.createElement('div');s.className='step '+d;
+        s.addEventListener('click',()=>step(d==='next'?1:-1));box.appendChild(s);});
+    }
+    stage.appendChild(box);
+  }else{
+    const g=document.createElement('div');
+    /* stills of a film sit three across, wide; pictures five across, square */
+    g.className='grid'+(p.film?' wide':'');
+    p.stills.forEach((m,k)=>{const t=tile(m,900);t.tabIndex=0;t.addEventListener('click',()=>go(one(p,k+1)));g.appendChild(t);});
+    stage.appendChild(g);
+  }
+  ptextFill(p);ctl();
+  document.title=`${p.title} — D-NG.XYZ`;
+}
+function ctl(){
+  const p=cur;let h='';
+  if(p.desc.length||p.credits.length||p.link)h+=`<button class="hl cap" id="tTxt">${document.getElementById('project').classList.contains('texting')?'[−]':'[+]'} Text</button>`;
+  if(mode==='single'&&idx===-1)h+=`<button class="hl cap" id="tSnd">Sound ${sound?'On':'Off'}</button>`;
+  if(p.film){
+    if(mode==='single'&&idx===-1){if(p.stills.length)h+=`<a class="hl cap" href="${p.base}/stills">[+] Stills</a>`;}
+    else h+=`<a class="hl cap" href="${p.base}">[+] Video</a>`;
+  }else if(mode==='single')h+=`<a class="hl cap" href="${gridOf(p)}">[+] Grid</a>`;
+  pctl.innerHTML=h;
+  document.getElementById('tTxt')?.addEventListener('click',()=>{document.getElementById('project').classList.toggle('texting');ctl();});
+  document.getElementById('tSnd')?.addEventListener('click',()=>{sound=!sound;const v=stage.querySelector('video');if(v)v.muted=!sound;ctl();});
+}
+function ptextFill(p){
+  let h='';
+  if(p.desc.length)h+=`<div class="para">${p.desc.map(r=>`<p>${r.map(x=>x.href?`<a href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)).join('')}</p>`).join('')}</div>`;
+  if(p.credits.length)h+=`<div class="credits">${p.credits.map(c=>lineHTML(esc(c.role||''),esc(c.name||''),'')).join('')}</div>`;
+  if(p.link)h+=`<a class="visit hl cap" href="${esc(p.link)}" target="_blank" rel="noopener">Visit The Project ↗</a>`;
+  ptext.innerHTML=h;
+}
+function step(d){
+  const n=cur.stills.length;go(one(cur,((idx+d)%n+n)%n+1));
+}
+
+/* ── ROUTES — #overview · #index · #gallery · #infos · #p/slug[/stills|/grid|/n] ── */
+function go(h){if(location.hash===h)route();else location.hash=h;}
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.to===id));
+  /* on a project, the nav offers the lists and the infos */
+  if(id==='project')document.querySelector('#nav a[data-to="overview"]').setAttribute('aria-current','');
+  document.getElementById('preview').innerHTML='';
+  document.querySelectorAll('.hovering').forEach(g=>g.classList.remove('hovering'));
+  hoverLabel.parentNode.classList.remove('on');
+  document.getElementById('plabel').style.display=id==='project'?'':'none';
+  pctl.style.display=id==='project'?'':'none';
+  window.scrollTo(0,0);
+  requestAnimationFrame(replayVisible);
+}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1))||'overview';
+  const m=h.match(/^p\/([^/]+)(?:\/(.+))?$/);
+  document.querySelectorAll('#project video').forEach(v=>v.pause());
+  if(m){
+    const p=P.find(x=>x.slug===m[1]);if(!p){go('#overview');return;}
+    const sub=m[2];
+    if(!sub)showProject(p,p.film?'single':'grid',p.film?-1:0);
+    else if(sub==='stills'||sub==='grid')showProject(p,'grid');
+    else showProject(p,'single',Math.max(0,(+sub||1)-1));
+    show('project');return;
+  }
+  const g=h.match(/^gallery\/(\d+)$/);
+  if(g&&GP&&GAL.length){showProject(GP,'single',Math.max(0,+g[1]-1));show('project');
+    document.querySelector('#nav a[data-to="gallery"]').removeAttribute('aria-current');return;}
+  const v=['overview','index','gallery','infos'].includes(h)?h:'overview';
+  from='#'+v;
+  document.title=(v==='overview'?'':v[0].toUpperCase()+v.slice(1)+' — ')+'D-NG.XYZ';
+  show(v);
+}
+addEventListener('hashchange',route);
+/* Esc steps back out: the text, then a single piece, then the project */
+addEventListener('keydown',e=>{
+  if(!cur||!document.getElementById('project').classList.contains('on'))return;
+  const pr=document.getElementById('project');
+  if(e.key==='Escape'){
+    if(pr.classList.contains('texting')){pr.classList.remove('texting');ctl();}
+    else if(mode==='single'&&idx>=0)go(gridOf(cur));
+    else go(cur.isGal?'#gallery':from);
+  }
+  if(mode==='single'&&idx>=0&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))step(e.key==='ArrowRight'?1:-1);
+});
+document.getElementById('stage').addEventListener('click',e=>{
+  const pr=document.getElementById('project');
+  if(pr.classList.contains('texting')&&!e.target.closest('#ptext')){pr.classList.remove('texting');ctl();e.stopPropagation();}
+},true);
+load();
+</script>
+</body>
+</html>
