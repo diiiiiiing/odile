@@ -452,7 +452,8 @@ async function load(){
 const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&v.closest('.view.on')&&!LB)v.play().catch(()=>{if(!v.muted)blocked(v);});else v.pause();}),{threshold:.1});
 
 /* ── SOUND — a video alone on its page (a film, the one video among a
-   project's pictures, an enlarged one) plays with its sound on. A browser
+   project's pictures, an enlarged one) plays with its sound on, if it
+   lasts 30 seconds or more. A browser
    that won't let sound start before the visitor has touched the page gets
    it muted, and the sound comes on with their first click ── */
 let armed=null;
@@ -466,12 +467,14 @@ function blocked(v){
     const t=soundTarget();if(t){sound=true;t.muted=false;t.play().catch(()=>{});refreshSound();}};
   addEventListener('pointerdown',armed,{once:true,capture:true});
 }
+/* …but a video under 30 seconds always starts muted */
+const LOUD_MIN=30,loud=m=>!!m&&(DUR[m.url]||0)>=LOUD_MIN;
 function setSound(on){sound=on;const v=soundTarget();if(v){v.muted=!on;if(on)v.play().catch(()=>blocked(v));}refreshSound();}
 function replayVisible(){document.querySelectorAll('.view.on video').forEach(v=>{io.unobserve(v);io.observe(v);});}
 function mediaEl(m,w,eager){
   let el;
   if(m.video){
-    el=document.createElement('video');
+    el=document.createElement('video');el._m=m;
     Object.assign(el,{muted:true,loop:true,playsInline:true,preload:'metadata'});
     el.setAttribute('muted','');el.setAttribute('playsinline','');el.src=m.url;
     el.addEventListener('loadedmetadata',()=>{if(!m.ar&&el.videoWidth){m.ar=el.videoWidth/el.videoHeight;AR[m.url]=m.ar;store('w3-ar',AR);relayout();}},{once:true});
@@ -662,13 +665,13 @@ ovGrid.addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&e.
 let cur=null,mode='grid',sound=true,from='#gallery';
 const stage=$('#stage'),pctl=$('#pctl'),ptext=$('#ptext');
 function renderProject(p,m){
-  cur=p;mode=m;sound=true;
+  cur=p;mode=m;sound=false;
   $('#project').classList.remove('texting');
   fillP($('#plabel .line'),p);
   stage.innerHTML='';
   if(mode==='film'){
     const box=document.createElement('div');box.className='film';
-    const v=mediaEl(p.film,0,true);v.muted=false;
+    const v=mediaEl(p.film,0,true);sound=loud(p.film);v.muted=!sound;
     v.addEventListener('click',()=>setSound(!sound));
     box.appendChild(v);stage.appendChild(box);
   }else{
@@ -676,7 +679,7 @@ function renderProject(p,m){
     /* a film's stills three across, wide; a project's pictures five across */
     mason(g,p.stills.map(m=>({m})),p.film?3:5,(t,it,i)=>{t.tabIndex=0;t.addEventListener('click',()=>go(`${p.base}/${i+1}`));
       t.addEventListener('keydown',e=>{if(e.key==='Enter')go(`${p.base}/${i+1}`);});});
-    const sv=stageSolo();if(sv)sv.muted=false;
+    const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}
   }
   let h='';
   if(p.desc.length)h+=`<div class="para">${p.desc.map(r=>`<p>${r.map(x=>x.href?`<a href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)).join('')}</p>`).join('')}</div>`;
@@ -732,7 +735,7 @@ function figFor(m,thumbImg){
   /* the thumbnail's picture first (already loaded), the full one over it */
   if(thumbImg&&thumbImg.tagName==='IMG'){const lo=new Image();lo.src=thumbImg.currentSrc||thumbImg.src;fig.appendChild(lo);}
   const hi=mediaEl(m,2400,true);hi.classList.add('hi');
-  if(hi.tagName==='VIDEO'){io.unobserve(hi);sound=true;hi.muted=false;hi.play().catch(()=>blocked(hi));}
+  if(hi.tagName==='VIDEO'){io.unobserve(hi);sound=loud(m);hi.muted=!sound;hi.play().catch(()=>{if(sound)blocked(hi);});}
   fig.appendChild(hi);
   if(LB.list.length<2)fig.classList.add('solo');
   fig.addEventListener('click',()=>LB&&(LB.list.length>1?lbStep(1):go(LB.back)));
@@ -772,7 +775,7 @@ function lbClose(now){
   const figs=[...lb.querySelectorAll('.fig')],fig=figs[figs.length-1],was=LB,t=tileOf(LB.i);LB=null;
   lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.classList.remove('locked');
   const done=()=>{figs.forEach(f=>f.remove());unaway();
-    const sv=stageSolo();if(sv)sv.muted=!sound;replayVisible();if(state.view==='project'&&cur)ctl();};
+    const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur)ctl();};
   if(now||!fig){done();return;}
   const r0=t?.getBoundingClientRect(),w=parseFloat(fig.style.width),h=parseFloat(fig.style.height);
   fig.style.transition='transform .65s var(--ease),opacity .45s ease';
