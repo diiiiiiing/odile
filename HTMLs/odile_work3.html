@@ -721,12 +721,9 @@ function lbFill(){
   if(p.isGal){if(gp)fillP(line,gp);else fill(line,'Gallery','','');}else fillP(line,p);
   let h=`<span class="cap">${pad(i+1)} / ${pad(list.length)}</span>`;
   if(m.video)h+=`<button class="hl cap" id="lSnd">Sound ${sound?'On':'Off'}</button>`;
-  if(list.length>1)h+=`<button class="hl cap" id="lPrev">Previous</button><button class="hl cap" id="lNext">Next</button>`;
   if(gp)h+=`<a class="hl cap" href="${gp.base}">View Project</a>`;
   h+=`<button class="hl cap" id="lClose">Close</button>`;
   $('#lbctl').innerHTML=h;
-  $('#lPrev')?.addEventListener('click',()=>lbStep(-1));
-  $('#lNext')?.addEventListener('click',()=>lbStep(1));
   $('#lClose').addEventListener('click',()=>go(LB.back));
   $('#lSnd')?.addEventListener('click',()=>setSound(!sound));
 }
