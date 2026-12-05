@@ -229,9 +229,9 @@
     transition:opacity .5s var(--ease) .1s,transform .7s var(--ease) .1s;}
   #pintro.in .line{opacity:1;transform:none;}
   #pintro.go{pointer-events:none;}
-  #pintro.go::before{opacity:0;transition:opacity .8s var(--ease);}
-  #pintro.go .line{transform:translateY(var(--dy,0));transition:transform .8s cubic-bezier(.65,0,.35,1);}
-  #pintro.go .line>span:nth-child(4){opacity:0;transition:opacity .35s var(--ease);}
+  #pintro.go::before{opacity:0;transition:opacity .5s cubic-bezier(.5,0,.2,1) .08s;}
+  #pintro.go .line{transform:translateY(var(--dy,0));transition:transform .6s cubic-bezier(.85,0,.15,1);}
+  #pintro.go .line>span:nth-child(4){opacity:0;transition:opacity .25s var(--ease);}
   #project.intro #plabel{opacity:0;transition:none;}
   #lb .veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s var(--ease);cursor:zoom-out;}
   #lb.open{pointer-events:auto;touch-action:none;}
@@ -870,12 +870,14 @@ function renderProject(p,m){
 const nextOf=p=>P[(P.indexOf(p)+1)%P.length];
 /* the controls, always in this order: Text · Sound · Film/Stills · Next · Back */
 function ctl(){
-  const p=cur;let h='';
-  if(p.desc.length||p.credits.length||p.link)h+=`<button class="hl cap" id="tTxt">${$('#project').classList.contains('texting')?'[−]':'[+]'} Text</button>`;
+  const p=cur,open=$('#project').classList.contains('texting');let h='';
+  if(p.desc.length||p.credits.length||p.link)h+=`<button class="hl cap" id="tTxt">${open?'[−]':'[+]'} Infos</button>`;
   if(stageSolo())h+=`<button class="hl cap" id="tSnd">Sound ${sound?'On':'Off'}</button>`;
   if(p.film)h+=mode==='film'?(p.stills.length?`<a class="hl cap" href="${p.base}/stills">[+] Stills</a>`:''):`<a class="hl cap" href="${p.base}">[+] Film</a>`;
-  h+=`<a class="hl cap back" href="${from}">Back</a>`;
-  if(P.length>1)h+=`<a class="hl cap" href="${nextOf(p).base}">Next</a>`;   /* Next always rightmost */
+  /* while the infos are open, Back and Next give way to the year */
+  if(open)h+=`<span class="cap">${esc(or(p.year))}</span>`;
+  else{h+=`<a class="hl cap back" href="${from}">Back</a>`;
+    if(P.length>1)h+=`<a class="hl cap" href="${nextOf(p).base}">Next</a>`;}   /* Next always rightmost */
   pctl.innerHTML=h;
   $('#tTxt')?.addEventListener('click',()=>{$('#project').classList.toggle('texting');ctl();});
   $('#tSnd')?.addEventListener('click',()=>setSound(!sound));
@@ -1032,14 +1034,14 @@ function introLeave(){
   introT.forEach(clearTimeout);introT=[];if(!pintro.classList.contains('on'))return;
   const a=pintro.firstElementChild.getBoundingClientRect(),b=$('#plabel .line').getBoundingClientRect();
   pintro.style.setProperty('--dy',(b.top-a.top)+'px');pintro.classList.add('go');
-  introT.push(setTimeout(()=>{$('#project').classList.remove('intro');introT.push(setTimeout(introEnd,80));},820));
+  introT.push(setTimeout(()=>{$('#project').classList.remove('intro');introT.push(setTimeout(introEnd,60));},620));
 }
 function intro(p){
   introEnd();if($('#loader'))return;
   fillP(pintro.firstElementChild,p,true);
   $('#project').classList.add('intro');pintro.className='on';pintro.getBoundingClientRect();
   pintro.classList.add('in');   /* not on a frame: a background tab must still get there */
-  introT.push(setTimeout(introLeave,1150));
+  introT.push(setTimeout(introLeave,950));
 }
 pintro.addEventListener('click',introLeave);
 async function route(){
