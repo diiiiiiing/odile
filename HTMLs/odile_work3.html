@@ -193,6 +193,11 @@
     padding:var(--label) 0 calc(2 * var(--m) + var(--fs) + var(--step));transition:opacity .5s var(--ease),transform .7s var(--ease);}
   #project.texting .stage{opacity:var(--fade);}
   .film{display:flex;align-items:center;justify-content:center;width:100%;}
+  /* ── PLAYER — a video of 30 s or more: a bare line under its bottom edge
+     fills from left to right as it plays; a click pauses, another plays on ── */
+  .pl{position:relative;line-height:0;}
+  .pbar{position:absolute;left:0;top:100%;width:100%;height:2px;background:#000;transform:scaleX(0);transform-origin:0 50%;pointer-events:none;}
+  #lb .fig.pl,#lb .fig.pl.back{cursor:pointer;}
   .film video{max-width:calc(682 * var(--u));max-height:calc(511 * var(--u));width:auto;height:auto;cursor:pointer;
     opacity:0;transition:opacity .6s var(--ease);}
   .film .in{opacity:1;}
@@ -563,21 +568,21 @@ async function load(){
 }
 
 /* ── MEDIA ── */
-const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&v.closest('.view.on')&&!LB)v.play().catch(()=>{if(!v.muted)blocked(v);});else v.pause();}),{threshold:.1});
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&v.closest('.view.on')&&!LB&&!v._held)v.play().catch(()=>{if(!v.muted)blocked(v);});else v.pause();}),{threshold:.1});
 
 /* ── SOUND — a video alone on its page (a film, the one video among a
    project's pictures, an enlarged one) plays with its sound on, if it
    lasts 30 seconds or more. A browser
    that won't let sound start before the visitor has touched the page gets
    it muted, and the sound comes on with their first click ── */
-let armed=null;
+let armed=null,armedAt=0;
 const stageSolo=()=>{const vs=stage.querySelectorAll('video');return vs.length===1?vs[0]:null;};
 const soundTarget=()=>LB?[...lb.querySelectorAll('.fig video')].pop()||null:state.view==='project'?stageSolo():null;
 function refreshSound(){if(LB)lbFill();else if(state.view==='project'&&cur)ctl();}
 function blocked(v){
   v.muted=true;v.play().catch(()=>{});sound=false;refreshSound();
   if(armed)return;
-  armed=e=>{armed=null;if(e.target.closest?.('#tSnd,#lSnd'))return;
+  armed=e=>{armed=null;armedAt=Date.now();if(e.target.closest?.('#tSnd,#lSnd'))return;
     const t=soundTarget();if(t){sound=true;t.muted=false;t.play().catch(()=>{});refreshSound();}};
   addEventListener('pointerdown',armed,{once:true,capture:true});
 }
@@ -601,6 +606,18 @@ function mediaEl(m,w,eager){
   }
   return el;
 }
+
+function player(v,host){
+  if(!loud(v._m))return false;
+  const bar=document.createElement('i');bar.className='pbar';host.appendChild(bar);host.classList.add('pl');
+  const draw=()=>{bar.style.transform=`scaleX(${v.duration?Math.min(1,v.currentTime/v.duration):0})`;};
+  const loop=()=>{draw();if(!v.paused&&bar.isConnected)requestAnimationFrame(loop);};
+  v.addEventListener('play',()=>requestAnimationFrame(loop));
+  v.addEventListener('timeupdate',draw);v.addEventListener('seeked',draw);
+  return true;
+}
+/* (the click that has just brought the sound on doesn't also pause) */
+function toggle(v){if(Date.now()-armedAt<500)return;if(v.paused){v._held=false;v.play().catch(()=>{});}else{v._held=true;v.pause();}}
 
 /* ── GRIDS — rows on the columns of the line: each row starts on one line,
    its pieces at full column width and their own proportions, hung from the
@@ -853,8 +870,8 @@ function renderProject(p,m){
   if(mode==='film'){
     const box=document.createElement('div');box.className='film';
     const v=mediaEl(p.film,0,true);sound=loud(p.film);v.muted=!sound;
-    v.addEventListener('click',()=>setSound(!sound));
-    box.appendChild(v);stage.appendChild(box);
+    const pl=document.createElement('div');pl.appendChild(v);box.appendChild(pl);stage.appendChild(box);
+    if(player(v,pl))v.addEventListener('click',()=>toggle(v));else v.addEventListener('click',()=>setSound(!sound));
   }else{
     const g=document.createElement('div');g.className='mason';stage.appendChild(g);
     /* a film's stills three across, wide; a project's pictures five across */
@@ -871,7 +888,7 @@ function renderProject(p,m){
   document.title=`${p.title} — D-NG.XYZ`;
 }
 const nextOf=p=>P[(P.indexOf(p)+1)%P.length];
-/* the controls, always in this order: Text · Sound · Film/Stills · Next · Back */
+/* the controls, always in this order: Infos · Sound · Film/Stills · Back · Next */
 function ctl(){
   const p=cur,open=$('#project').classList.contains('texting');let h='';
   if(p.desc.length||p.credits.length||p.link)h+=`<button class="hl cap" id="tTxt">${open?'[−]':'[+]'} Infos</button>`;
@@ -919,11 +936,12 @@ function figFor(m,thumbImg){
   const hi=mediaEl(m,2400,true);hi.classList.add('hi');
   if(hi.tagName==='VIDEO'){io.unobserve(hi);sound=loud(m);hi.muted=!sound;hi.play().catch(()=>{if(sound)blocked(hi);});}
   fig.appendChild(hi);
+  const long=hi.tagName==='VIDEO'&&player(hi,fig);
   if(LB.list.length<2)fig.classList.add('solo');
   /* the picture's left half goes back, its right half on */
   const side=e=>{const r=fig.getBoundingClientRect();return e.clientX<r.left+r.width/2?-1:1;};
   fig.addEventListener('pointermove',e=>fig.classList.toggle('back',side(e)<0));
-  fig.addEventListener('click',e=>LB&&(LB.list.length>1?lbStep(side(e)):go(LB.back)));
+  fig.addEventListener('click',e=>{if(!LB)return;if(long){toggle(hi);return;}LB.list.length>1?lbStep(side(e)):go(LB.back);});
   return fig;
 }
 function lbOpen(p,grid,i,back,find){
