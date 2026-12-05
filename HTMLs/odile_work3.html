@@ -196,7 +196,13 @@
   /* ── PLAYER — a video of 30 s or more: a bare line under its bottom edge
      fills from left to right as it plays; a click pauses, another plays on ── */
   .pl{position:relative;line-height:0;}
-  .pbar{position:absolute;left:0;top:100%;width:100%;height:2px;background:#000;transform:scaleX(0);transform-origin:0 50%;pointer-events:none;}
+  .pbar{position:absolute;left:0;top:100%;width:100%;height:2px;background:#000;transform:scaleX(var(--f,0)) scaleY(var(--k,1));transform-origin:0 0;
+    transition:transform .25s var(--ease);pointer-events:none;}
+  /* the line can be taken and slid to any moment: it answers a little round
+     itself, and thickens while held */
+  .pzone{position:absolute;left:0;right:0;top:calc(100% - 10px);height:26px;cursor:ew-resize;touch-action:none;z-index:2;}
+  .pl.scrub .pbar,.pzone:hover+.pbar{--k:2;}
+  .pl.scrub .pbar{transition:none;}
   #lb .fig.pl,#lb .fig.pl.back{cursor:pointer;}
   .film video{max-width:calc(682 * var(--u));max-height:calc(511 * var(--u));width:auto;height:auto;cursor:pointer;
     opacity:0;transition:opacity .6s var(--ease);}
@@ -609,9 +615,21 @@ function mediaEl(m,w,eager){
 
 function player(v,host){
   if(!loud(v._m))return false;
-  const bar=document.createElement('i');bar.className='pbar';host.appendChild(bar);host.classList.add('pl');
-  const draw=()=>{bar.style.transform=`scaleX(${v.duration?Math.min(1,v.currentTime/v.duration):0})`;};
+  const zone=document.createElement('i');zone.className='pzone';
+  const bar=document.createElement('i');bar.className='pbar';host.append(zone,bar);host.classList.add('pl');
+  let held=false;
+  const set=f=>bar.style.setProperty('--f',Math.max(0,Math.min(1,f)));
+  const draw=()=>{if(!held)set(v.duration?v.currentTime/v.duration:0);};
   const loop=()=>{draw();if(!v.paused&&bar.isConnected)requestAnimationFrame(loop);};
+  /* sliding: the line follows the pointer at once, the film follows it */
+  const at=e=>{const r=host.getBoundingClientRect();return(e.clientX-r.left)/r.width;};
+  const seek=e=>{const f=Math.max(0,Math.min(1,at(e)));set(f);if(v.duration)v.currentTime=f*v.duration;};
+  zone.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();held=true;host.classList.add('scrub');zone.setPointerCapture(e.pointerId);seek(e);});
+  zone.addEventListener('pointermove',e=>{if(held)seek(e);});
+  const drop=e=>{if(!held)return;held=false;host.classList.remove('scrub');draw();};
+  zone.addEventListener('pointerup',drop);zone.addEventListener('pointercancel',drop);
+  /* nothing else hears it: no pause, no step, no closing, no swipe */
+  ['click','touchstart','touchend','touchmove','wheel'].forEach(t=>zone.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
   v.addEventListener('play',()=>requestAnimationFrame(loop));
   v.addEventListener('timeupdate',draw);v.addEventListener('seeked',draw);
   return true;
