@@ -80,13 +80,12 @@
   body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(2 * var(--m) + var(--fl));background:#fff;z-index:55;pointer-events:none;}
   #band{position:fixed;left:0;right:0;bottom:0;height:calc(2 * var(--m) + var(--fs));background:#fff;z-index:28;pointer-events:none;display:none;}
   body[data-view=gallery] #band,body[data-view=project] #band{display:block;}
-  /* the gallery has no white bars: a veil of white, eased to nothing, under
-     the logo and the menu — and at the bottom only while a name is shown */
+  /* the gallery has no white bars at all: the logo, the menu and the name
+     shown at the bottom invert over the pictures (white on an image, black
+     on the white) — the same ink as work8's info */
   @media (min-width:761px){
-    body[data-view=gallery]::before,body[data-view=gallery] #band{--veil:#fff 0%,rgba(255,255,255,.93) 20%,rgba(255,255,255,.76) 38%,rgba(255,255,255,.52) 55%,rgba(255,255,255,.28) 72%,rgba(255,255,255,.1) 87%,rgba(255,255,255,0) 100%;}
-    body[data-view=gallery]::before{height:calc(2 * var(--m) + var(--fl) + 96 * var(--u));background:linear-gradient(to bottom,var(--veil));}
-    body[data-view=gallery] #band{height:calc(2 * var(--m) + var(--fs) + 120 * var(--u));background:linear-gradient(to top,var(--veil));opacity:0;transition:opacity .45s var(--ease);}
-    body[data-view=gallery]:has(#hoverlabel.on) #band{opacity:1;}
+    body[data-view=gallery]::before,body[data-view=gallery] #band{display:none;}
+    body[data-view=gallery] #logo,body[data-view=gallery] #nav,body[data-view=gallery] .hoverlabel{color:#fff;mix-blend-mode:difference;}
   }
   /* while a picture is enlarged the page under it holds still */
   html.locked{overflow:hidden;}
