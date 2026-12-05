@@ -147,7 +147,7 @@
   .hoverlabel.on{opacity:1;}
 
   /* ── GRIDS — columns of equal width, pictures at their own proportions ── */
-  .mason{display:grid;grid-template-columns:repeat(var(--n,5),var(--cell));gap:var(--gap);align-items:center;width:100%;}
+  .mason{display:grid;grid-template-columns:repeat(var(--n,5),var(--cell));gap:var(--gap);align-items:start;width:100%;}
   .mason.wide{grid-template-columns:repeat(var(--n,3),calc((100vw - 2 * var(--gap)) / 3));}
   .tile{position:relative;width:100%;cursor:pointer;background:#f4f4f4;
     transition:opacity .6s var(--ease),background-color .6s ease;}
@@ -283,7 +283,7 @@
     #infos .line>span{white-space:normal;}
     /* the thumbnail, large in the middle, over the list */
     /* the thumbnail sits in the room the list leaves below it, never over a row */
-    #preview{display:block;left:var(--m);right:var(--m);top:auto;bottom:calc(var(--m) + env(safe-area-inset-bottom));width:auto;height:var(--ph,40svh);transform:none;}
+    #preview{display:block;left:0;right:0;top:auto;bottom:calc(var(--m) + env(safe-area-inset-bottom));width:auto;height:var(--ph,40svh);transform:none;}
     #projects{padding-bottom:calc(var(--ph,40svh) + 2 * var(--m) + env(safe-area-inset-bottom));}
     #preview>*{object-position:center bottom;}
     /* the project's text: a sheet of frosted glass rising from the bottom */
@@ -295,7 +295,8 @@
     #ptext::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(0,0,0,.16);margin:-16px auto 22px;}
     #project.texting .stage{opacity:.5;}
     :root{--fs:10px;--fl:11px;--m:16px;--cell:calc((100vw - 3 * 16px) / 2);--gap:16px;--top:92px;--label:60px;--step:58px;--sp:18px;}
-    .mason{padding:0 var(--m);}
+    /* every picture edge to edge: one column, full width */
+    .mason,.mason.wide{padding:0;grid-template-columns:minmax(0,1fr);}
     .mason.wide{grid-template-columns:minmax(0,1fr);}
     .line{width:100%;padding-right:var(--m);grid-template-columns:minmax(0,1fr) auto;row-gap:9px;column-gap:16px;align-content:start;}
     body[data-view=gallery] #band{display:none;}
@@ -310,7 +311,7 @@
     .line.l4.head{display:none;}
     #projects,#infos{padding-top:92px;}
     .hoverlabel{display:none;}
-    .film video{max-width:calc(100vw - 2 * var(--m));max-height:55vh;}
+    .film video{max-width:100vw;max-height:55vh;}
     .barline{bottom:calc(var(--m) + 30px + env(safe-area-inset-bottom));right:0;}
     #ptext .para,#ptext .visit{margin-left:0;}
     #ptext .credits .line{padding-left:0;}
@@ -602,8 +603,8 @@ function mediaEl(m,w,eager){
 }
 
 /* ── GRIDS — rows on the columns of the line: each row starts on one line,
-   its pieces at full column width and their own proportions, centred on the
-   row's middle whatever their format; read in order, left to right ── */
+   its pieces at full column width and their own proportions, hung from the
+   row's top line whatever their format; read in order, left to right ── */
 const grids=new Set();
 function mason(el,items,cols,make){
   el._cols=cols;
@@ -613,7 +614,7 @@ function mason(el,items,cols,make){
 }
 function deal(el){
   if(!el.isConnected){grids.delete(el);return;}
-  const n=matchMedia('(max-width:760px)').matches?(el._cols===3?1:2):el._cols;
+  const n=matchMedia('(max-width:760px)').matches?1:el._cols;
   el.classList.toggle('wide',el._cols===3);el.style.setProperty('--n',n);
   el._tiles.forEach(t=>{t.style.aspectRatio=t._it.m.ar||1.5;});
   if(el.children.length!==el._tiles.length||[...el.children].some((c,k)=>c!==el._tiles[k]))el.replaceChildren(...el._tiles);
