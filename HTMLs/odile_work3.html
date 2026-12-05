@@ -199,6 +199,8 @@
   .barline{position:fixed;left:0;right:0;bottom:var(--m);z-index:30;pointer-events:none;}
   .barline a,.barline button{pointer-events:auto;}
   .ctl{position:fixed;right:var(--m);bottom:var(--m);z-index:30;display:flex;gap:var(--sp);line-height:1;}
+  .ctl .gone{visibility:hidden;pointer-events:none;}
+  .ctl .yr{position:absolute;right:0;top:0;}
   #ptext{position:fixed;left:0;bottom:calc(var(--m) + var(--step));z-index:29;width:var(--mid);
     max-height:calc(100vh - 2 * var(--top));overflow:auto;scrollbar-width:none;
     opacity:0;visibility:hidden;transform:translateY(calc(10 * var(--u)));
@@ -874,10 +876,12 @@ function ctl(){
   if(p.desc.length||p.credits.length||p.link)h+=`<button class="hl cap" id="tTxt">${open?'[−]':'[+]'} Infos</button>`;
   if(stageSolo())h+=`<button class="hl cap" id="tSnd">Sound ${sound?'On':'Off'}</button>`;
   if(p.film)h+=mode==='film'?(p.stills.length?`<a class="hl cap" href="${p.base}/stills">[+] Stills</a>`:''):`<a class="hl cap" href="${p.base}">[+] Film</a>`;
-  /* while the infos are open, Back and Next give way to the year */
-  if(open)h+=`<span class="cap">${esc(or(p.year))}</span>`;
-  else{h+=`<a class="hl cap back" href="${from}">Back</a>`;
-    if(P.length>1)h+=`<a class="hl cap" href="${nextOf(p).base}">Next</a>`;}   /* Next always rightmost */
+  /* while the infos are open, Back and Next give way to the year — they
+     keep their room, so nothing else moves, and the year takes Next's place */
+  const gone=open?' gone" tabindex="-1':'';
+  h+=`<a class="hl cap back${gone}" href="${from}">Back</a>`;
+  if(P.length>1)h+=`<a class="hl cap${gone}" href="${nextOf(p).base}">Next</a>`;   /* Next always rightmost */
+  if(open)h+=`<span class="cap yr">${esc(or(p.year))}</span>`;
   pctl.innerHTML=h;
   $('#tTxt')?.addEventListener('click',()=>{$('#project').classList.toggle('texting');ctl();});
   $('#tSnd')?.addEventListener('click',()=>setSound(!sound));
