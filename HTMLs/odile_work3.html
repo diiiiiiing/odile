@@ -147,9 +147,8 @@
   .hoverlabel.on{opacity:1;}
 
   /* ── GRIDS — columns of equal width, pictures at their own proportions ── */
-  .mason{display:flex;gap:var(--gap);align-items:flex-start;width:100%;}
-  .mason .col{flex:0 0 var(--cell);display:flex;flex-direction:column;gap:var(--gap);}
-  .mason.wide .col{flex-basis:calc((100vw - 2 * var(--gap)) / 3);}
+  .mason{display:grid;grid-template-columns:repeat(var(--n,5),var(--cell));gap:var(--gap);align-items:center;width:100%;}
+  .mason.wide{grid-template-columns:repeat(var(--n,3),calc((100vw - 2 * var(--gap)) / 3));}
   .tile{position:relative;width:100%;cursor:pointer;background:#f4f4f4;
     transition:opacity .6s var(--ease),background-color .6s ease;}
   .tile.ready{background-color:transparent;}
@@ -279,7 +278,7 @@
     #project.texting .stage{opacity:.5;}
     :root{--fs:10px;--fl:11px;--m:16px;--cell:calc((100vw - 3 * 16px) / 2);--gap:16px;--top:92px;--label:60px;--step:58px;--sp:18px;}
     .mason{padding:0 var(--m);}
-    .mason.wide .col{flex-basis:100%;}
+    .mason.wide{grid-template-columns:minmax(0,1fr);}
     .line{width:100%;padding-right:var(--m);grid-template-columns:minmax(0,1fr) auto;row-gap:9px;column-gap:16px;align-content:start;}
     body[data-view=gallery] #band{display:none;}
     .line>span:nth-child(2){grid-column:1;grid-row:2;padding-left:0;padding-right:0;}
@@ -583,8 +582,9 @@ function mediaEl(m,w,eager){
   return el;
 }
 
-/* ── GRIDS — each piece goes to the shortest column, at full column width
-   and its own proportions; the columns re-deal when the width changes ── */
+/* ── GRIDS — rows on the columns of the line: each row starts on one line,
+   its pieces at full column width and their own proportions, centred on the
+   row's middle whatever their format; read in order, left to right ── */
 const grids=new Set();
 function mason(el,items,cols,make){
   el._cols=cols;
@@ -595,16 +595,9 @@ function mason(el,items,cols,make){
 function deal(el){
   if(!el.isConnected){grids.delete(el);return;}
   const n=matchMedia('(max-width:760px)').matches?(el._cols===3?1:2):el._cols;
-  el.classList.toggle('wide',el._cols===3);
-  const cols=[...Array(n)].map(()=>{const c=document.createElement('div');c.className='col';return c;});
-  const W=innerWidth,phone=W<=760,gp=phone?16:125*W/1920,
-        cw=n===1?W-32:el._cols===3?(W-2*gp)/3:phone?(W-48)/2:284*W/1920,g=gp/cw;
-  const h=new Array(n).fill(0);
-  el._tiles.forEach(t=>{
-    const ar=t._it.m.ar||1.5;t.style.aspectRatio=ar;
-    const k=h.indexOf(Math.min(...h));cols[k].appendChild(t);h[k]+=1/ar+g;
-  });
-  el.replaceChildren(...cols);
+  el.classList.toggle('wide',el._cols===3);el.style.setProperty('--n',n);
+  el._tiles.forEach(t=>{t.style.aspectRatio=t._it.m.ar||1.5;});
+  if(el.children.length!==el._tiles.length||[...el.children].some((c,k)=>c!==el._tiles[k]))el.replaceChildren(...el._tiles);
 }
 let relayoutT=0;
 function relayout(){clearTimeout(relayoutT);relayoutT=setTimeout(()=>grids.forEach(deal),150);}
