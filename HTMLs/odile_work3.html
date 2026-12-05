@@ -217,6 +217,22 @@
      click on either half steps through; Esc or a click round it sends it
      back into its place ── */
   #lb{position:fixed;inset:0;z-index:50;pointer-events:none;}
+  /* ── A PROJECT'S INTRO — on white, its line (the list's row: title ·
+     client · discipline · year, on the same columns) rises in the middle of
+     the screen, holds, then goes down to its place at the bottom of the page
+     as the white lifts off the project. A click skips it ── */
+  #pintro{position:fixed;inset:0;z-index:57;display:none;cursor:pointer;}
+  #pintro.on{display:block;}
+  #pintro::before{content:"";position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .3s var(--ease);}
+  #pintro.in::before{opacity:1;}
+  #pintro .line{position:absolute;left:0;top:calc(50% - var(--fs) / 2);opacity:0;transform:translateY(calc(12 * var(--u)));
+    transition:opacity .5s var(--ease) .1s,transform .7s var(--ease) .1s;}
+  #pintro.in .line{opacity:1;transform:none;}
+  #pintro.go{pointer-events:none;}
+  #pintro.go::before{opacity:0;transition:opacity .8s var(--ease);}
+  #pintro.go .line{transform:translateY(var(--dy,0));transition:transform .8s cubic-bezier(.65,0,.35,1);}
+  #pintro.go .line>span:nth-child(4){opacity:0;transition:opacity .35s var(--ease);}
+  #project.intro #plabel{opacity:0;transition:none;}
   #lb .veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s var(--ease);cursor:zoom-out;}
   #lb.open{pointer-events:auto;touch-action:none;}
   #lb.open .veil{opacity:1;}
@@ -308,8 +324,8 @@
        its title, then the controls (Back is the phone's own gesture) */
     body[data-view=gallery]::before{display:none;}
     body[data-view=gallery] #logo,body[data-view=gallery] #nav{color:#fff;mix-blend-mode:difference;}
-    #plabel .line>span:not(:first-child),#lbline .line>span:not(:first-child){display:none;}
-    #plabel .line,#lbline .line{padding-right:52%;}
+    #plabel .line>span:not(:first-child),#lbline .line>span:not(:first-child),#pintro .line>span:not(:first-child){display:none;}
+    #plabel .line,#lbline .line,#pintro .line{padding-right:52%;}
     .barline{bottom:calc(var(--m) + env(safe-area-inset-bottom));}
     #band{height:calc(2 * var(--m) + var(--fs) + env(safe-area-inset-bottom));}
     .ctl .back{display:none;}
@@ -421,6 +437,7 @@
   </div>
   </div></div></div>
 <div id="band"></div>
+<div id="pintro" aria-hidden="true"><div class="line l4 tc"><span></span><span></span><span></span><span></span></div></div>
 <div class="hoverlabel tc" id="hoverlabel"><div class="line l4"><span></span><span></span><span></span><span></span></div></div>
 
 <main>
@@ -1007,6 +1024,24 @@ function show(id,key,here,render,after){
   };
   if(now){now.classList.add('leaving');leaveT=setTimeout(enter,200);}else enter();
 }
+/* ── A PROJECT'S INTRO (not over the loader, nor when a link opens a piece
+   enlarged, nor between a project's film and its stills) ── */
+const pintro=$('#pintro');let introT=[];
+function introEnd(){introT.forEach(clearTimeout);introT=[];pintro.className='';$('#project').classList.remove('intro');}
+function introLeave(){
+  introT.forEach(clearTimeout);introT=[];if(!pintro.classList.contains('on'))return;
+  const a=pintro.firstElementChild.getBoundingClientRect(),b=$('#plabel .line').getBoundingClientRect();
+  pintro.style.setProperty('--dy',(b.top-a.top)+'px');pintro.classList.add('go');
+  introT.push(setTimeout(()=>{$('#project').classList.remove('intro');introT.push(setTimeout(introEnd,80));},820));
+}
+function intro(p){
+  introEnd();if($('#loader'))return;
+  fillP(pintro.firstElementChild,p,true);
+  $('#project').classList.add('intro');pintro.className='on';pintro.getBoundingClientRect();
+  pintro.classList.add('in');   /* not on a frame: a background tab must still get there */
+  introT.push(setTimeout(introLeave,1150));
+}
+pintro.addEventListener('click',introLeave);
 async function route(){
   const n=++routeN;
   const h0=decodeURIComponent(location.hash.slice(1))||'gallery',h={overview:'gallery',index:'projects'}[h0]||h0;
@@ -1017,6 +1052,8 @@ async function route(){
     const sub=pm[2],num=+sub;
     const m=p.film&&!sub?'film':'grid';
     if(!(num>0))lbClose();
+    const fresh=state.view!=='project'||!String(state.key).startsWith(p.slug+'|');
+    if(fresh&&!(num>0))intro(p);else if(fresh)introEnd();
     show('project',p.slug+'|'+m,from.slice(1),()=>renderProject(p,m),
       num>0?()=>lbOpen(p,stage.querySelector('.mason'),num-1,p.film?`${p.base}/stills`:p.base):null);
     return;
@@ -1025,6 +1062,7 @@ async function route(){
   const v=['gallery','projects','infos'].includes(h)?h:'gallery';
   from='#'+v;
   document.title=(v==='gallery'?'':v[0].toUpperCase()+v.slice(1)+' — ')+'D-NG.XYZ';
+  introEnd();
   show(v,v,v,null,v==='projects'&&!canHover()&&PL?()=>{PL.unfocus();PL.room();setTimeout(()=>state.view==='projects'&&PL.focus(0),500);}:null);
 }
 addEventListener('hashchange',route);
