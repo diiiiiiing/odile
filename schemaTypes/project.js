@@ -175,8 +175,16 @@ export default {
           fields: [
             { name: 'role', title: 'Rôle', type: 'string' },
             { name: 'name', title: 'Nom', type: 'string' },
+            {
+              name: 'url',
+              title: 'Lien',
+              description: 'Portfolio, site ou Instagram de la personne (facultatif) — son nom devient un lien. Une personne par ligne si chacune a son lien',
+              type: 'url',
+              validation: (Rule) => Rule.uri({ scheme: ['http', 'https', 'mailto'] }),
+            },
           ],
-          preview: { select: { title: 'name', subtitle: 'role' } },
+          preview: { select: { title: 'name', subtitle: 'role', url: 'url' },
+            prepare: ({ title, subtitle, url }) => ({ title: (title || '') + (url ? ' ↗' : ''), subtitle }) },
         },
       ],
     },

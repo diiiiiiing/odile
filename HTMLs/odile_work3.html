@@ -220,7 +220,7 @@
   #project.texting #ptext{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease),transform .6s var(--ease);}
   #ptext .para{margin-left:var(--c2);text-transform:none;}
   #ptext .para p+p{margin-top:1.5em;}
-  #ptext .para a{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;}
+  #ptext .para a,#ptext .credits a{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;}
   #ptext .credits{margin-top:2em;}
   #ptext .credits .line{height:calc(var(--step) * .6);}
   #ptext .visit{display:inline-block;margin:2em 0 0 var(--c2);}
@@ -478,7 +478,7 @@
 const PID='zgrgr7sj',DS='production';
 const Q=`{
   "projects":*[_type=="project"]|order(year desc){
-    _id,title,subtitle,client,displayTitle,"year":string(year),description,link,"credits":credits[]{role,name},
+    _id,title,subtitle,client,displayTitle,"year":string(year),description,link,"credits":credits[]{role,name,url},
     "tags":tags[]->title,
     "thumb":thumbnail.asset->{url,"ar":metadata.dimensions.aspectRatio},
     "media":media[]{_type,"hidden":hidden==true,
@@ -500,11 +500,23 @@ const word=s=>{s=String(s||'');return s===s.toUpperCase()?s.toLowerCase():s;};
 const or=s=>String(s??'').trim()||'None';
 /* escaped text for a capitalised line: 'x' and elided articles keep their case */
 const T=s=>esc(s).replace(/(^|[\s(+])(x|×|[a-zà-ÿ]['’][^\s]*)(?=$|[\s)+,])/g,'$1<i class="nc">$2</i>');
+/* a link as it can be followed: 'www.x.com' becomes https://www.x.com; anything but the web or mail, nothing */
+const href=u=>{u=String(u||'').trim();if(!u)return null;if(/^(https?:|mailto:)/i.test(u))return u;if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u))return'https://'+u;return null;};
 const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project';
 const canHover=()=>matchMedia('(hover:hover) and (min-width:761px)').matches;
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return{};}};
 let P=[],ABOUT=null,GALRAW=[],PL=null;
+/* everyone the CMS links somewhere — a credit of one name with its link, a
+   linked name in a project's text, a company in the CV — so a name has its
+   link wherever it's credited */
+const PEOPLE=new Map(),pkey=s=>String(s||'').replace(/[\uFE0F®©™]/g,'').trim().toLowerCase();
+function people(){
+  PEOPLE.clear();const put=(n,u)=>{u=href(u);if(n&&u&&!PEOPLE.has(pkey(n)))PEOPLE.set(pkey(n),u);};
+  P.forEach(p=>p.credits.forEach(c=>{if(!/\s\+\s/.test(c.name||''))put(c.name,c.url);}));
+  P.forEach(p=>p.desc.forEach(r=>r.forEach(x=>{if(x.href)put(x.t,x.href);})));
+  (ABOUT?.experiences||[]).forEach(x=>put(x.company,x.url));
+}
 /* the proportions of videos, once read, are remembered (images bring theirs) */
 const AR=recall('w3-ar');
 
@@ -517,7 +529,7 @@ function shape(p){
     what:plus(word(p.subtitle||(p.tags||[]).filter(t=>!/^(commercial|personal)$/i.test(t)).join(' + '))),
     desc:(p.description||[]).filter(b=>b&&b._type==='block').map(b=>{
       const defs=Object.fromEntries((b.markDefs||[]).map(d=>[d._key,d]));
-      return(b.children||[]).map(c=>({t:c.text||'',href:(c.marks||[]).map(k=>defs[k]).find(d=>d&&d._type==='link')?.href||null}));
+      return(b.children||[]).map(c=>({t:c.text||'',href:href((c.marks||[]).map(k=>defs[k]).find(d=>d&&d._type==='link')?.href)}));
     }).filter(r=>r.some(x=>x.t.trim())),
     credits:(p.credits||[]).filter(c=>c&&(c.role||c.name)),
     link:p.link||'',
@@ -565,7 +577,7 @@ async function load(){
     const {result}=await r.json();
     P=(result.projects||[]).map(shape);
     const seen=new Set();P.forEach(p=>{let s=slug(p.title),b=s,n=2;while(seen.has(s))s=b+'-'+n++;seen.add(s);p.slug=s;p.base='#p/'+s;});
-    ABOUT=result.about||null;
+    ABOUT=result.about||null;people();
     GALRAW=(result.gallery||[]).filter(m=>m&&m.url).map(m=>({url:m.url,ar:m.ar||AR[m.url]||null,c:m.c||null,video:m._type==='file'||isVid(m.url)}));
   }catch(e){}
   build();route();
@@ -899,7 +911,14 @@ function renderProject(p,m){
   }
   let h='';
   if(p.desc.length)h+=`<div class="para">${p.desc.map(r=>`<p>${r.map(x=>x.href?`<a href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)).join('')}</p>`).join('')}</div>`;
-  if(p.credits.length)h+=`<div class="credits">${p.credits.map(c=>lineHTML(T(or(c.role)),T(or(c.name)),'')).join('')}</div>`;
+  /* a credit with a link (their portfolio) has its name as one, like the
+     other links of the text; in a line of several ('A + B') each name that
+     has a link somewhere in the CMS gets its own */
+  const a=(u,t)=>`<a class="hl" href="${esc(u)}" target="_blank" rel="noopener">${T(t)}</a>`;
+  if(p.credits.length)h+=`<div class="credits">${p.credits.map(c=>{
+    const name=or(c.name),parts=name.split(/\s+\+\s+/),own=href(c.url);
+    const who=own&&parts.length<2?a(own,name):parts.map(n=>{const u=PEOPLE.get(pkey(n))||(own&&parts.length<2?own:null);return u?a(u,n):T(n);}).join(' + ');
+    return lineHTML(T(or(c.role)),who,'');}).join('')}</div>`;
   if(p.link)h+=`<a class="visit hl cap" href="${esc(p.link)}" target="_blank" rel="noopener">Visit The Project ↗</a>`;
   ptext.innerHTML=h;
   ctl();
