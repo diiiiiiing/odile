@@ -59,7 +59,7 @@
   html::-webkit-scrollbar{display:none;}
   body{font-family:'Lexend Giga',system-ui,sans-serif;font-size:var(--fs);letter-spacing:-.1em;line-height:1.5;
     -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
-  a,a:visited{color:inherit;text-decoration:none;}
+  a,a:visited,a:hover{color:inherit;text-decoration:none;}
   button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-transform:inherit;}
   img,video{display:block;max-width:100%;}
   .cap,.line>span{text-box:trim-both cap alphabetic;}
@@ -148,7 +148,7 @@
 
   /* ── GRIDS — columns of equal width, pictures at their own proportions ── */
   .mason{display:grid;grid-template-columns:repeat(var(--n,5),var(--cell));gap:var(--gap);align-items:start;width:100%;}
-  .mason.wide{grid-template-columns:repeat(var(--n,3),calc((100vw - 2 * var(--gap)) / 3));}
+  .mason.wide{grid-template-columns:repeat(var(--n,3),calc((100vw - (var(--n,3) - 1) * var(--gap)) / var(--n,3)));}
   .tile{position:relative;width:100%;cursor:pointer;background:#f4f4f4;
     transition:opacity .6s var(--ease),background-color .6s ease;}
   .tile.ready{background-color:transparent;}
@@ -221,7 +221,6 @@
   #project.texting #ptext{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease),transform .6s var(--ease);}
   #ptext .para{margin-left:var(--c2);text-transform:none;}
   #ptext .para p+p{margin-top:1.5em;}
-  #ptext .para a,#ptext .credits a{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;}
   #ptext .credits{margin-top:2em;}
   #ptext .credits .line{height:calc(var(--step) * .6);}
   #ptext .visit{display:inline-block;margin:2em 0 0 var(--c2);}
@@ -356,7 +355,7 @@
 <nav id="nav" class="tc">
   <a class="cap hl" href="#gallery" data-to="gallery">Gallery</a>
   <a class="cap hl" href="#projects" data-to="projects">Projects</a>
-  <a class="cap hl" href="#infos" data-to="infos">Infos</a>
+  <a class="cap hl" href="#about" data-to="about">About</a>
 </nav>
 
 <div id="loader"><div class="aura" aria-hidden="true"><i></i></div><div class="orb-stage"><div class="orb">
@@ -459,7 +458,7 @@
 <main>
   <section class="view" id="gallery" aria-label="Gallery"><div class="rise" id="ovGrid"></div></section>
   <section class="view" id="projects" aria-label="Projects"><div class="rows tc rise" id="rows"></div></section>
-  <section class="view" id="infos" aria-label="Infos"><div class="tc rise" id="cv"></div></section>
+  <section class="view" id="infos" aria-label="About"><div class="tc rise" id="cv"></div></section>
   <section class="view" id="project" aria-label="Project">
     <div class="stage rise" id="stage"></div>
     <div id="ptext" class="tc"></div>
@@ -663,7 +662,10 @@ function mason(el,items,cols,make){
 }
 function deal(el){
   if(!el.isConnected){grids.delete(el);return;}
-  const n=matchMedia('(max-width:760px)').matches?1:el._cols;
+  /* never a row holding one piece alone: the count of columns gives way
+     (five → four → three…; a film's stills three → four → two) */
+  const N=el._tiles.length,tries=el._cols===3?[3,4,2,5]:[5,4,3,2];
+  const n=matchMedia('(max-width:760px)').matches?1:N<=el._cols?el._cols:(tries.find(k=>N%k!==1)??el._cols);
   el.classList.toggle('wide',el._cols===3);el.style.setProperty('--n',n);
   el._tiles.forEach(t=>{t.style.aspectRatio=t._it.m.ar||1.5;});
   if(el.children.length!==el._tiles.length||[...el.children].some((c,k)=>c!==el._tiles[k]))el.replaceChildren(...el._tiles);
@@ -728,8 +730,8 @@ function buildInfos(){
   const link=(u,t)=>`<a class="hl" href="${esc(u)}" target="_blank" rel="noopener">${T(t)}</a>`;
   let h='';
   const name=String(d.name||'Thomas Ding').replace(/\s*[—–-]\s*/,' ');
-  h+=line4('Profile','Services','Location',d.showTime?'Local Time':'','head');
-  h+=line4(T(name),off('hideServices')?'None':T(or(plus(d.services))),off('hideLocation')?'None':T(or(d.location)),d.showTime?'<span id="clock"></span>':'');
+  h+=line4('Profile','Services','Location','','head');
+  h+=line4(T(name),off('hideServices')?'None':T(or(plus(d.services))),off('hideLocation')?'None':T(or(d.location)),'');
   if(!off('hideCurrent')&&(d.currentText||d.currentPlace))
     h+=line4('Currently',`${T((d.currentText||'').replace(/^currently\s*/i,''))} ${d.currentUrl?link(d.currentUrl,d.currentPlace):T(d.currentPlace||'')}`,'','');
   const xp=off('hideExperiences')?[]:(d.experiences||[]).filter(x=>x&&(x.company||x.role));
@@ -749,8 +751,6 @@ function buildInfos(){
   $('#cv').innerHTML=h;
   const mail=$('#mail');
   if(mail)mail.addEventListener('click',()=>{navigator.clipboard?.writeText(mail.dataset.email);const t=mail.textContent;mail.textContent='Copied';setTimeout(()=>mail.textContent=t,1400);});
-  const clock=$('#clock');
-  if(clock){const tick=()=>clock.textContent=new Date().toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,20000);}
 }
 
 /* ── GALLERY — every piece of every project (not the thumbnails, which are
@@ -915,7 +915,7 @@ function renderProject(p,m){
     const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}
   }
   let h='';
-  if(p.desc.length)h+=`<div class="para">${p.desc.map(r=>`<p>${r.map(x=>x.href?`<a href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)).join('')}</p>`).join('')}</div>`;
+  if(p.desc.length)h+=`<div class="para">${p.desc.map(r=>`<p>${r.map(x=>x.href?`<a class="hl" href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)).join('')}</p>`).join('')}</div>`;
   /* a credit with a link (their portfolio) has its name as one, like the
      other links of the text; in a line of several ('A + B') each name that
      has a link somewhere in the CMS gets its own */
@@ -1111,7 +1111,7 @@ function intro(p){
 pintro.addEventListener('click',introLeave);
 async function route(){
   const n=++routeN;
-  const h0=decodeURIComponent(location.hash.slice(1))||'gallery',h={overview:'gallery',index:'projects'}[h0]||h0;
+  const h0=decodeURIComponent(location.hash.slice(1))||'gallery',h={overview:'gallery',index:'projects',infos:'about'}[h0]||h0;
   const pm=h.match(/^p\/([^/]+)(?:\/(.+))?$/);
   if(pm){
     const p=P.find(x=>x.slug===pm[1]);if(!p){go('#gallery');return;}
@@ -1126,11 +1126,11 @@ async function route(){
     return;
   }
   lbClose();
-  const v=['gallery','projects','infos'].includes(h)?h:'gallery';
+  const v=['gallery','projects','about'].includes(h)?h:'gallery',id=v==='about'?'infos':v;
   from='#'+v;
   document.title=(v==='gallery'?'':v[0].toUpperCase()+v.slice(1)+' — ')+'D-NG.XYZ';
   introEnd();
-  show(v,v,v,null,v==='projects'&&!canHover()&&PL?()=>{PL.unfocus();PL.room();setTimeout(()=>state.view==='projects'&&PL.focus(0),500);}:null);
+  show(id,v,v,null,v==='projects'&&!canHover()&&PL?()=>{PL.unfocus();PL.room();setTimeout(()=>state.view==='projects'&&PL.focus(0),500);}:null);
 }
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{
