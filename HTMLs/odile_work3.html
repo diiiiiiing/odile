@@ -80,12 +80,12 @@
   body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(2 * var(--m) + var(--fl));background:#fff;z-index:55;pointer-events:none;}
   #band{position:fixed;left:0;right:0;bottom:0;height:calc(2 * var(--m) + var(--fs));background:#fff;z-index:28;pointer-events:none;display:none;}
   body[data-view=gallery] #band,body[data-view=project] #band{display:block;}
-  /* the gallery has no white bars at all: the logo, the menu and the name
-     shown at the bottom invert over the pictures (white on an image, black
-     on the white) — the same ink as work8's info */
+  /* the gallery keeps its white bar at the top only: at the bottom the name
+     shown inverts over the pictures (white on an image, black on the white)
+     — the same ink as work8's info */
   @media (min-width:761px){
-    body[data-view=gallery]::before,body[data-view=gallery] #band{display:none;}
-    body[data-view=gallery] #logo,body[data-view=gallery] #nav,body[data-view=gallery] .hoverlabel{color:#fff;mix-blend-mode:difference;}
+    body[data-view=gallery] #band{display:none;}
+    body[data-view=gallery] .hoverlabel{color:#fff;mix-blend-mode:difference;}
   }
   /* while a picture is enlarged the page under it holds still */
   html.locked{overflow:hidden;}
@@ -794,8 +794,8 @@ function ctl(){
   if(p.desc.length||p.credits.length||p.link)h+=`<button class="hl cap" id="tTxt">${$('#project').classList.contains('texting')?'[−]':'[+]'} Text</button>`;
   if(stageSolo())h+=`<button class="hl cap" id="tSnd">Sound ${sound?'On':'Off'}</button>`;
   if(p.film)h+=mode==='film'?(p.stills.length?`<a class="hl cap" href="${p.base}/stills">[+] Stills</a>`:''):`<a class="hl cap" href="${p.base}">[+] Film</a>`;
-  if(P.length>1)h+=`<a class="hl cap" href="${nextOf(p).base}">Next</a>`;
   h+=`<a class="hl cap" href="${from}">Back</a>`;
+  if(P.length>1)h+=`<a class="hl cap" href="${nextOf(p).base}">Next</a>`;   /* Next always rightmost */
   pctl.innerHTML=h;
   $('#tTxt')?.addEventListener('click',()=>{$('#project').classList.toggle('texting');ctl();});
   $('#tSnd')?.addEventListener('click',()=>setSound(!sound));
@@ -892,16 +892,30 @@ lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].cli
 lb.addEventListener('touchend',e=>{if(sx===null||!LB)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=sy=null;
   if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;
   if(Math.abs(dy)>Math.abs(dx))lbStep(dy<0?1:-1,'y');else lbStep(dx<0?1:-1,'x');},{passive:true});
-/* scrolling steps too, one picture per gesture (a trackpad's long glide or a
-   run of wheel notches counts once) */
-let wAcc=0,wLock=false,wT=0;
+/* scrolling or swiping on a trackpad steps too, one picture per gesture: the
+   glide a flick leaves behind counts once, but a new flick — after a pause,
+   or pushing again while the last one still glides — is a new step, however
+   fast they come */
+let wAcc=0,wLock=false,wT=0,wLast=0,wPrev=0,wStep=0;
 lb.addEventListener('wheel',e=>{
   if(!LB)return;e.preventDefault();
-  clearTimeout(wT);wT=setTimeout(()=>{wLock=false;wAcc=0;},240);
+  const d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX,a=Math.abs(d),now=performance.now();
+  if(wLock&&(now-wPrev>110||(now-wStep>120&&a>6&&a>wLast*1.5)))wLock=false,wAcc=0;
+  wPrev=now;wLast=a;
+  clearTimeout(wT);wT=setTimeout(()=>{wLock=false;wAcc=0;},160);
   if(wLock)return;
-  wAcc+=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;
-  if(Math.abs(wAcc)>30){lbStep(wAcc>0?1:-1,'y');wLock=true;}
+  if(d*wAcc<0)wAcc=0;
+  wAcc+=d;
+  if(Math.abs(wAcc)>24){lbStep(wAcc>0?1:-1,Math.abs(e.deltaY)>=Math.abs(e.deltaX)?'y':'x');wLock=true;wStep=now;wAcc=0;}
 },{passive:false});
+/* and with a mouse, a picture can be dragged aside like a finger would */
+let mx=null,my=null,dragged=false;
+lb.addEventListener('dragstart',e=>e.preventDefault());
+lb.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){mx=e.clientX;my=e.clientY;}});
+addEventListener('pointerup',e=>{if(mx===null||!LB){mx=null;return;}const dx=e.clientX-mx,dy=e.clientY-my;mx=my=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;dragged=true;setTimeout(()=>dragged=false,0);
+  if(Math.abs(dy)>Math.abs(dx))lbStep(dy<0?1:-1,'y');else lbStep(dx<0?1:-1,'x');});
+lb.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false;}},true);
 
 /* ── ROUTES ── #gallery · #projects · #infos · #p/slug[/stills|/n]
    (#overview and #index, the old names, still lead to the first two)
