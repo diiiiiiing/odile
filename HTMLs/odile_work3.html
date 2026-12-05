@@ -64,6 +64,7 @@
   img,video{display:block;max-width:100%;}
   .cap,.line>span{text-box:trim-both cap alphabetic;}
   .tc{text-transform:capitalize;}
+  i.nc{font-style:normal;text-transform:none;}   /* 444 x Unveil, Gober l'huile: as written */
   :focus-visible{outline:1px solid #000;outline-offset:4px;}
   .hl{transition:opacity .3s var(--ease);}
   @media (hover:hover){.hl:hover{opacity:var(--mute);}}
@@ -79,6 +80,14 @@
   body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(2 * var(--m) + var(--fl));background:#fff;z-index:55;pointer-events:none;}
   #band{position:fixed;left:0;right:0;bottom:0;height:calc(2 * var(--m) + var(--fs));background:#fff;z-index:28;pointer-events:none;display:none;}
   body[data-view=gallery] #band,body[data-view=project] #band{display:block;}
+  /* the gallery has no white bars: a veil of white, eased to nothing, under
+     the logo and the menu — and at the bottom only while a name is shown */
+  @media (min-width:761px){
+    body[data-view=gallery]::before,body[data-view=gallery] #band{--veil:#fff 0%,rgba(255,255,255,.93) 20%,rgba(255,255,255,.76) 38%,rgba(255,255,255,.52) 55%,rgba(255,255,255,.28) 72%,rgba(255,255,255,.1) 87%,rgba(255,255,255,0) 100%;}
+    body[data-view=gallery]::before{height:calc(2 * var(--m) + var(--fl) + 96 * var(--u));background:linear-gradient(to bottom,var(--veil));}
+    body[data-view=gallery] #band{height:calc(2 * var(--m) + var(--fs) + 120 * var(--u));background:linear-gradient(to top,var(--veil));opacity:0;transition:opacity .45s var(--ease);}
+    body[data-view=gallery]:has(#hoverlabel.on) #band{opacity:1;}
+  }
   /* while a picture is enlarged the page under it holds still */
   html.locked{overflow:hidden;}
 
@@ -211,7 +220,7 @@
      back into its place ── */
   #lb{position:fixed;inset:0;z-index:50;pointer-events:none;}
   #lb .veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s var(--ease);cursor:zoom-out;}
-  #lb.open{pointer-events:auto;}
+  #lb.open{pointer-events:auto;touch-action:none;}
   #lb.open .veil{opacity:1;}
   #lb .fig{position:fixed;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;cursor:e-resize;}
   #lb .fig.back{cursor:w-resize;}
@@ -222,13 +231,57 @@
   #lb .barline,#lb .ctl{opacity:0;transition:opacity .35s var(--ease);z-index:2;}
   #lb.open .barline,#lb.open .ctl{opacity:1;transition:opacity .5s var(--ease) .2s;}
 
-  /* ── PHONE — the same system on two columns; lines stack; no hovering ── */
+  /* ── PHONE — the same system on two columns, with the manners of an
+     iPhone: bars of frosted glass over what scrolls, room for the notch and
+     the home bar, lists as cells over hairlines (the secondary line grey),
+     the project's text as a sheet rising from the bottom, the enlarged
+     picture edge to edge. No hovering: the list's thumbnails come round by
+     themselves, or under a finger ── */
   @media (max-width:760px){
+    html{-webkit-tap-highlight-color:transparent;}
+    .hl:active{opacity:var(--mute);transition:none;}
+    /* fingers need more than the letters: every control answers 12px round it */
+    #nav a,.ctl>a,.ctl>button{position:relative;}
+    #nav a::after,.ctl>a::after,.ctl>button::after,#logo::after{content:"";position:absolute;inset:-14px -9px;}
+    #logo{top:calc(var(--m) + env(safe-area-inset-top));left:calc(var(--m) + env(safe-area-inset-left));}
+    #nav{top:calc(var(--m) + env(safe-area-inset-top));right:calc(var(--m) + env(safe-area-inset-right));}
+    body::before,#band{background:rgba(255,255,255,.74);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);}
+    body::before{height:calc(2 * var(--m) + var(--fl) + env(safe-area-inset-top));}
+    #band{height:calc(86px + env(safe-area-inset-bottom));box-shadow:0 -.5px 0 rgba(0,0,0,.08);}
+    .ctl{bottom:calc(var(--m) + env(safe-area-inset-bottom));white-space:nowrap;}
+    /* lists: cells, a hairline under each, inset from the left as on iOS */
+    #projects .line,#infos .line{height:auto;min-height:0;padding-top:14px;padding-bottom:14px;
+      background:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.1)) no-repeat left var(--m) bottom/calc(100% - var(--m)) .5px;}
+    #projects .line>span:nth-child(2),#projects .line>span:nth-child(3){color:rgba(0,0,0,.45);}
+    #projects .rows.hovering .line{opacity:var(--mute);}
+    #projects .rows.hovering .line.lit{opacity:1;}
+    #infos .gapline{height:30px;}
+    /* the CV: a grey heading over each table; in a row the name and the
+       time or years on top, what's long beneath, full width — nothing wraps
+       beside something else */
+    #infos .line.l4.head{display:grid;background:none;padding-bottom:4px;}
+    #infos .line.l4.head>span:nth-child(2),#infos .line.l4.head>span:nth-child(3){display:none;}
+    #infos .line.l4>span:nth-child(2),#infos .line.l4>span:nth-child(3){grid-column:1 / -1;text-align:left;}
+    #infos .line.l4>span:nth-child(3){grid-row:3;}
+    #infos .line.l4>span:empty{display:none;}
+    #infos .line>span{white-space:normal;}
+    /* the thumbnail, large in the middle, over the list */
+    /* the thumbnail sits in the room the list leaves below it, never over a row */
+    #preview{display:block;left:var(--m);right:var(--m);top:auto;bottom:calc(var(--m) + env(safe-area-inset-bottom));width:auto;height:var(--ph,40svh);transform:none;}
+    #projects{padding-bottom:calc(var(--ph,40svh) + 2 * var(--m) + env(safe-area-inset-bottom));}
+    #preview>*{object-position:center bottom;}
+    /* the project's text: a sheet of frosted glass rising from the bottom */
+    #ptext{left:0;right:0;bottom:0;width:auto;max-height:74svh;padding:30px var(--m) calc(104px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.84);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+      border-radius:16px 16px 0 0;box-shadow:0 -.5px 0 rgba(0,0,0,.08);opacity:1;transform:translateY(100%);
+      transition:transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s;}
+    #project.texting #ptext{transform:none;transition:transform .5s cubic-bezier(.32,.72,0,1);}
+    #ptext::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(0,0,0,.16);margin:-16px auto 22px;}
+    #project.texting .stage{opacity:.5;}
     :root{--fs:10px;--fl:11px;--m:16px;--cell:calc((100vw - 3 * 16px) / 2);--gap:16px;--top:92px;--label:60px;--step:58px;--sp:18px;}
     .mason{padding:0 var(--m);}
     .mason.wide .col{flex-basis:100%;}
     .line{width:100%;padding-right:var(--m);grid-template-columns:minmax(0,1fr) auto;row-gap:9px;column-gap:16px;align-content:start;}
-    #band{height:84px;}
     body[data-view=gallery] #band{display:none;}
     .line>span:nth-child(2){grid-column:1;grid-row:2;padding-left:0;padding-right:0;}
     .line>span:nth-child(3){grid-column:2;grid-row:1;}
@@ -240,11 +293,11 @@
     .line.l4>span:nth-child(3){grid-column:2;grid-row:2;padding-left:0;padding-right:0;text-align:right;}
     .line.l4.head{display:none;}
     #projects,#infos{padding-top:92px;}
-    .hoverlabel,#preview{display:none;}
+    .hoverlabel{display:none;}
     .film video{max-width:calc(100vw - 2 * var(--m));max-height:55vh;}
-    .barline{bottom:calc(var(--m) + 30px);right:0;}
-    #ptext{width:100%;bottom:120px;padding-right:var(--m);}
-    #ptext .para,#ptext .visit{margin-left:var(--m);}
+    .barline{bottom:calc(var(--m) + 30px + env(safe-area-inset-bottom));right:0;}
+    #ptext .para,#ptext .visit{margin-left:0;}
+    #ptext .credits .line{padding-left:0;}
     #project .stage{padding:90px 0 130px;}
   }
   @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;}}
@@ -399,11 +452,13 @@ const plus=s=>String(s||'').replace(/\s+[-–—&]\s+|\s*,\s*/g,' + ');
 const word=s=>{s=String(s||'');return s===s.toUpperCase()?s.toLowerCase():s;};
 /* a field left empty says so */
 const or=s=>String(s??'').trim()||'None';
+/* escaped text for a capitalised line: 'x' and elided articles keep their case */
+const T=s=>esc(s).replace(/(^|[\s(+])(x|×|[a-zà-ÿ]['’][^\s]*)(?=$|[\s)+,])/g,'$1<i class="nc">$2</i>');
 const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project';
 const canHover=()=>matchMedia('(hover:hover) and (min-width:761px)').matches;
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return{};}};
-let P=[],ABOUT=null,GALRAW=[];
+let P=[],ABOUT=null,GALRAW=[],PL=null;
 /* the proportions of videos, once read, are remembered (images bring theirs) */
 const AR=recall('w3-ar');
 
@@ -542,7 +597,7 @@ addEventListener('resize',relayout);
 /* ── THE LINE ── */
 /* every line is the project list's row: title · client · discipline ·
    year — where a page has its controls on the right, they take the year's place */
-function fill(lineEl,a,b,c,d=''){const s=lineEl.children;s[0].textContent=a;s[1].textContent=b;s[2].textContent=c;if(s[3])s[3].textContent=d;}
+function fill(lineEl,a,b,c,d=''){const s=lineEl.children;s[0].innerHTML=T(a);s[1].innerHTML=T(b);s[2].innerHTML=T(c);if(s[3])s[3].innerHTML=T(d);}
 const fillP=(lineEl,p,year)=>fill(lineEl,or(p.title),or(p.client),or(p.what),year?or(p.year):'');
 function lineHTML(a,b,c){return `<div class="line"><span>${a}</span><span>${b}</span><span>${c}</span></div>`;}
 const line4=(a,b,c,d,k='')=>`<div class="line l4 ${k}"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></div>`;
@@ -554,18 +609,36 @@ function build(){
      the rest step back; its thumbnail comes up in the middle, over the list */
   const rows=$('#rows');rows.innerHTML=line4('Project','Client','Discipline','Year','head');
   P.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line l4';a.dataset.i=i;
-    a.innerHTML=`<span>${esc(or(p.title))}</span><span>${esc(or(p.client))}</span><span>${esc(or(p.what))}</span><span>${esc(or(p.year))}</span>`;rows.appendChild(a);});
+    a.innerHTML=`<span>${T(or(p.title))}</span><span>${T(or(p.client))}</span><span>${T(or(p.what))}</span><span>${T(or(p.year))}</span>`;rows.appendChild(a);});
   const prev=$('#preview');let curI=-1;
   const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>c.remove(),500);});
-  rows.addEventListener('pointerover',e=>{
-    const a=e.target.closest('a.line');if(!a||!canHover())return;
-    const i=+a.dataset.i;if(i===curI)return;curI=i;
+  const focus=i=>{
+    if(i===curI||!P[i])return;curI=i;
     rows.classList.add('hovering');
     rows.querySelectorAll('a.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
     const m=P[i].thumb||P[i].media[0];clearPrev();if(!m)return;
     const el=mediaEl(m,1200,true);prev.appendChild(el);if(el.tagName==='VIDEO'){io.unobserve(el);el.play().catch(()=>{});}
-  });
-  rows.addEventListener('pointerleave',()=>{rows.classList.remove('hovering');curI=-1;clearPrev();});
+  };
+  const unfocus=()=>{rows.classList.remove('hovering');curI=-1;clearPrev();};
+  rows.addEventListener('pointerover',e=>{const a=e.target.closest('a.line');if(a&&canHover())focus(+a.dataset.i);});
+  rows.addEventListener('pointerleave',()=>{if(canHover())unfocus();});
+  /* on a phone there's no hovering: the thumbnails come round by themselves,
+     one project after the other, and a finger laid on the list — or slid
+     along it — brings up the one under it; a tap opens it */
+  let hold=0;
+  const under=e=>{const t=e.touches[0];const a=document.elementFromPoint(t.clientX,t.clientY)?.closest('#rows a.line');if(a)focus(+a.dataset.i);hold=Date.now()+5000;};
+  rows.addEventListener('touchstart',under,{passive:true});
+  rows.addEventListener('touchmove',under,{passive:true});
+  setInterval(()=>{
+    if(canHover()||state.view!=='projects'||Date.now()<hold||!P.length)return;
+    focus((curI+1)%P.length);
+  },2600);
+  PL={focus,unfocus};
+  /* on a phone the thumbnail takes what's left under the list (from 200px to
+     half the screen); a longer list scrolls up past it */
+  const roomFor=()=>{if(canHover())return;const b=rows.getBoundingClientRect().bottom+scrollY,m=16;
+    const ph=Math.round(Math.min(innerHeight*.5,Math.max(200,innerHeight-b-24-m)));document.documentElement.style.setProperty('--ph',ph+'px');};
+  addEventListener('resize',roomFor);setTimeout(roomFor,0);PL.room=roomFor;
 
   buildInfos();
 }
@@ -574,20 +647,20 @@ function buildInfos(){
   /* the projects' list, holding the CV: same four columns, same steps,
      a grey heading over each table */
   const d=ABOUT||{};const off=k=>!!d[k];
-  const link=(u,t)=>`<a class="hl" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  const link=(u,t)=>`<a class="hl" href="${esc(u)}" target="_blank" rel="noopener">${T(t)}</a>`;
   let h='';
   const name=String(d.name||'Thomas Ding').replace(/\s*[—–-]\s*/,' ');
-  h+=line4('Name','Services','Location',d.showTime?'Local Time':'','head');
-  h+=line4(esc(name),off('hideServices')?'None':esc(or(plus(d.services))),off('hideLocation')?'None':esc(or(d.location)),d.showTime?'<span id="clock"></span>':'');
+  h+=line4('Profile','Services','Location',d.showTime?'Local Time':'','head');
+  h+=line4(T(name),off('hideServices')?'None':T(or(plus(d.services))),off('hideLocation')?'None':T(or(d.location)),d.showTime?'<span id="clock"></span>':'');
   if(!off('hideCurrent')&&(d.currentText||d.currentPlace))
-    h+=line4('Currently',`${esc((d.currentText||'').replace(/^currently\s*/i,''))} ${d.currentUrl?link(d.currentUrl,d.currentPlace):esc(d.currentPlace||'')}`,'','');
+    h+=line4('Currently',`${T((d.currentText||'').replace(/^currently\s*/i,''))} ${d.currentUrl?link(d.currentUrl,d.currentPlace):T(d.currentPlace||'')}`,'','');
   const xp=off('hideExperiences')?[]:(d.experiences||[]).filter(x=>x&&(x.company||x.role));
   if(xp.length){
     h+='<div class="gapline"></div>'+line4('Experience','Role','','Years','head');
-    xp.forEach(x=>{h+=line4(x.url?link(x.url,x.company):esc(or(x.company)),esc(or(x.role)),'',esc(or([x.from,x.to].filter(Boolean).join(' — '))));});
+    xp.forEach(x=>{h+=line4(x.url?link(x.url,x.company):T(or(x.company)),T(or(x.role)),'',T(or([x.from,x.to].filter(Boolean).join(' — '))));});
   }
   const cl=String(d.clients||'').split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
-  if(cl.length&&!off('hideClients')){h+='<div class="gapline"></div>';h+=`<div class="line l4"><span>Clients</span><span class="wrap">${cl.map(esc).join(' + ')}</span></div>`;}
+  if(cl.length&&!off('hideClients')){h+='<div class="gapline"></div>';h+=`<div class="line l4"><span>Clients</span><span class="wrap">${cl.map(T).join(' + ')}</span></div>`;}
   h+='<div class="gapline"></div>';
   const ig=(d.instagram||'').replace(/^@/,'');
   h+=line4('Contact',d.email&&!off('hideEmail')?`<button class="hl lc" id="mail" data-email="${esc(d.email)}">${esc(d.email)}</button>`:'None',
@@ -611,7 +684,7 @@ const ovGrid=$('#ovGrid');
 function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function shuffle(a,r=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function geo(){const W=innerWidth,phone=W<=760,u=W/1920;
-  return phone?{n:2,gap:16,cw:(W-48)/2,x0:16}:{n:5,gap:125*u,cw:284*u,x0:0};}
+  return phone?{n:2,gap:16,cw:(W-16)/2,x0:0}:{n:5,gap:125*u,cw:284*u,x0:0};}
 const hOf=(it,g)=>g.cw/(it.m.ar||1.5);
 function galDeal(){
   const g=geo();G.g=g;G.cols=[...Array(g.n)].map(()=>[]);const h=new Array(g.n).fill(0);
@@ -709,7 +782,7 @@ function renderProject(p,m){
   }
   let h='';
   if(p.desc.length)h+=`<div class="para">${p.desc.map(r=>`<p>${r.map(x=>x.href?`<a href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)).join('')}</p>`).join('')}</div>`;
-  if(p.credits.length)h+=`<div class="credits">${p.credits.map(c=>lineHTML(esc(or(c.role)),esc(or(c.name)),'')).join('')}</div>`;
+  if(p.credits.length)h+=`<div class="credits">${p.credits.map(c=>lineHTML(T(or(c.role)),T(or(c.name)),'')).join('')}</div>`;
   if(p.link)h+=`<a class="visit hl cap" href="${esc(p.link)}" target="_blank" rel="noopener">Visit The Project ↗</a>`;
   ptext.innerHTML=h;
   ctl();
@@ -733,7 +806,7 @@ function ctl(){
 const lb=$('#lb');let LB=null;   // {p, list, i, grid, back}
 function lbRect(m){
   const W=innerWidth,H=innerHeight,phone=W<=760,u=W/1920;
-  const mw=W-2*(phone?16:125*u),mh=H-2*(phone?96:Math.max(70,153*u));
+  const mw=phone?W:W-2*125*u,mh=H-2*(phone?100:Math.max(70,153*u));
   const ar=m.ar||1.5;let w=mw,h=w/ar;if(h>mh){h=mh;w=h*ar;}
   return{x:(W-w)/2,y:(H-h)/2,w,h};
 }
@@ -785,14 +858,17 @@ function lbOpen(p,grid,i,back,find){
   lbFill();lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.documentElement.classList.add('locked');
   requestAnimationFrame(()=>{fig.style.transition='transform .8s var(--ease),opacity .45s ease';place(fig,r1);fig.style.opacity=1;});
 }
-function lbStep(d){if(!LB)return;const n=LB.list.length;LB.i=((LB.i+d)%n+n)%n;if(!LB.p.isGal)history.replaceState(null,'',`${LB.p.base}/${LB.i+1}`);lbShow();}
-function lbShow(){
+function lbStep(d,axis='x'){if(!LB)return;const n=LB.list.length;if(n<2)return;LB.i=((LB.i+d)%n+n)%n;if(!LB.p.isGal)history.replaceState(null,'',`${LB.p.base}/${LB.i+1}`);lbShow(d,axis);}
+function lbShow(d=0,axis='x'){
   const old=[...lb.querySelectorAll('.fig')];const m=LB.list[LB.i];
   unaway();tileOf(LB.i)?.classList.add('away');
-  const fig=figFor(m,tileOf(LB.i)?.querySelector('img'));place(fig,lbRect(m));
-  fig.style.opacity=0;lb.appendChild(fig);fig.getBoundingClientRect();
-  fig.style.transition='opacity .45s var(--ease)';requestAnimationFrame(()=>{fig.style.opacity=1;});
-  old.forEach(o=>{o.style.transition='opacity .3s ease';o.style.opacity=0;setTimeout(()=>o.remove(),320);});
+  const r=lbRect(m),fig=figFor(m,tileOf(LB.i)?.querySelector('img'));place(fig,r);
+  const k=Math.min(innerWidth,innerHeight)*.06*d,dx=axis==='x'?k:0,dy=axis==='y'?k:0;
+  fig.style.opacity=0;fig.style.transform=`translate(${r.x+dx}px,${r.y+dy}px)`;lb.appendChild(fig);fig.getBoundingClientRect();
+  fig.style.transition='opacity .45s var(--ease),transform .6s var(--ease)';
+  requestAnimationFrame(()=>{fig.style.opacity=1;fig.style.transform=`translate(${r.x}px,${r.y}px)`;});
+  old.forEach(o=>{const ox=parseFloat(o.style.transform.match(/translate\(([-\d.]+)px/)?.[1]||0),oy=parseFloat(o.style.transform.match(/,\s*([-\d.]+)px\)/)?.[1]||0);
+    o.style.transition='opacity .3s ease,transform .5s var(--ease)';o.style.opacity=0;o.style.transform=`translate(${ox-dx}px,${oy-dy}px)`;setTimeout(()=>o.remove(),520);});
   lbFill();
   const nx=LB.list[(LB.i+1)%LB.list.length];if(nx&&!nx.video){const im=new Image();im.src=sized(nx.url,2400);}
 }
@@ -811,9 +887,22 @@ function lbClose(now){
 }
 /* a click in the empty space round the picture closes it */
 lb.querySelector('.veil').addEventListener('click',()=>{if(LB)go(LB.back);});
-let sx=null;
-lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
-lb.addEventListener('touchend',e=>{if(sx===null||!LB)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)lbStep(d<0?1:-1);sx=null;},{passive:true});
+/* a swipe steps: left or up for the next, right or down for the one before */
+let sx=null,sy=null;
+lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+lb.addEventListener('touchend',e=>{if(sx===null||!LB)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=sy=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;
+  if(Math.abs(dy)>Math.abs(dx))lbStep(dy<0?1:-1,'y');else lbStep(dx<0?1:-1,'x');},{passive:true});
+/* scrolling steps too, one picture per gesture (a trackpad's long glide or a
+   run of wheel notches counts once) */
+let wAcc=0,wLock=false,wT=0;
+lb.addEventListener('wheel',e=>{
+  if(!LB)return;e.preventDefault();
+  clearTimeout(wT);wT=setTimeout(()=>{wLock=false;wAcc=0;},240);
+  if(wLock)return;
+  wAcc+=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;
+  if(Math.abs(wAcc)>30){lbStep(wAcc>0?1:-1,'y');wLock=true;}
+},{passive:false});
 
 /* ── ROUTES ── #gallery · #projects · #infos · #p/slug[/stills|/n]
    (#overview and #index, the old names, still lead to the first two)
@@ -860,7 +949,7 @@ async function route(){
   const v=['gallery','projects','infos'].includes(h)?h:'gallery';
   from='#'+v;
   document.title=(v==='gallery'?'':v[0].toUpperCase()+v.slice(1)+' — ')+'D-NG.XYZ';
-  show(v,v,v);
+  show(v,v,v,null,v==='projects'&&!canHover()&&PL?()=>{PL.unfocus();PL.room();setTimeout(()=>state.view==='projects'&&PL.focus(0),500);}:null);
 }
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{
