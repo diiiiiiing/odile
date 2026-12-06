@@ -477,6 +477,7 @@ const Q=`{
     _id,title,subtitle,client,displayTitle,"year":string(year),description,link,"credits":credits[]{role,name,url},
     "tags":tags[]->title,
     "thumb":thumbnail.asset->{url,"ar":metadata.dimensions.aspectRatio},
+    "thumbV":thumbnailVideo.asset->url,
     "media":media[]{_type,"hidden":hidden==true,
       _type=="image"=>{"url":asset->url,"ar":asset->metadata.dimensions.aspectRatio,"c":asset->metadata.palette.dominant.background},
       _type=="file"=>{"url":asset->url},
@@ -529,7 +530,8 @@ function shape(p){
     }).filter(r=>r.some(x=>x.t.trim())),
     credits:(p.credits||[]).filter(c=>c&&(c.role||c.name)),
     link:p.link||'',
-    thumb:p.thumb?.url?{url:p.thumb.url,ar:p.thumb.ar,video:false}:(shown.find(m=>!m.video)||shown[0]||null),
+    /* the thumbnail: its video if it has one, else its picture, else the first picture */
+    thumb:p.thumbV?{url:p.thumbV,ar:AR[p.thumbV]||null,video:true}:p.thumb?.url?{url:p.thumb.url,ar:p.thumb.ar,video:false}:(shown.find(m=>!m.video)||shown[0]||null),
     media:shown,film:null,stills:shown,filmKnown:!shown.some(m=>m.video),
   };
 }

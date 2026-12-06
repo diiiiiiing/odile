@@ -55,6 +55,13 @@ export default {
       options: { hotspot: true },
     },
     {
+      name: 'thumbnailVideo',
+      title: 'Thumbnail vidéo',
+      description: 'Facultatif — une vidéo à la place de l’image Thumbnail sur l’index (work3). Elle tourne en boucle, sans le son.',
+      type: 'file',
+      options: { accept: 'video/*' },
+    },
+    {
       name: 'media',
       title: 'Médias',
       description: 'Glisser-déposer pour changer l’ordre. Les vidéos se lancent au survol.',
