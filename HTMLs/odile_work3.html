@@ -138,7 +138,9 @@
 
   /* ── GRIDS — columns of equal width, pictures at their own proportions ── */
   .mason{display:grid;grid-template-columns:repeat(var(--n,5),var(--cell));gap:var(--gap);align-items:start;width:100%;}
-  .mason.wide{grid-template-columns:repeat(var(--n,3),calc((100vw - (var(--n,3) - 1) * var(--gap)) / var(--n,3)));}
+  /* fewer columns than the grid's own (a film's stills, or a project's
+     pictures given way to four, three…): larger, justified edge to edge */
+  .mason.wide,.mason.fit{grid-template-columns:repeat(var(--n,3),calc((100vw - (var(--n,3) - 1) * var(--gap)) / var(--n,3)));}
   .tile{position:relative;width:100%;cursor:pointer;background:#f4f4f4;
     transition:opacity .6s var(--ease),background-color .6s ease;}
   .tile.ready{background-color:transparent;}
@@ -659,7 +661,7 @@ function deal(el){
      (five → four → three…; a film's stills three → four → two) */
   const N=el._tiles.length,tries=el._cols===3?[3,4,2,5]:[5,4,3,2];
   const n=matchMedia('(max-width:760px)').matches?1:N<=el._cols?el._cols:(tries.find(k=>N%k!==1)??el._cols);
-  el.classList.toggle('wide',el._cols===3);el.style.setProperty('--n',n);
+  el.classList.toggle('wide',el._cols===3);el.classList.toggle('fit',n>1&&n<el._cols);el.style.setProperty('--n',n);
   el._tiles.forEach(t=>{t.style.aspectRatio=t._it.m.ar||1.5;});
   if(el.children.length!==el._tiles.length||[...el.children].some((c,k)=>c!==el._tiles[k]))el.replaceChildren(...el._tiles);
 }
