@@ -149,7 +149,7 @@
   /* ── GALLERY — endless both ways: the page is very tall and you land in
      its middle; only the pieces near the window are on the page ── */
   #ovGrid{position:relative;width:100%;}
-  #ovGrid .tile{position:absolute;left:0;top:0;}
+  #ovGrid .tile{position:absolute;left:0;top:0;transition:opacity .7s cubic-bezier(.45,0,.25,1),background-color .6s ease;}
   #ovGrid.hovering .tile{opacity:var(--dim);}
   #ovGrid.hovering .tile.lit{opacity:1;}
   /* ── PROJECTS · INFOS — lists from y=153 on the grid, one window high */
@@ -867,16 +867,21 @@ async function buildGallery(){
 }
 /* (a phone's bars coming and going don't re-deal the wall: only a new width does) */
 addEventListener('resize',()=>{if(!G.ready||(G.g?.phone&&innerWidth===G.W))return;clearTimeout(G.rt);G.rt=setTimeout(()=>{galDeal();galRender();},150);});
+let unlitT=0;
 function galLight(t){
+  if(!t)clearTimeout(unlitT);
   const slug=t?t.dataset.slug:null;if(slug===G.hov)return;G.hov=slug;
   ovGrid.classList.toggle('hovering',!!slug);
   G.els.forEach(el=>el.classList.toggle('lit',el.dataset.slug===slug));
   const p=t?._it.p;
   if(p){fillP(hoverLabel.firstElementChild,p,true);hoverLabel.classList.add('on');}else hoverLabel.classList.remove('on');
 }
-ovGrid.addEventListener('pointerover',e=>{if(!canHover())return;galLight(e.target.closest('.tile'));});
-ovGrid.addEventListener('pointerleave',()=>galLight(null));
-document.getElementById('gallery').addEventListener('pointerover',e=>{if(!e.target.closest('.tile'))galLight(null);});
+/* crossing the gap between two pictures doesn't relight the wall for an
+   instant: empty space relights it only once the pointer has stayed there */
+const galDark=()=>{clearTimeout(unlitT);unlitT=setTimeout(()=>galLight(null),260);};
+ovGrid.addEventListener('pointerover',e=>{if(!canHover())return;const t=e.target.closest('.tile');if(t){clearTimeout(unlitT);galLight(t);}else galDark();});
+ovGrid.addEventListener('pointerleave',galDark);
+document.getElementById('gallery').addEventListener('pointerover',e=>{if(!e.target.closest('.tile'))galDark();});
 function galOpen(t){
   const i=+t.dataset.i;
   const find=j=>{if(+t.dataset.i===j&&t.isConnected)return t;
