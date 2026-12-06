@@ -167,6 +167,9 @@
   #projects .rows.hovering .line{opacity:var(--fade);}
   #projects .rows.hovering .line.near{opacity:var(--mute);}
   #projects .rows.hovering .line.lit{opacity:1;}
+  /* the project under the pointer comes over its own thumbnail — the only
+     words that do; the other titles stay under it, covered */
+  #projects .rows.hovering .line.lit{position:relative;z-index:59;}
   /* the project under the pointer, in the middle of the window, large, over
      the list (cut-out PNGs will sit straight on the text) — under the nav */
   #preview{position:fixed;left:50%;top:50%;width:calc(100vw - 4 * var(--gap));height:74svh;
