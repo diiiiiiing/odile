@@ -552,8 +552,8 @@ function shape(p){
     }).filter(r=>r.some(x=>x.t.trim())),
     credits:(p.credits||[]).filter(c=>c&&(c.role||c.name)),
     link:p.link||'',apart:!!p.apart,fav:!!p.fav,mode:p.mode||'main',
-    /* the thumbnail: its video if it has one, else its picture, else the first picture */
-    thumb:p.thumbV?{url:p.thumbV,ar:AR[p.thumbV]||null,video:true}:p.thumb?.url?{url:p.thumb.url,ar:p.thumb.ar,video:false}:(shown.find(m=>!m.video)||shown[0]||null),
+    /* the thumbnail: its video if it has one, else its picture — none set, none shown */
+    thumb:p.thumbV?{url:p.thumbV,ar:AR[p.thumbV]||null,video:true}:p.thumb?.url?{url:p.thumb.url,ar:p.thumb.ar,video:false}:null,
     media:shown,film:null,stills:shown,filmKnown:!shown.some(m=>m.video),
   };
 }
@@ -770,7 +770,7 @@ function build(){
     if(i===curI||!P[i])return;curI=i;
     rows.classList.add('hovering');
     rows.querySelectorAll('a.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
-    const m=P[i].thumb||P[i].media[0];clearPrev();if(!m)return;
+    const m=P[i].thumb;clearPrev();if(!m)return;
     const el=mediaEl(m,1200,true);prev.appendChild(el);if(el.tagName==='VIDEO'){io.unobserve(el);el.play().catch(()=>{});}
   };
   const unfocus=()=>{rows.classList.remove('hovering');curI=-1;clearPrev();};
