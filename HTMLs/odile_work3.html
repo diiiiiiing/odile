@@ -154,6 +154,9 @@
   #ovGrid .tile{position:absolute;left:0;top:0;}
   #ovGrid.hovering .tile{opacity:var(--dim);}
   #ovGrid.hovering .tile.lit{opacity:1;}
+  /* the second version: the wall held in the window, the page's height only
+     there to be scrolled */
+  html.g2 #ovGrid{position:fixed;left:0;top:0;width:100vw;height:100vh!important;overflow:hidden;}
   /* ── PROJECTS · INFOS — lists from y=153 on the grid, one window high */
   #projects,#infos{padding:var(--label) 0 var(--m);}
   .head{opacity:var(--mute);}
@@ -338,9 +341,11 @@
     /* the gallery: one column, every picture full width (portraits up to two
        thirds of the screen), magnetic — a swipe brings the next one to the
        middle, and only the next; the others rest a little back */
-    html:has(body[data-view=gallery]){scroll-snap-type:y mandatory;}
+    html:not(.g2):has(body[data-view=gallery]){scroll-snap-type:y mandatory;}
     #ovGrid .tile{width:100%;scroll-snap-align:center;scroll-snap-stop:always;opacity:.32;transition:opacity .5s var(--ease);}
     #ovGrid .tile.mid{opacity:1;}
+    html.g2 #ovGrid .tile{opacity:1;scroll-snap-align:none;}
+    html.g2 #ovGrid.hovering .tile{opacity:1;}
     /* the least UI: no bars over the gallery, the logo and the menu
        inverting over the pictures; on a project one line at the bottom —
        its title, then the controls (Back is the phone's own gesture) */
@@ -792,6 +797,14 @@ function buildInfos(){
    colours in step; on a phone one column, a picture at a time, held in the
    middle. A click enlarges a piece (a tap, on a phone, opens its project);
    hovering lights its project, empty space relights all */
+/* ── GALLERY, SECOND VERSION (?g=2) — the same wall, travelled on the
+   diagonal: scrolling down carries you down and to the right at once, the
+   columns going on without end both ways, each one set a step higher than
+   the one before, so the colours lie in slanting bands you cross head on.
+   The pictures alone, on white; the motion eased a little behind the
+   scroll. The first version stays as it is, the default */
+const V2=new URLSearchParams(location.search).get('g')==='2';
+document.documentElement.classList.toggle('g2',V2);
 const G={items:[],cols:[],H:[],ph:[],seed:0,cache:new Map(),els:new Map(),V:0,BIG:3e6,ready:false,pos:null,hov:null};
 const GP={isGal:true,base:'#gallery',stills:[]};
 const ovGrid=$('#ovGrid');
@@ -800,6 +813,7 @@ function shuffle(a,r=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){cons
 /* the small viewport's height, which doesn't move with Safari's bars */
 const svh=()=>{const d=document.createElement('div');d.style.cssText='position:fixed;height:100svh;visibility:hidden';document.body.appendChild(d);const h=d.offsetHeight||innerHeight;d.remove();return h;};
 function geo(){const W=innerWidth,phone=W<=760,u=W/1920;
+  if(V2)return phone?{n:3,gap:14,cw:Math.round(W*.46),x0:0,maxH:Math.round(svh()*.42),v2:true,tap:true}:{n:5,gap:125*u,cw:284*u,x0:0,v2:true};
   return phone?{n:1,gap:28,cw:W,x0:0,maxH:Math.round(svh()*.66),phone:true}:{n:5,gap:125*u,cw:284*u,x0:0};}
 const hOf=(it,g)=>Math.min(g.cw/(it.m.ar||1.5),g.maxH||1e9);
 function galDeal(){
@@ -811,6 +825,7 @@ function galDeal(){
   const ph=Math.random()*P0;G.ph=h.map(()=>ph);G.cache.clear();
   G.els.forEach(el=>dropTile(el));G.els.clear();
   ovGrid.style.height=G.BIG+'px';
+  if(V2){$('#gallery').style.height=G.BIG+'px';G.Q=null;}
 }
 function cycle(k){
   if(G.cache.has(k))return G.cache.get(k);
@@ -858,6 +873,7 @@ function galTile(e){
 }
 function galRender(){
   if(!G.ready||state.view!=='gallery'||LB)return;
+  if(G.g.v2)return galRender2();
   const g=G.g,y0=scrollY-innerHeight*.6,y1=scrollY+innerHeight*1.6,need=new Set();
   for(let k=0;k<g.n;k++){
     const H=G.H[k];if(!H)continue;const off=G.ph[k]-G.V;
@@ -872,6 +888,30 @@ function galRender(){
   G.els.forEach((el,key)=>{if(!need.has(key)){dropTile(el);G.els.delete(key);}});
   galMid();
 }
+function galRender2(){
+  const g=G.g,t=scrollY+G.V;if(G.Q==null)G.Q=t;
+  const Q=G.Q,step=g.cw+g.gap,A=Q*DIAG,y0=Q-innerHeight*.5,y1=Q+innerHeight*1.5,need=new Set();
+  for(let J=Math.floor(A/step)-1;J<=Math.floor((A+innerWidth)/step)+1;J++){
+    const k=((J%g.n)+g.n)%g.n,H=G.H[k];if(!H)continue;
+    const off=G.ph[k]-J*step*SLANT,x=Math.round(J*step-A);
+    for(let c=Math.floor((y0-off)/H)-1;c<=Math.floor((y1-off)/H);c++)for(const e of cycle(k)){
+      const y=c*H+off+e.y;if(y+e.h<y0||y>y1)continue;
+      const key=J+':'+c+':'+e.i;need.add(key);
+      let el=G.els.get(key);if(!el){el=galTile(e);G.els.set(key,el);ovGrid.appendChild(el);}
+      el.style.transform=`translate3d(${x}px,${Math.round((y-Q)*10)/10}px,0)`;
+    }
+  }
+  G.els.forEach((el,key)=>{if(!need.has(key)){dropTile(el);G.els.delete(key);}});
+}
+/* the travel: as far right as down; each column a step above the last */
+const DIAG=1,SLANT=1;
+/* the wall follows the scroll a little behind, eased */
+let qRaf=0;
+function galTick(){
+  qRaf=0;if(state.view!=='gallery'||LB)return;const t=scrollY+G.V;
+  if(G.Q==null||document.hidden)G.Q=t;else{G.Q+=(t-G.Q)*.12;if(Math.abs(t-G.Q)<.4)G.Q=t;}
+  galRender2();if(G.Q!==t)qRaf=requestAnimationFrame(galTick);
+}
 /* on a phone the picture held in the middle is the one lit */
 function galMid(){
   if(!G.g?.phone)return;const c=innerHeight/2;let best=null,bd=1e9;
@@ -883,6 +923,7 @@ function galMid(){
 function galScroll(){
   if(state.view!=='gallery'||LB)return;
   if(scrollY<G.BIG*.2||scrollY>G.BIG*.8-innerHeight){const d=Math.round(G.BIG/2-scrollY);G.V-=d;scrollTo(0,scrollY+d);}
+  if(G.g?.v2){if(document.hidden)galTick();else if(!qRaf)qRaf=requestAnimationFrame(galTick);return;}
   galRender();
 }
 addEventListener('scroll',galScroll,{passive:true});
@@ -902,7 +943,7 @@ async function buildGallery(){
   if(state.view==='gallery'){scrollTo(0,G.BIG/2);galRender();}
 }
 /* (a phone's bars coming and going don't re-deal the wall: only a new width does) */
-addEventListener('resize',()=>{if(!G.ready||(G.g?.phone&&innerWidth===G.W))return;clearTimeout(G.rt);G.rt=setTimeout(()=>{galDeal();galRender();},150);});
+addEventListener('resize',()=>{if(!G.ready||((G.g?.phone||G.g?.tap)&&innerWidth===G.W))return;clearTimeout(G.rt);G.rt=setTimeout(()=>{galDeal();galRender();},150);});
 function galLight(t){
   const slug=t?t.dataset.slug:null;if(slug===G.hov)return;G.hov=slug;
   ovGrid.classList.toggle('hovering',!!slug);
@@ -921,7 +962,7 @@ function galOpen(t){
   lbOpen(GP,null,i,'#gallery',find);
 }
 ovGrid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;
-  if(G.g?.phone&&t._it.p){from='#gallery';go(t._it.p.base);}else galOpen(t);});
+  if((G.g?.phone||G.g?.tap)&&t._it.p){from='#gallery';go(t._it.p.base);}else galOpen(t);});
 ovGrid.addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&e.key==='Enter')galOpen(t);});
 
 /* ── PROJECT ── */
@@ -1115,7 +1156,7 @@ function show(id,key,here,render,after){
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('on','shown','leaving'));
     render?.();
     next.classList.add('on');window.scrollTo(0,id==='gallery'&&G.ready?(G.pos??G.BIG/2):0);
-    if(id==='gallery')galRender();
+    if(id==='gallery'){G.Q=null;galRender();}
     next.getBoundingClientRect();
     requestAnimationFrame(()=>{next.classList.add('shown');replayVisible();const a=afterShow;afterShow=null;a?.();});
   };
