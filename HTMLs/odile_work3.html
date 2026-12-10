@@ -79,14 +79,11 @@
      what scrolls passes cleanly under them */
   body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(2 * var(--m) + var(--fl));background:#fff;z-index:55;pointer-events:none;}
   #band{position:fixed;left:0;right:0;bottom:0;height:calc(2 * var(--m) + var(--fs));background:#fff;z-index:28;pointer-events:none;display:none;}
-  body[data-view=gallery] #band,body[data-view=project] #band{display:block;}
+  body[data-view=project] #band{display:block;}
   /* the gallery keeps its white bar at the top only: at the bottom the name
      shown inverts over the pictures (white on an image, black on the white)
      — the same ink as work8's info */
-  @media (min-width:761px){
-    body[data-view=gallery] #band{display:none;}
-    body[data-view=gallery] .hoverlabel{color:#fff;mix-blend-mode:difference;}
-  }
+  body[data-view=gallery] .hoverlabel{color:#fff;mix-blend-mode:difference;}
   /* while a picture is enlarged the page under it holds still */
   html.locked{overflow:hidden;}
 
@@ -166,7 +163,7 @@
   #projects .apartgap{height:calc(2 * var(--step));flex:none;}
   /* Main · Commercial: the one shown black, the other grey */
   #projects .modes{margin-top:var(--step);}
-  #projects .modes button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;opacity:var(--mute);}
+  #projects .modes button{opacity:var(--mute);}
   #projects .modes button.on{opacity:1;cursor:default;}
   #projects .modes .code{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;outline:0;padding:0;width:12em;border-radius:0;}
   #projects .modes .code::placeholder{color:inherit;opacity:var(--mute);}
@@ -288,14 +285,13 @@
     #nav{top:calc(var(--m) + env(safe-area-inset-top));right:calc(var(--m) + env(safe-area-inset-right));}
     body::before,#band{background:rgba(255,255,255,.74);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);}
     body::before{height:calc(2 * var(--m) + var(--fl) + env(safe-area-inset-top));}
-    #band{height:calc(86px + env(safe-area-inset-bottom));box-shadow:0 -.5px 0 rgba(0,0,0,.08);}
+    #band{height:calc(2 * var(--m) + var(--fs) + env(safe-area-inset-bottom));box-shadow:0 -.5px 0 rgba(0,0,0,.08);}
     .ctl{bottom:calc(var(--m) + env(safe-area-inset-bottom));white-space:nowrap;}
     /* lists: cells, a hairline under each, inset from the left as on iOS */
     #projects .line,#infos .line{height:auto;min-height:0;padding-top:14px;padding-bottom:14px;
       background:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.1)) no-repeat left var(--m) bottom/calc(100% - var(--m)) .5px;}
     #projects .line>span:nth-child(2),#projects .line>span:nth-child(3){color:rgba(0,0,0,.45);}
     #projects .rows.hovering .line{opacity:var(--mute);}
-    #projects .rows.hovering .line.lit{opacity:1;}
     #infos .gapline{height:18px;}
     #infos .line{padding-top:10px;padding-bottom:10px;}
     #projects .apartgap{height:30px;}
@@ -307,14 +303,12 @@
     #infos .line.l4>span:nth-child(2),#infos .line.l4>span:nth-child(3){grid-column:1 / -1;text-align:left;}
     #infos .line.l4>span:nth-child(3){grid-row:3;}
     #infos .line.l4>span:empty{display:none;}
-    #infos .line>span{white-space:normal;}
-    /* the thumbnail, large in the middle, over the list */
     /* the thumbnail sits in the room the list leaves below it, never over a row */
-    #preview{display:block;left:0;right:0;top:auto;bottom:calc(var(--m) + env(safe-area-inset-bottom));width:auto;height:var(--ph,40svh);transform:none;}
+    #preview{left:0;right:0;top:auto;bottom:calc(var(--m) + env(safe-area-inset-bottom));width:auto;height:var(--ph,40svh);transform:none;}
     #projects{padding-bottom:calc(var(--ph,40svh) + 2 * var(--m) + env(safe-area-inset-bottom));}
     #preview>*{object-position:center bottom;}
     /* the project's text: a sheet of frosted glass rising from the bottom */
-    #ptext{left:0;right:0;bottom:0;width:auto;max-height:74svh;padding:30px var(--m) calc(104px + env(safe-area-inset-bottom));
+    #ptext{left:0;right:0;bottom:0;width:auto;max-height:74svh;padding:30px var(--m) calc(64px + env(safe-area-inset-bottom));
       background:rgba(255,255,255,.84);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
       border-radius:16px 16px 0 0;box-shadow:0 -.5px 0 rgba(0,0,0,.08);opacity:1;transform:translateY(100%);
       transition:transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s;}
@@ -323,10 +317,8 @@
     #project.texting .stage{opacity:.5;}
     :root{--fs:10px;--fl:11px;--m:16px;--cell:calc((100vw - 3 * 16px) / 2);--gap:16px;--top:92px;--label:60px;--step:58px;--sp:18px;}
     /* every picture edge to edge: one column, full width */
-    .mason,.mason.wide{padding:0;grid-template-columns:minmax(0,1fr);}
-    .mason.wide{grid-template-columns:minmax(0,1fr);}
+    .mason,.mason.wide,.mason.fit{grid-template-columns:minmax(0,1fr);}
     .line{width:100%;padding-right:var(--m);grid-template-columns:minmax(0,1fr) auto;row-gap:9px;column-gap:16px;align-content:start;}
-    body[data-view=gallery] #band{display:none;}
     .line>span:nth-child(2){grid-column:1;grid-row:2;padding-left:0;padding-right:0;}
     .line>span:nth-child(3){grid-column:2;grid-row:1;}
     #infos .line .wrap{grid-column:1 / span 2;}
@@ -340,7 +332,7 @@
     #projects,#infos{padding-top:92px;}
     .hoverlabel{display:none;}
     .film video{max-width:100vw;max-height:55vh;}
-    .barline{bottom:calc(var(--m) + 30px + env(safe-area-inset-bottom));right:0;}
+    .barline{bottom:calc(var(--m) + env(safe-area-inset-bottom));}
     #ptext .para,#ptext .visit{margin-left:0;}
     #ptext .credits .line{padding-left:0;}
     #project .stage{padding:76px 0 74px;}
@@ -351,7 +343,6 @@
     #ovGrid .tile{width:100%;scroll-snap-align:center;scroll-snap-stop:always;opacity:.32;transition:opacity .5s var(--ease);}
     #ovGrid .tile.mid{opacity:1;}
     html.g2 #ovGrid .tile{opacity:1;scroll-snap-align:none;}
-    html.g2 #ovGrid.hovering .tile{opacity:1;}
     /* the least UI: no bars over the gallery, the logo and the menu
        inverting over the pictures; on a project one line at the bottom —
        its title, then the controls (Back is the phone's own gesture) */
@@ -359,10 +350,7 @@
     body[data-view=gallery] #logo,body[data-view=gallery] #nav{color:#fff;mix-blend-mode:difference;}
     #plabel .line>span:not(:first-child),#lbline .line>span:not(:first-child),#pintro .line>span:not(:first-child){display:none;}
     #plabel .line,#lbline .line,#pintro .line{padding-right:52%;}
-    .barline{bottom:calc(var(--m) + env(safe-area-inset-bottom));}
-    #band{height:calc(2 * var(--m) + var(--fs) + env(safe-area-inset-bottom));}
     .ctl .back{display:none;}
-    #ptext{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
   }
   @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;}}
 </style>
@@ -522,10 +510,11 @@ const T=s=>esc(s).replace(/(^|[\s(+])(x|×|[a-zà-ÿ]['’][^\s]*)(?=$|[\s)+,])/
 /* a link as it can be followed: 'www.x.com' becomes https://www.x.com; anything but the web or mail, nothing */
 const href=u=>{u=String(u||'').trim();if(!u)return null;if(/^(https?:|mailto:)/i.test(u))return u;if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u))return'https://'+u;return null;};
 const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project';
-const canHover=()=>matchMedia('(hover:hover) and (min-width:761px)').matches;
+const HOVER=matchMedia('(hover:hover) and (min-width:761px)'),PHONE=matchMedia('(max-width:760px)');
+const canHover=()=>HOVER.matches;
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return{};}};
-let P=[],ALL=[],MODE='main',ABOUT=null,GALRAW=[],PL=null;
+let P=[],ALL=[],MODE='main',ABOUT=null,PL=null;
 /* everyone the CMS links somewhere — a credit of one name with its link, a
    linked name in a project's text, a company in the CV — so a name has its
    link wherever it's credited */
@@ -617,22 +606,21 @@ async function load(){
   try{
     const r=await fetch(`https://${PID}.api.sanity.io/v2021-10-21/data/query/${DS}?query=${encodeURIComponent(Q)}`);
     const {result}=await r.json();
-    ALL=(result.projects||[]).map(shape);P=ALL;
+    ALL=(result.projects||[]).map(shape);
     /* the Index — and Next, page after page — goes by kind, one sliding into
        the next: films, clips, videos, images, books with images, books,
        graphic design; within a kind the favourite first, then the newest.
        A project set apart (the Archive, the loose pictures) comes last */
-    P.forEach((p,i)=>{p._o=i;p.rank=kind(p);});
-    P.sort((a,b)=>(a.apart-b.apart)||(a.rank-b.rank)||(b.fav-a.fav)||String(b.year).localeCompare(String(a.year))||(a._o-b._o));
-    const seen=new Set();P.forEach(p=>{let s=slug(p.title),b=s,n=2;while(seen.has(s))s=b+'-'+n++;seen.add(s);p.slug=s;p.base='#p/'+s;});
+    ALL.forEach((p,i)=>{p._o=i;p.rank=kind(p);});
+    ALL.sort((a,b)=>(a.apart-b.apart)||(a.rank-b.rank)||(b.fav-a.fav)||String(b.year).localeCompare(String(a.year))||(a._o-b._o));
+    const seen=new Set();ALL.forEach(p=>{let s=slug(p.title),b=s,n=2;while(seen.has(s))s=b+'-'+n++;seen.add(s);p.slug=s;p.base='#p/'+s;});
     ABOUT=result.about||null;people();
     /* the modes: Main for everyone; Commercial, opened with the code (or a
        link carrying it), adds the commercial projects; hidden projects are
        nowhere — only their own address leads to them */
     MODE=modeNow();
     P=ALL.filter(p=>p.mode==='main'||(MODE==='commercial'&&p.mode==='commercial'));
-    GALRAW=[];   /* the loose pictures live in a project of their own now: the Archive */
-  }catch(e){}
+  }catch(e){console.warn('CMS unreachable',e);}
   build();route();
   buildGallery();
   (async()=>{for(const p of P)await ensureFilm(p);})();
@@ -660,6 +648,8 @@ function blocked(v){
 /* …but a video under 30 seconds always starts muted */
 const LOUD_MIN=30,loud=m=>!!m&&(DUR[m.url]||0)>=LOUD_MIN;
 function setSound(on){sound=on;const v=soundTarget();if(v){v.muted=!on;if(on)v.play().catch(()=>blocked(v));}refreshSound();}
+/* videos taken off the page stop loading and are no longer watched */
+function unload(root){(root.tagName==='VIDEO'?[root]:root.querySelectorAll('video')).forEach(v=>{io.unobserve(v);v.pause();v.removeAttribute('src');v.load();});}
 function replayVisible(){document.querySelectorAll('.view.on video').forEach(v=>{io.unobserve(v);io.observe(v);});}
 function mediaEl(m,w,eager){
   let el;
@@ -717,7 +707,7 @@ function deal(el){
   /* never a row holding one piece alone: the count of columns gives way
      (five → four → three…; a film's stills three → four → two) */
   const N=el._tiles.length,tries=el._cols===3?[3,4,2,5]:[5,4,3,2];
-  const n=matchMedia('(max-width:760px)').matches?1:N<=el._cols?el._cols:(tries.find(k=>N%k!==1)??el._cols);
+  const n=PHONE.matches?1:N<=el._cols?el._cols:(tries.find(k=>N%k!==1)??el._cols);
   el.classList.toggle('wide',el._cols===3);el.classList.toggle('fit',n>1&&n<el._cols);el.style.setProperty('--n',n);
   el._tiles.forEach(t=>{t.style.aspectRatio=t._it.m.ar||1.5;});
   if(el.children.length!==el._tiles.length||[...el.children].some((c,k)=>c!==el._tiles[k]))el.replaceChildren(...el._tiles);
@@ -742,7 +732,7 @@ function build(){
      the rest step back; its thumbnail comes up in the middle, over the list */
   const rows=$('#rows');rows.innerHTML=line4('Project','Client','Discipline','Year','head');
   /* a project set apart comes after a gap, its name alone */
-  P.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line l4'+(p.apart?' apart':'');a.dataset.i=i;
+  P.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line l4';a.dataset.i=i;
     if(p.apart&&!P[i-1]?.apart)rows.insertAdjacentHTML('beforeend','<div class="apartgap"></div>');
     a.innerHTML=p.apart?`<span>${T(or(p.title))}</span><span></span><span></span><span></span>`:`<span>${T(or(p.title))}</span><span>${T(or(p.client))}</span><span>${T(or(p.what))}</span><span>${T(or(p.year))}</span>`;rows.appendChild(a);});
   /* the two portfolios, under the list: the one shown in black, the other
@@ -765,7 +755,7 @@ function build(){
     inp.addEventListener('blur',()=>{if(!inp.value){inp.hidden=true;cb.hidden=false;inp.placeholder='Code';}});
   }
   const prev=$('#preview');let curI=-1;
-  const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>c.remove(),500);});
+  const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>{unload(c);c.remove();},500);});
   const focus=i=>{
     if(i===curI||!P[i])return;curI=i;
     rows.classList.add('hovering');
@@ -828,8 +818,8 @@ function buildInfos(){
 }
 
 /* ── GALLERY — every piece of every project (not the thumbnails, which are
-   the list's; nor the films, which have their own page) and the pictures of
-   the old gallery, sorted by their dominant colour: round the wheel from
+   the list's; nor the films, which have their own page) — the Archive's
+   loose pictures among them — sorted by their dominant colour: round the wheel from
    red through yellow, green, blue and violet, then the whites, greys and
    blacks, and red again — a wall that never ends, up or down, and that you
    enter somewhere new at every visit. Five columns on a computer, their
@@ -844,11 +834,10 @@ function buildInfos(){
    scroll. The first version stays as it is, the default */
 const V2=new URLSearchParams(location.search).get('g')==='2';
 document.documentElement.classList.toggle('g2',V2);
-const G={items:[],cols:[],H:[],ph:[],seed:0,cache:new Map(),els:new Map(),V:0,BIG:3e6,ready:false,pos:null,hov:null};
-const GP={isGal:true,base:'#gallery',stills:[]};
+const G={items:[],cols:[],H:[],ph:[],cache:new Map(),els:new Map(),V:0,BIG:3e6,ready:false,pos:null,hov:null};
+const GP={isGal:true,stills:[]};
 const ovGrid=$('#ovGrid');
-function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-function shuffle(a,r=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 /* the small viewport's height, which doesn't move with Safari's bars */
 const svh=()=>{const d=document.createElement('div');d.style.cssText='position:fixed;height:100svh;visibility:hidden';document.body.appendChild(d);const h=d.offsetHeight||innerHeight;d.remove();return h;};
 function geo(){const W=innerWidth,phone=W<=760,u=W/1920;
@@ -900,11 +889,11 @@ function hueKey(m){
   let h=mx===r?((g-b)/c+6)%6:mx===g?(b-r)/c+2:(r-g)/c+4;h*=60;
   return((h-335+360)%360)/180;
 }
-function dropTile(el){el.querySelectorAll('video').forEach(v=>{io.unobserve(v);v.pause();v.removeAttribute('src');v.load();});el.remove();}
+function dropTile(el){unload(el);el.remove();}
 function galTile(e){
   const it=G.items[e.i],t=document.createElement('div');t.className='tile';t._it=it;t.dataset.i=e.i;
   if(G.g.phone)t.style.left=0;
-  t.dataset.slug=it.p?it.p.slug:'g'+e.i;t.tabIndex=0;
+  t.dataset.slug=it.p.slug;t.tabIndex=0;
   t.style.width=G.g.cw+'px';t.style.height=e.h+'px';
   t.appendChild(mediaEl(it.m,700));
   if(G.hov&&t.dataset.slug===G.hov)t.classList.add('lit');
@@ -921,7 +910,7 @@ function galRender(){
       const key=k+':'+c+':'+e.i;need.add(key);
       let el=G.els.get(key);if(!el){el=galTile(e);G.els.set(key,el);ovGrid.appendChild(el);}
       /* on a phone the tiles are placed by top, so they can be snapped to */
-      if(g.phone)el.style.top=y+'px';else el.style.transform=`translate(${g.x0+k*(g.cw+g.gap)}px,${y}px)`;
+      if(g.phone){el.style.top=y+'px';el._c=y+e.h/2;}else el.style.transform=`translate(${g.x0+k*(g.cw+g.gap)}px,${y}px)`;
     }
   }
   G.els.forEach((el,key)=>{if(!need.has(key)){dropTile(el);G.els.delete(key);}});
@@ -953,8 +942,8 @@ function galTick(){
 }
 /* on a phone the picture held in the middle is the one lit */
 function galMid(){
-  if(!G.g?.phone)return;const c=innerHeight/2;let best=null,bd=1e9;
-  G.els.forEach(el=>{const r=el.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-c);if(d<bd){bd=d;best=el;}});
+  if(!G.g?.phone)return;const c=scrollY+innerHeight/2;let best=null,bd=1e9;
+  G.els.forEach(el=>{const d=Math.abs(el._c-c);if(d<bd){bd=d;best=el;}});
   G.els.forEach(el=>el.classList.toggle('mid',el===best));
 }
 /* the page is three million pixels tall; should anyone get near an end,
@@ -967,7 +956,7 @@ function galScroll(){
 }
 addEventListener('scroll',galScroll,{passive:true});
 async function buildGallery(){
-  const all=[...P.flatMap(p=>p.media),...GALRAW];
+  const all=P.flatMap(p=>p.media);
   /* lengths and proportions first (remembered after the first visit), so
      films stay out and every piece takes its true height */
   await Promise.race([Promise.all(all.filter(m=>m.video).map(async m=>{await probe(m.url);if(!m.ar&&AR[m.url])m.ar=AR[m.url];})),new Promise(r=>setTimeout(r,6000))]);
@@ -975,9 +964,9 @@ async function buildGallery(){
      the greys, and are in their place at the next visit) */
   const q=all.filter(m=>m.video&&!isFilm(m)&&!COL[m.url]);
   await Promise.race([Promise.all([0,1,2,3].map(async()=>{while(q.length)await tint(q.shift().url);})),new Promise(r=>setTimeout(r,5000))]);
-  G.items=shuffle([...P.flatMap(p=>p.media.filter(m=>!isFilm(m)).map(m=>({p,m}))),...GALRAW.map(m=>({p:null,m}))])
+  G.items=shuffle(P.flatMap(p=>p.media.filter(m=>!isFilm(m)).map(m=>({p,m}))))
     .map(x=>(x.k=hueKey(x.m),x)).sort((a,b)=>a.k-b.k);
-  G.seed=Math.floor(Math.random()*1e9);GP.stills=G.items.map(x=>x.m);
+  GP.stills=G.items.map(x=>x.m);
   galDeal();G.ready=true;
   if(state.view==='gallery'){scrollTo(0,G.BIG/2);galRender();}
 }
@@ -992,7 +981,7 @@ function galLight(t){
 }
 ovGrid.addEventListener('pointerover',e=>{if(!canHover())return;galLight(e.target.closest('.tile'));});
 ovGrid.addEventListener('pointerleave',()=>galLight(null));
-document.getElementById('gallery').addEventListener('pointerover',e=>{if(!e.target.closest('.tile'))galLight(null);});
+$('#gallery').addEventListener('pointerover',e=>{if(!e.target.closest('.tile'))galLight(null);});
 function galOpen(t){
   const i=+t.dataset.i;
   const find=j=>{if(+t.dataset.i===j&&t.isConnected)return t;
@@ -1001,7 +990,7 @@ function galOpen(t){
   lbOpen(GP,null,i,'#gallery',find);
 }
 ovGrid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;
-  if((G.g?.phone||G.g?.tap)&&t._it.p){from='#gallery';go(t._it.p.base);}else galOpen(t);});
+  if(G.g?.phone||G.g?.tap){from='#gallery';go(t._it.p.base);}else galOpen(t);});
 ovGrid.addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&e.key==='Enter')galOpen(t);});
 
 /* ── PROJECT ── */
@@ -1011,7 +1000,7 @@ function renderProject(p,m){
   cur=p;mode=m;sound=false;
   $('#project').classList.remove('texting');
   fillP($('#plabel .line'),p);
-  stage.innerHTML='';
+  unload(stage);stage.querySelectorAll('.mason').forEach(g=>grids.delete(g));stage.innerHTML='';
   if(mode==='film'){
     const box=document.createElement('div');box.className='film';
     const v=mediaEl(p.film,0,true);sound=loud(p.film);v.muted=!sound;
@@ -1072,7 +1061,7 @@ function lbFill(){
   const {list,i,p}=LB,m=list[i];
   const line=$('#lbline .line');
   const gp=p.isGal?G.items[i].p:null;
-  if(p.isGal){if(gp)fillP(line,gp);else fill(line,'Gallery','','');}else fillP(line,p);
+  fillP(line,gp||p);
   /* only what the picture can't do itself: sound, the way to its project
      (it closes with a click round it or Esc, steps with its halves) */
   let h='';
@@ -1124,15 +1113,15 @@ function lbShow(d=0,axis='x'){
   fig.style.transition='opacity .45s var(--ease),transform .6s var(--ease)';
   requestAnimationFrame(()=>{fig.style.opacity=1;fig.style.transform=`translate(${r.x}px,${r.y}px)`;});
   old.forEach(o=>{const ox=parseFloat(o.style.transform.match(/translate\(([-\d.]+)px/)?.[1]||0),oy=parseFloat(o.style.transform.match(/,\s*([-\d.]+)px\)/)?.[1]||0);
-    o.style.transition='opacity .3s ease,transform .5s var(--ease)';o.style.opacity=0;o.style.transform=`translate(${ox-dx}px,${oy-dy}px)`;setTimeout(()=>o.remove(),520);});
+    o.style.transition='opacity .3s ease,transform .5s var(--ease)';o.style.opacity=0;o.style.transform=`translate(${ox-dx}px,${oy-dy}px)`;setTimeout(()=>{unload(o);o.remove();},520);});
   lbFill();
   const nx=LB.list[(LB.i+1)%LB.list.length];if(nx&&!nx.video){const im=new Image();im.src=sized(nx.url,2400);}
 }
 function lbClose(now){
   if(!LB)return;
-  const figs=[...lb.querySelectorAll('.fig')],fig=figs[figs.length-1],was=LB,t=tileOf(LB.i);LB=null;
+  const figs=[...lb.querySelectorAll('.fig')],fig=figs[figs.length-1],t=tileOf(LB.i);LB=null;
   lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.classList.remove('locked');
-  const done=()=>{figs.forEach(f=>f.remove());unaway();
+  const done=()=>{figs.forEach(f=>{unload(f);f.remove();});unaway();
     const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur)ctl();galRender();};
   if(now||!fig){done();return;}
   const r0=t?.getBoundingClientRect(),w=parseFloat(fig.style.width),h=parseFloat(fig.style.height);
@@ -1174,8 +1163,8 @@ addEventListener('pointerup',e=>{if(mx===null||!LB){mx=null;return;}const dx=e.c
   if(Math.abs(dy)>Math.abs(dx))lbStep(dy<0?1:-1,'y');else lbStep(dx<0?1:-1,'x');});
 lb.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false;}},true);
 
-/* ── ROUTES ── #gallery · #projects · #infos · #p/slug[/stills|/n]
-   (#overview and #index, the old names, still lead to the first two)
+/* ── ROUTES ── #gallery · #projects · #about · #p/slug[/stills|/n]
+   (#overview, #index and #infos, the old names, still lead to the first three)
    Views cross-fade (out .2s, in .5s); an enlarged piece opens over its grid
    without the grid moving, once the grid is there */
 let state={view:null,key:null},routeN=0,leaveT=0,afterShow=null;
@@ -1188,7 +1177,7 @@ function show(id,key,here,render,after){
   document.body.dataset.view=id;
   hoverLabel.classList.remove('on');
   document.querySelectorAll('.hovering').forEach(g=>g.classList.remove('hovering'));G.hov=null;
-  $('#preview').replaceChildren();
+  const pv=$('#preview');unload(pv);pv.replaceChildren();
   const now=document.querySelector('.view.on'),next=$('#'+id);
   clearTimeout(leaveT);afterShow=after||null;
   const enter=()=>{
