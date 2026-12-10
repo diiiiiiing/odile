@@ -504,7 +504,7 @@ const sized=(u,w)=>/cdn\.sanity\.io\/images\//.test(u)?`${u}?w=${w}&auto=format&
 const plus=s=>String(s||'').replace(/\s+[-–—&]\s+|\s*,\s*/g,' + ');
 const word=s=>{s=String(s||'');return s===s.toUpperCase()?s.toLowerCase():s;};
 /* a field left empty says so */
-const or=s=>String(s??'').trim()||'None';
+const NONE='-',or=s=>String(s??'').trim()||NONE;
 /* escaped text for a capitalised line: 'x' and elided articles keep their case */
 const T=s=>esc(s).replace(/(^|[\s(+])(x|×|[a-zà-ÿ]['’][^\s]*)(?=$|[\s)+,])/g,'$1<i class="nc">$2</i>');
 /* a link as it can be followed: 'www.x.com' becomes https://www.x.com; anything but the web or mail, nothing */
@@ -795,7 +795,7 @@ function buildInfos(){
   let h='';
   const name=String(d.name||'Thomas Ding').replace(/\s*[—–-]\s*/,' ');
   h+=line4('Profile','Services','Location','','head');
-  h+=line4(T(name),off('hideServices')?'None':T(or(plus(d.services))),off('hideLocation')?'None':T(or(d.location)),'');
+  h+=line4(T(name),off('hideServices')?NONE:T(or(plus(d.services))),off('hideLocation')?NONE:T(or(d.location)),'');
   if(!off('hideCurrent')&&(d.currentText||d.currentPlace))
     h+=line4('Currently',`${T((d.currentText||'').replace(/^currently\s*/i,''))} ${d.currentUrl?link(d.currentUrl,d.currentPlace):T(d.currentPlace||'')}`,'','');
   const xp=off('hideExperiences')?[]:(d.experiences||[]).filter(x=>x&&(x.company||x.role));
@@ -810,8 +810,8 @@ function buildInfos(){
     h+=`<div class="line l4"><span class="wrap cl">${cl.map(n=>{const u=PEOPLE.get(pkey(n));return u?link(u,n):T(n);}).join(' + ')}</span></div>`;}
   h+='<div class="gapline"></div>';
   const ig=(d.instagram||'').replace(/^@/,'');
-  h+=line4('Contact',d.email&&!off('hideEmail')?`<button class="hl lc" id="mail" data-email="${esc(d.email)}">${esc(d.email)}</button>`:'None',
-       ig&&!off('hideInstagram')?`<a class="hl" href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">Instagram</a>`:'None','');
+  h+=line4('Contact',d.email&&!off('hideEmail')?`<button class="hl lc" id="mail" data-email="${esc(d.email)}">${esc(d.email)}</button>`:NONE,
+       ig&&!off('hideInstagram')?`<a class="hl" href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">Instagram</a>`:NONE,'');
   $('#cv').innerHTML=h;
   const mail=$('#mail');
   if(mail)mail.addEventListener('click',()=>{navigator.clipboard?.writeText(mail.dataset.email);const t=mail.textContent;mail.textContent='Copied';setTimeout(()=>mail.textContent=t,1400);});
