@@ -164,6 +164,12 @@
   /* ── PROJECTS ── */
   #projects .rows{display:flex;flex-direction:column;}
   #projects .apartgap{height:calc(2 * var(--step));flex:none;}
+  /* Main · Commercial: the one shown black, the other grey */
+  #projects .modes{margin-top:var(--step);}
+  #projects .modes button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;opacity:var(--mute);}
+  #projects .modes button.on{opacity:1;cursor:default;}
+  #projects .modes .code{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;outline:0;padding:0;width:12em;border-radius:0;}
+  #projects .modes .code::placeholder{color:inherit;opacity:var(--mute);}
   #projects .line{height:var(--step);align-items:start;transition:opacity .45s var(--ease);}
   /* a row answers to the pointer within its own height only: its words'
      overhang (room for g, p, é) doesn't reach into the next one */
@@ -491,7 +497,7 @@
 const PID='zgrgr7sj',DS='production';
 const Q=`{
   "projects":*[_type=="project"]|order(year desc){
-    _id,title,subtitle,client,displayTitle,"year":string(year),description,link,"apart":apart==true,"fav":favorite==true,"credits":credits[]{role,name,url},
+    _id,title,subtitle,client,displayTitle,"year":string(year),description,link,"apart":apart==true,"fav":favorite==true,"mode":coalesce(mode,"main"),"credits":credits[]{role,name,url},
     "tags":tags[]->title,
     "thumb":thumbnail.asset->{url,"ar":metadata.dimensions.aspectRatio},
     "thumbV":thumbnailVideo.asset->url,
@@ -519,15 +525,15 @@ const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'
 const canHover=()=>matchMedia('(hover:hover) and (min-width:761px)').matches;
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return{};}};
-let P=[],ABOUT=null,GALRAW=[],PL=null;
+let P=[],ALL=[],MODE='main',ABOUT=null,GALRAW=[],PL=null;
 /* everyone the CMS links somewhere — a credit of one name with its link, a
    linked name in a project's text, a company in the CV — so a name has its
    link wherever it's credited */
 const PEOPLE=new Map(),pkey=s=>String(s||'').replace(/[\uFE0F®©™]/g,'').trim().toLowerCase();
 function people(){
   PEOPLE.clear();const put=(n,u)=>{u=href(u);if(n&&u&&!PEOPLE.has(pkey(n)))PEOPLE.set(pkey(n),u);};
-  P.forEach(p=>p.credits.forEach(c=>{if(!/\s\+\s/.test(c.name||''))put(c.name,c.url);}));
-  P.forEach(p=>p.desc.forEach(r=>r.forEach(x=>{if(x.href)put(x.t,x.href);})));
+  ALL.forEach(p=>p.credits.forEach(c=>{if(!/\s\+\s/.test(c.name||''))put(c.name,c.url);}));
+  ALL.forEach(p=>p.desc.forEach(r=>r.forEach(x=>{if(x.href)put(x.t,x.href);})));
   (ABOUT?.experiences||[]).forEach(x=>put(x.company,x.url));
 }
 /* the proportions of videos, once read, are remembered (images bring theirs) */
@@ -545,7 +551,7 @@ function shape(p){
       return(b.children||[]).map(c=>({t:c.text||'',href:href((c.marks||[]).map(k=>defs[k]).find(d=>d&&d._type==='link')?.href)}));
     }).filter(r=>r.some(x=>x.t.trim())),
     credits:(p.credits||[]).filter(c=>c&&(c.role||c.name)),
-    link:p.link||'',apart:!!p.apart,fav:!!p.fav,
+    link:p.link||'',apart:!!p.apart,fav:!!p.fav,mode:p.mode||'main',
     /* the thumbnail: its video if it has one, else its picture, else the first picture */
     thumb:p.thumbV?{url:p.thumbV,ar:AR[p.thumbV]||null,video:true}:p.thumb?.url?{url:p.thumb.url,ar:p.thumb.ar,video:false}:(shown.find(m=>!m.video)||shown[0]||null),
     media:shown,film:null,stills:shown,filmKnown:!shown.some(m=>m.video),
@@ -598,11 +604,20 @@ function kind(p){
   if(p.media.length&&p.media.every(m=>m.video))return p.media.length===1?0:2;
   return 3;
 }
+const CODE=()=>String(ABOUT?.commercialCode||'').trim().toLowerCase();
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}};
+function modeNow(){
+  const code=CODE(),q=new URLSearchParams(location.search).get('c');
+  if(q&&code&&q.trim().toLowerCase()===code){ls('w3-code',code);ls('w3-mode','commercial');}
+  return code&&ls('w3-code')===code&&ls('w3-mode')==='commercial'?'commercial':'main';
+}
+/* changing mode: the page comes back on the Index, without the loading Siri */
+function setMode(m){ls('w3-mode',m);try{sessionStorage.setItem('w3-quiet','1');}catch(e){}location.hash='#projects';location.reload();}
 async function load(){
   try{
     const r=await fetch(`https://${PID}.api.sanity.io/v2021-10-21/data/query/${DS}?query=${encodeURIComponent(Q)}`);
     const {result}=await r.json();
-    P=(result.projects||[]).map(shape);
+    ALL=(result.projects||[]).map(shape);P=ALL;
     /* the Index — and Next, page after page — goes by kind, one sliding into
        the next: films, clips, videos, images, books with images, books,
        graphic design; within a kind the favourite first, then the newest.
@@ -611,6 +626,11 @@ async function load(){
     P.sort((a,b)=>(a.apart-b.apart)||(a.rank-b.rank)||(b.fav-a.fav)||String(b.year).localeCompare(String(a.year))||(a._o-b._o));
     const seen=new Set();P.forEach(p=>{let s=slug(p.title),b=s,n=2;while(seen.has(s))s=b+'-'+n++;seen.add(s);p.slug=s;p.base='#p/'+s;});
     ABOUT=result.about||null;people();
+    /* the modes: Main for everyone; Commercial, opened with the code (or a
+       link carrying it), adds the commercial projects; hidden projects are
+       nowhere — only their own address leads to them */
+    MODE=modeNow();
+    P=ALL.filter(p=>p.mode==='main'||(MODE==='commercial'&&p.mode==='commercial'));
     GALRAW=[];   /* the loose pictures live in a project of their own now: the Archive */
   }catch(e){}
   build();route();
@@ -725,6 +745,25 @@ function build(){
   P.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line l4'+(p.apart?' apart':'');a.dataset.i=i;
     if(p.apart&&!P[i-1]?.apart)rows.insertAdjacentHTML('beforeend','<div class="apartgap"></div>');
     a.innerHTML=p.apart?`<span>${T(or(p.title))}</span><span></span><span></span><span></span>`:`<span>${T(or(p.title))}</span><span>${T(or(p.client))}</span><span>${T(or(p.what))}</span><span>${T(or(p.year))}</span>`;rows.appendChild(a);});
+  /* the two portfolios, under the list: the one shown in black, the other
+     grey; Commercial asks for its code the first time */
+  if(CODE()){
+    if(!P.some(p=>p.apart))rows.insertAdjacentHTML('beforeend','<div class="apartgap"></div>');
+    const mr=document.createElement('div');mr.className='line l4 modes';
+    mr.innerHTML=`<span><button class="hl cap${MODE==='main'?' on':''}" data-m="main">Main</button></span><span><button class="hl cap${MODE==='commercial'?' on':''}" data-m="commercial">Commercial</button><input class="code" type="password" placeholder="Code" autocomplete="off" spellcheck="false" aria-label="Code" hidden></span><span></span><span></span>`;
+    rows.appendChild(mr);
+    const inp=mr.querySelector('.code'),cb=mr.querySelector('[data-m=commercial]');
+    mr.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('on'))return;
+      if(b.dataset.m==='main')return setMode('main');
+      if(ls('w3-code')===CODE())return setMode('commercial');
+      cb.hidden=true;inp.hidden=false;inp.focus();});
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){inp.value='';inp.hidden=true;cb.hidden=false;return;}
+      if(e.key!=='Enter')return;
+      if(inp.value.trim().toLowerCase()===CODE()){ls('w3-code',CODE());setMode('commercial');}
+      else{inp.value='';inp.placeholder='Code ×';}});
+    inp.addEventListener('blur',()=>{if(!inp.value){inp.hidden=true;cb.hidden=false;inp.placeholder='Code';}});
+  }
   const prev=$('#preview');let curI=-1;
   const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>c.remove(),500);});
   const focus=i=>{
@@ -1185,7 +1224,7 @@ async function route(){
   const h0=decodeURIComponent(location.hash.slice(1))||'gallery',h={overview:'gallery',index:'projects',infos:'about'}[h0]||h0;
   const pm=h.match(/^p\/([^/]+)(?:\/(.+))?$/);
   if(pm){
-    const p=P.find(x=>x.slug===pm[1]);if(!p){go('#gallery');return;}
+    const p=ALL.find(x=>x.slug===pm[1]);if(!p){go('#gallery');return;}
     if(!p.filmKnown){await ensureFilm(p);if(n!==routeN)return;}
     const sub=pm[2],num=+sub;
     const m=p.film&&!sub?'film':'grid';
@@ -1224,6 +1263,8 @@ load();
 /* the loading Siri: three seconds, then the white fades onto the site */
 (()=>{
   const l=$('#loader');
+  let quiet=false;try{quiet=sessionStorage.getItem('w3-quiet')==='1';sessionStorage.removeItem('w3-quiet');}catch(e){}
+  if(quiet){l.remove();return;}
   /* the white starts to lift while the orb is still dissolving */
   setTimeout(()=>l.classList.add('bye'),2400);
   setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),1000);},2850);

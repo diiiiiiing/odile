@@ -11,6 +11,22 @@ export default {
       type: 'string',
     },
     {
+      name: 'mode',
+      title: 'Mode',
+      description: 'Main : le portfolio, en ligne pour tous. Commercial : seulement dans la section commerciale de l’index (ouverte avec le code, voir Infos). Masqué : nulle part — la page existe, seul son lien y mène.',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Main', value: 'main' },
+          { title: 'Commercial', value: 'commercial' },
+          { title: 'Masqué', value: 'hidden' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'main',
+    },
+    {
       name: 'displayTitle',
       title: 'Titre affiché',
       description:
@@ -208,4 +224,12 @@ export default {
       type: 'url',
     },
   ],
+  preview: {
+    select: { title: 'title', mode: 'mode', year: 'year', media: 'thumbnail' },
+    prepare: ({ title, mode, year, media }) => ({
+      title: title || 'Sans titre',
+      subtitle: [{ commercial: 'Commercial', hidden: 'Masqué' }[mode] || 'Main', year].filter(Boolean).join(' · '),
+      media,
+    }),
+  },
 }

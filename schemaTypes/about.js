@@ -23,6 +23,7 @@ export default {
     box('fsExperiences', 'Expériences'),
     box('fsServices', 'Services'),
     box('fsClients', 'Clients'),
+    box('fsCommercial', 'Section commerciale'),
   ],
   fields: [
     {name: 'name', title: 'Nom', type: 'string', fieldset: 'fsName', initialValue: 'Thomas Ding'},
@@ -99,6 +100,14 @@ export default {
       rows: 14,
     },
     hide('hideClients', 'fsClients'),
+
+    {
+      name: 'commercialCode',
+      title: 'Code',
+      fieldset: 'fsCommercial',
+      description: 'Le code à donner aux clients : sur l’index, « Commercial » le demande, puis montre aussi les projets en mode Commercial. Ou envoyer directement le lien …/odile_work3.html?c=CODE. Changer le code ferme la section à ceux qui avaient l’ancien. (Une discrétion, pas un coffre : le site est public.)',
+      type: 'string',
+    },
   ],
   preview: {prepare: () => ({title: 'Infos'})},
 }
