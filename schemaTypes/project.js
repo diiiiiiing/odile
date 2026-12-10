@@ -42,6 +42,13 @@ export default {
       initialValue: false,
     },
     {
+      name: 'apart',
+      title: 'À part',
+      description: 'Ce projet se met à part, en bas de l’index, après un espace (ex. Archive — les images en vrac)',
+      type: 'boolean',
+      initialValue: false,
+    },
+    {
       name: 'description',
       title: 'Description',
       type: 'array',

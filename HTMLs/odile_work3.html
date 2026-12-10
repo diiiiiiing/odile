@@ -160,6 +160,7 @@
 
   /* ── PROJECTS ── */
   #projects .rows{display:flex;flex-direction:column;}
+  #projects .apartgap{height:calc(2 * var(--step));flex:none;}
   #projects .line{height:var(--step);align-items:start;transition:opacity .45s var(--ease);}
   /* a row answers to the pointer within its own height only: its words'
      overhang (room for g, p, é) doesn't reach into the next one */
@@ -183,6 +184,15 @@
   #infos .line .wrap.cl{grid-column:1 / -1;text-align:left;}
   #infos .gapline{height:var(--step);}
   #infos .lc{text-transform:none;}
+  /* quiet: on a computer the CV keeps to the left half of the page, its
+     rows close together, a line's breath between its tables */
+  @media (min-width:761px){
+    #cv{width:var(--mid);}
+    #infos .line.l4{grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,1.6fr) minmax(0,1fr) auto;}
+    #infos .line{min-height:0;padding-top:.45em;padding-bottom:.45em;}
+    #infos .line>span{line-height:1.45;}
+    #infos .gapline{height:calc(2.2 * var(--fs));}
+  }
 
   /* ── PROJECT ── a film alone in the middle, or the project's grid */
   #project .stage{min-height:100svh;display:flex;align-items:center;justify-content:center;
@@ -277,7 +287,9 @@
     #projects .line>span:nth-child(2),#projects .line>span:nth-child(3){color:rgba(0,0,0,.45);}
     #projects .rows.hovering .line{opacity:var(--mute);}
     #projects .rows.hovering .line.lit{opacity:1;}
-    #infos .gapline{height:30px;}
+    #infos .gapline{height:18px;}
+    #infos .line{padding-top:10px;padding-bottom:10px;}
+    #projects .apartgap{height:30px;}
     /* the CV: a grey heading over each table; in a row the name and the
        time or years on top, what's long beneath, full width — nothing wraps
        beside something else */
@@ -474,7 +486,7 @@
 const PID='zgrgr7sj',DS='production';
 const Q=`{
   "projects":*[_type=="project"]|order(year desc){
-    _id,title,subtitle,client,displayTitle,"year":string(year),description,link,"credits":credits[]{role,name,url},
+    _id,title,subtitle,client,displayTitle,"year":string(year),description,link,"apart":apart==true,"fav":favorite==true,"credits":credits[]{role,name,url},
     "tags":tags[]->title,
     "thumb":thumbnail.asset->{url,"ar":metadata.dimensions.aspectRatio},
     "thumbV":thumbnailVideo.asset->url,
@@ -484,7 +496,6 @@ const Q=`{
       _type=="mediaImage"=>{"url":image.asset->url,"ar":image.asset->metadata.dimensions.aspectRatio,"c":image.asset->metadata.palette.dominant.background},
       _type=="mediaVideo"=>{"url":video.asset->url}}
   },
-  "gallery":*[_id=="workGallery"][0].media[]{_type,"url":asset->url,"ar":asset->metadata.dimensions.aspectRatio,"c":asset->metadata.palette.dominant.background},
   "about":*[_id=="about"][0]
 }`;
 const $=s=>document.querySelector(s);
@@ -529,7 +540,7 @@ function shape(p){
       return(b.children||[]).map(c=>({t:c.text||'',href:href((c.marks||[]).map(k=>defs[k]).find(d=>d&&d._type==='link')?.href)}));
     }).filter(r=>r.some(x=>x.t.trim())),
     credits:(p.credits||[]).filter(c=>c&&(c.role||c.name)),
-    link:p.link||'',
+    link:p.link||'',apart:!!p.apart,fav:!!p.fav,
     /* the thumbnail: its video if it has one, else its picture, else the first picture */
     thumb:p.thumbV?{url:p.thumbV,ar:AR[p.thumbV]||null,video:true}:p.thumb?.url?{url:p.thumb.url,ar:p.thumb.ar,video:false}:(shown.find(m=>!m.video)||shown[0]||null),
     media:shown,film:null,stills:shown,filmKnown:!shown.some(m=>m.video),
@@ -569,14 +580,33 @@ function ensureFilm(p){
   return pending.get(p);
 }
 
+function kind(p){
+  const w=String(p.what||'').toLowerCase();
+  if(/film/.test(w))return 0;
+  if(/clip|music/.test(w))return 1;
+  if(/video|motion/.test(w))return 2;
+  const book=/book|edition|publication|zine/.test(w),img=/image|imagery|photo/.test(w);
+  if(book&&img)return 4;
+  if(img)return 3;
+  if(book)return 5;
+  if(/graphic|identity|design|type/.test(w))return 6;
+  if(p.media.length&&p.media.every(m=>m.video))return p.media.length===1?0:2;
+  return 3;
+}
 async function load(){
   try{
     const r=await fetch(`https://${PID}.api.sanity.io/v2021-10-21/data/query/${DS}?query=${encodeURIComponent(Q)}`);
     const {result}=await r.json();
     P=(result.projects||[]).map(shape);
+    /* the Index — and Next, page after page — goes by kind, one sliding into
+       the next: films, clips, videos, images, books with images, books,
+       graphic design; within a kind the favourite first, then the newest.
+       A project set apart (the Archive, the loose pictures) comes last */
+    P.forEach((p,i)=>{p._o=i;p.rank=kind(p);});
+    P.sort((a,b)=>(a.apart-b.apart)||(a.rank-b.rank)||(b.fav-a.fav)||String(b.year).localeCompare(String(a.year))||(a._o-b._o));
     const seen=new Set();P.forEach(p=>{let s=slug(p.title),b=s,n=2;while(seen.has(s))s=b+'-'+n++;seen.add(s);p.slug=s;p.base='#p/'+s;});
     ABOUT=result.about||null;people();
-    GALRAW=(result.gallery||[]).filter(m=>m&&m.url).map(m=>({url:m.url,ar:m.ar||AR[m.url]||null,c:m.c||null,video:m._type==='file'||isVid(m.url)}));
+    GALRAW=[];   /* the loose pictures live in a project of their own now: the Archive */
   }catch(e){}
   build();route();
   buildGallery();
@@ -675,7 +705,8 @@ addEventListener('resize',relayout);
 /* every line is the project list's row: title · client · discipline ·
    year — where a page has its controls on the right, they take the year's place */
 function fill(lineEl,a,b,c,d=''){const s=lineEl.children;s[0].innerHTML=T(a);s[1].innerHTML=T(b);s[2].innerHTML=T(c);if(s[3])s[3].innerHTML=T(d);}
-const fillP=(lineEl,p,year)=>fill(lineEl,or(p.title),or(p.client),or(p.what),year?or(p.year):'');
+/* a project set apart (the Archive) is its name alone */
+const fillP=(lineEl,p,year)=>p.apart?fill(lineEl,or(p.title),'','',''):fill(lineEl,or(p.title),or(p.client),or(p.what),year?or(p.year):'');
 function lineHTML(a,b,c){return `<div class="line"><span>${a}</span><span>${b}</span><span>${c}</span></div>`;}
 const line4=(a,b,c,d,k='')=>`<div class="line l4 ${k}"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></div>`;
 const hoverLabel=$('#hoverlabel');
@@ -685,8 +716,10 @@ function build(){
   /* PROJECTS — the row under the pointer stays black, its neighbours grey,
      the rest step back; its thumbnail comes up in the middle, over the list */
   const rows=$('#rows');rows.innerHTML=line4('Project','Client','Discipline','Year','head');
-  P.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line l4';a.dataset.i=i;
-    a.innerHTML=`<span>${T(or(p.title))}</span><span>${T(or(p.client))}</span><span>${T(or(p.what))}</span><span>${T(or(p.year))}</span>`;rows.appendChild(a);});
+  /* a project set apart comes after a gap, its name alone */
+  P.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line l4'+(p.apart?' apart':'');a.dataset.i=i;
+    if(p.apart&&!P[i-1]?.apart)rows.insertAdjacentHTML('beforeend','<div class="apartgap"></div>');
+    a.innerHTML=p.apart?`<span>${T(or(p.title))}</span><span></span><span></span><span></span>`:`<span>${T(or(p.title))}</span><span>${T(or(p.client))}</span><span>${T(or(p.what))}</span><span>${T(or(p.year))}</span>`;rows.appendChild(a);});
   const prev=$('#preview');let curI=-1;
   const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>c.remove(),500);});
   const focus=i=>{
