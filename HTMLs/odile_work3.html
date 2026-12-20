@@ -4,14 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>D-NG.XYZ</title>
+<meta name="description" content="Thomas Ding — art direction, graphic design, image and video making. Films, music videos, images, books. Paris.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="D-NG.XYZ">
+<meta property="og:title" content="D-NG.XYZ — Thomas Ding">
+<meta property="og:description" content="Art direction, graphic design, image and video making. Films, music videos, images, books. Paris.">
+<meta property="og:url" content="https://diiiiiiing.github.io/odile/HTMLs/odile_work3.html">
+<meta property="og:image" content="https://cdn.sanity.io/images/zgrgr7sj/production/9ccba801d33d9cc13e63bce275219eae8c5285cd-2772x1548.png?w=1200&amp;h=630&amp;fit=fill&amp;bg=ffffff&amp;fm=jpg&amp;q=85">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="D-NG.XYZ — Thomas Ding">
+<meta name="twitter:description" content="Art direction, graphic design, image and video making. Paris.">
+<meta name="twitter:image" content="https://cdn.sanity.io/images/zgrgr7sj/production/9ccba801d33d9cc13e63bce275219eae8c5285cd-2772x1548.png?w=1200&amp;h=630&amp;fit=fill&amp;bg=ffffff&amp;fm=jpg&amp;q=85">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend+Giga&family=Lexend+Zetta&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="closed/motion.css">
-<link rel="stylesheet" href="closed/orb.css?v=2">
 <link rel="preconnect" href="https://cdn.sanity.io" crossorigin>
 <link rel="preconnect" href="https://zgrgr7sj.api.sanity.io" crossorigin>
 <style>
@@ -148,7 +160,6 @@
   #ovGrid.hovering .tile.lit{opacity:1;}
   /* the second version: the wall held in the window, the page's height only
      there to be scrolled */
-  html.g2 #ovGrid{position:fixed;left:0;top:0;width:100vw;height:100vh!important;overflow:hidden;}
   /* ── PROJECTS · INFOS — lists from y=153 on the grid, one window high */
   #projects,#infos{padding:var(--label) 0 var(--m);}
   .head{opacity:var(--mute);}
@@ -193,7 +204,18 @@
     padding:var(--label) 0;transition:opacity .5s var(--ease),transform .7s var(--ease);}
   /* the project's line and its controls across the middle of the window,
      inverting over the pictures (white on an image, black on the white) */
-  #plabel,#pctl{top:50%;bottom:auto;translate:0 -50%;color:#fff;mix-blend-mode:difference;}
+  #plabel,#pctl{color:#fff;mix-blend-mode:difference;}
+  #plabel .line>span:nth-child(3){transition:opacity .35s var(--ease);}
+  #project:not(.texting) #plabel .line>span:nth-child(3){opacity:0;}
+  /* on a computer every line of information runs across the middle of the
+     window: a project's, an enlarged picture's, the gallery's under the
+     pointer (on a phone they keep to the bottom, under the thumb) */
+  @media (min-width:761px){
+    #plabel,#pctl,#lbline,#lbctl,.hoverlabel{top:50%;bottom:auto;translate:0 -50%;}
+    #lbline,#lbctl{color:#fff;mix-blend-mode:difference;}
+    /* a project's pictures begin under its line */
+    #project .stage:has(.mason){align-items:flex-start;padding-top:calc(50vh + var(--step));}
+  }
   #project.texting .stage{opacity:var(--fade);}
   .film{display:flex;align-items:center;justify-content:center;width:100%;}
   /* ── PLAYER — a video of 30 s or more: a bare line under its bottom edge
@@ -233,22 +255,15 @@
      click on either half steps through; Esc or a click round it sends it
      back into its place ── */
   #lb{position:fixed;inset:0;z-index:50;pointer-events:none;}
-  /* ── A PROJECT'S INTRO — on white, its line (the list's row: title ·
-     client · discipline · year, on the same columns) rises in the middle of
-     the screen, holds, then goes down to its place at the bottom of the page
-     as the white lifts off the project. A click skips it ── */
-  #pintro{position:fixed;inset:0;z-index:57;display:none;cursor:pointer;}
-  #pintro.on{display:block;}
-  #pintro::before{content:"";position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .3s var(--ease);}
-  #pintro.in::before{opacity:1;}
-  #pintro .line{position:absolute;left:0;top:calc(50% - var(--fs) / 2);opacity:0;transform:translateY(calc(12 * var(--u)));
-    transition:opacity .5s var(--ease) .1s,transform .7s var(--ease) .1s;}
-  #pintro.in .line{opacity:1;transform:none;}
-  #pintro.go{pointer-events:none;}
-  #pintro.go::before{opacity:0;transition:opacity .5s cubic-bezier(.5,0,.2,1) .08s;}
-  #pintro.go .line{transform:translateY(var(--dy,0));transition:transform .6s cubic-bezier(.85,0,.15,1);}
-  #pintro.go .line>span:nth-child(4){opacity:0;transition:opacity .25s var(--ease);}
-  #project.intro #plabel{opacity:0;transition:none;}
+  /* ── A PROJECT'S INTRO — the project opens white, its line rising into
+     its own place; then the white lifts off the pictures and the controls
+     come in. A click skips it ── */
+  #pintro{position:fixed;inset:0;z-index:29;background:#fff;opacity:0;pointer-events:none;transition:opacity .6s var(--ease);}
+  #project.intro #pintro{opacity:1;pointer-events:auto;cursor:pointer;transition:none;}
+  #plabel .line{transition:opacity .5s var(--ease),translate .7s var(--ease);}
+  #project.intro:not(.titled) #plabel .line{opacity:0;translate:0 calc(12 * var(--u));transition:none;}
+  #pctl{transition:opacity .5s var(--ease) .15s;}
+  #project.intro #pctl{opacity:0;transition:none;}
   #lb .veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s var(--ease);cursor:zoom-out;}
   #lb.open{pointer-events:auto;touch-action:none;}
   #lb.open .veil{opacity:1;}
@@ -296,7 +311,7 @@
     #projects{padding-bottom:calc(var(--ph,40svh) + 2 * var(--m) + env(safe-area-inset-bottom));}
     #preview>*{object-position:center bottom;}
     /* the project's text: a sheet of frosted glass rising from the bottom */
-    #ptext{left:0;right:0;top:auto;bottom:0;width:auto;max-height:calc(50svh - 24px);padding:30px var(--m) calc(64px + env(safe-area-inset-bottom));
+    #ptext{left:0;right:0;top:auto;bottom:0;width:auto;max-height:74svh;padding:30px var(--m) calc(64px + env(safe-area-inset-bottom));
       background:rgba(255,255,255,.84);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
       border-radius:16px 16px 0 0;box-shadow:0 -.5px 0 rgba(0,0,0,.08);opacity:1;transform:translateY(100%);
       transition:transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s;}
@@ -328,16 +343,15 @@
     /* the gallery: one column, every picture full width (portraits up to two
        thirds of the screen), magnetic — a swipe brings the next one to the
        middle, and only the next; the others rest a little back */
-    html:not(.g2):has(body[data-view=gallery]){scroll-snap-type:y mandatory;}
+    html:has(body[data-view=gallery]){scroll-snap-type:y mandatory;}
     #ovGrid .tile{width:100%;scroll-snap-align:center;scroll-snap-stop:always;opacity:.32;transition:opacity .5s var(--ease);}
     #ovGrid .tile.mid{opacity:1;}
-    html.g2 #ovGrid .tile{opacity:1;scroll-snap-align:none;}
     /* the least UI: no bars over the gallery, the logo and the menu
        inverting over the pictures; on a project one line at the bottom —
        its title, then the controls (Back is the phone's own gesture) */
     body[data-view=gallery] #logo,body[data-view=gallery] #nav{color:#fff;mix-blend-mode:difference;}
-    #plabel .line>span:not(:first-child),#lbline .line>span:not(:first-child),#pintro .line>span:not(:first-child){display:none;}
-    #plabel .line,#lbline .line,#pintro .line{padding-right:52%;}
+    #plabel .line>span:not(:first-child),#lbline .line>span:not(:first-child){display:none;}
+    #plabel .line,#lbline .line{padding-right:52%;}
     .ctl .back{display:none;}
   }
   @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;}}
@@ -351,6 +365,30 @@
   <a class="cap hl" href="#about" data-to="about">About</a>
 </nav>
 
+<!-- the loading Siri, brought onto the page only when the site is opened at
+     its own address (no #…): a link to a project, the Index or a picture
+     opens straight on it. Its styles and its glass come with it -->
+<template id="loaderT"><style>.siri{position:absolute;left:50%;bottom:0;width:150px;height:150px;border-radius:75px;overflow:clip;--motion-layout-transform:translateX(-50%);}
+.siri .orb-under{position:absolute;inset:0;perspective:367.5406799316406px;filter:url(#orb-glass);}
+.siri .ab{position:absolute;}
+.siri .fill{position:absolute;inset:0;width:100%;height:100%;}
+.siri .t3d{transform-style:preserve-3d;}
+.siri .cq{container-type:size;}
+.siri .ctr{display:flex;align-items:center;justify-content:center;}
+.siri .glow{position:absolute;border-radius:50%;background:#fff;}
+/* the big glow keeps its animation but no longer veils the ball: instead of a
+   solid white disc blurred across the whole orb, its white fades from the
+   centre, so the light stays in the middle and the dark ground — the
+   depth — shows round it */
+.siri .glow.m125-45801{background:radial-gradient(circle closest-side,#fff 0%,rgba(255,255,255,.5) 30%,rgba(255,255,255,.1) 65%,rgba(255,255,255,0) 100%);}
+/* the orb is centred with --motion-layout-transform; its layers must not
+   inherit that */
+.siri [class*="m125-"]{--motion-layout-transform:translate(0px);}
+/* the shadow: SIRI 3's, brought to this orb's size (240.3 wide, centred on
+   the ball) */
+.orb-shadow{position:absolute;width:240.31px;height:240.31px;pointer-events:none;}
+.orb-shadow img{display:block;width:100%;height:100%;}
+@media (prefers-reduced-motion:reduce){.siri,.siri *{animation-play-state:paused!important;}}</style><link rel="stylesheet" href="closed/motion-w3.css">
 <div id="loader"><div class="orb-stage"><div class="orb">
   <div class="orb-shadow" aria-hidden="true" style="left:50%;top:50%;translate:-50% -50%;"><img src="closed/orb-shadow.svg" alt=""></div>
   <div class="siri m125-43180" aria-hidden="true">
@@ -444,7 +482,11 @@
     </svg>
   </div>
   </div></div></div>
-<div id="pintro" aria-hidden="true"><div class="line l4 tc"><span></span><span></span><span></span><span></span></div></div>
+</template>
+<script>
+if(!location.hash.slice(1)){document.body.appendChild(document.getElementById('loaderT').content.cloneNode(true));
+  const s=document.createElement('script');s.src='closed/orb.js?v=2';document.body.appendChild(s);}
+</script>
 <div class="hoverlabel tc" id="hoverlabel"><div class="line l4"><span></span><span></span><span></span><span></span></div></div>
 
 <main>
@@ -453,6 +495,7 @@
   <section class="view" id="infos" aria-label="About"><div class="tc rise" id="cv"></div></section>
   <section class="view" id="project" aria-label="Project">
     <div class="stage rise" id="stage"></div>
+    <div id="pintro" aria-hidden="true"></div>
     <div id="ptext" class="tc"></div>
     <div class="barline tc" id="plabel"><div class="line l4"><span></span><span></span><span></span><span></span></div></div>
     <div class="ctl tc" id="pctl"></div>
@@ -792,21 +835,12 @@ function buildInfos(){
    colours in step; on a phone one column, a picture at a time, held in the
    middle. A click enlarges a piece (a tap, on a phone, opens its project);
    hovering lights its project, empty space relights all */
-/* ── GALLERY, SECOND VERSION (?g=2) — the same wall, travelled on the
-   diagonal: scrolling down carries you down and to the right at once, the
-   columns going on without end both ways, each one set a step higher than
-   the one before, so the colours lie in slanting bands you cross head on.
-   The pictures alone, on white; the motion eased a little behind the
-   scroll. The first version stays as it is, the default */
-const V2=new URLSearchParams(location.search).get('g')==='2';
-document.documentElement.classList.toggle('g2',V2);
 const G={items:[],cols:[],H:[],ph:[],cache:new Map(),els:new Map(),V:0,BIG:3e6,ready:false,pos:null,hov:null};
 const GP={isGal:true,stills:[]};
 const ovGrid=$('#ovGrid');
 /* the small viewport's height, which doesn't move with Safari's bars */
 const svh=()=>{const d=document.createElement('div');d.style.cssText='position:fixed;height:100svh;visibility:hidden';document.body.appendChild(d);const h=d.offsetHeight||innerHeight;d.remove();return h;};
 function geo(){const W=innerWidth,phone=W<=760,u=W/1920;
-  if(V2)return phone?{n:3,gap:14,cw:Math.round(W*.46),x0:0,maxH:Math.round(svh()*.42),v2:true,tap:true}:{n:5,gap:125*u,cw:284*u,x0:0,v2:true};
   return phone?{n:1,gap:28,cw:W,x0:0,maxH:Math.round(svh()*.66),phone:true}:{n:5,gap:125*u,cw:284*u,x0:0};}
 const hOf=(it,g)=>Math.min(g.cw/(it.m.ar||1.5),g.maxH||1e9);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -819,7 +853,6 @@ function galDeal(){
   const ph=Math.random()*P0;G.ph=h.map(()=>ph);G.cache.clear();
   G.els.forEach(el=>dropTile(el));G.els.clear();
   ovGrid.style.height=G.BIG+'px';
-  if(V2){$('#gallery').style.height=G.BIG+'px';G.Q=null;}
 }
 function cycle(k){
   if(G.cache.has(k))return G.cache.get(k);
@@ -867,7 +900,6 @@ function galTile(e){
 }
 function galRender(){
   if(!G.ready||state.view!=='gallery'||LB)return;
-  if(G.g.v2)return galRender2();
   const g=G.g,y0=scrollY-innerHeight*.6,y1=scrollY+innerHeight*1.6,need=new Set();
   for(let k=0;k<g.n;k++){
     const H=G.H[k];if(!H)continue;const off=G.ph[k]-G.V;
@@ -882,30 +914,6 @@ function galRender(){
   G.els.forEach((el,key)=>{if(!need.has(key)){dropTile(el);G.els.delete(key);}});
   galMid();
 }
-function galRender2(){
-  const g=G.g,t=scrollY+G.V;if(G.Q==null)G.Q=t;
-  const Q=G.Q,step=g.cw+g.gap,A=Q*DIAG,y0=Q-innerHeight*.5,y1=Q+innerHeight*1.5,need=new Set();
-  for(let J=Math.floor(A/step)-1;J<=Math.floor((A+innerWidth)/step)+1;J++){
-    const k=((J%g.n)+g.n)%g.n,H=G.H[k];if(!H)continue;
-    const off=G.ph[k]-J*step*SLANT,x=Math.round(J*step-A);
-    for(let c=Math.floor((y0-off)/H)-1;c<=Math.floor((y1-off)/H);c++)for(const e of cycle(k)){
-      const y=c*H+off+e.y;if(y+e.h<y0||y>y1)continue;
-      const key=J+':'+c+':'+e.i;need.add(key);
-      let el=G.els.get(key);if(!el){el=galTile(e);G.els.set(key,el);ovGrid.appendChild(el);}
-      el.style.transform=`translate3d(${x}px,${Math.round((y-Q)*10)/10}px,0)`;
-    }
-  }
-  G.els.forEach((el,key)=>{if(!need.has(key)){dropTile(el);G.els.delete(key);}});
-}
-/* the travel: as far right as down; each column a step above the last */
-const DIAG=1,SLANT=1;
-/* the wall follows the scroll a little behind, eased */
-let qRaf=0;
-function galTick(){
-  qRaf=0;if(state.view!=='gallery'||LB)return;const t=scrollY+G.V;
-  if(G.Q==null||document.hidden)G.Q=t;else{G.Q+=(t-G.Q)*.12;if(Math.abs(t-G.Q)<.4)G.Q=t;}
-  galRender2();if(G.Q!==t)qRaf=requestAnimationFrame(galTick);
-}
 /* on a phone the picture held in the middle is the one lit */
 function galMid(){
   if(!G.g?.phone)return;const c=scrollY+innerHeight/2;let best=null,bd=1e9;
@@ -917,7 +925,6 @@ function galMid(){
 function galScroll(){
   if(state.view!=='gallery'||LB)return;
   if(scrollY<G.BIG*.2||scrollY>G.BIG*.8-innerHeight){const d=Math.round(G.BIG/2-scrollY);G.V-=d;scrollTo(0,scrollY+d);}
-  if(G.g?.v2){if(document.hidden)galTick();else if(!qRaf)qRaf=requestAnimationFrame(galTick);return;}
   galRender();
 }
 addEventListener('scroll',galScroll,{passive:true});
@@ -935,9 +942,10 @@ async function buildGallery(){
   GP.stills=G.items.map(x=>x.m);
   galDeal();G.ready=true;
   if(state.view==='gallery'){scrollTo(0,G.BIG/2);galRender();}
+  if(G.then){const f=G.then;G.then=null;f();}
 }
 /* (a phone's bars coming and going don't re-deal the wall: only a new width does) */
-addEventListener('resize',()=>{if(!G.ready||((G.g?.phone||G.g?.tap)&&innerWidth===G.W))return;clearTimeout(G.rt);G.rt=setTimeout(()=>{galDeal();galRender();},150);});
+addEventListener('resize',()=>{if(!G.ready||(G.g?.phone&&innerWidth===G.W))return;clearTimeout(G.rt);G.rt=setTimeout(()=>{galDeal();galRender();},150);});
 function galLight(t){
   const slug=t?t.dataset.slug:null;if(slug===G.hov)return;G.hov=slug;
   ovGrid.classList.toggle('hovering',!!slug);
@@ -948,15 +956,19 @@ function galLight(t){
 ovGrid.addEventListener('pointerover',e=>{if(!canHover())return;galLight(e.target.closest('.tile'));});
 ovGrid.addEventListener('pointerleave',()=>galLight(null));
 $('#gallery').addEventListener('pointerover',e=>{if(!e.target.closest('.tile'))galLight(null);});
-function galOpen(t){
-  const i=+t.dataset.i;
-  const find=j=>{if(+t.dataset.i===j&&t.isConnected)return t;
-    return [...ovGrid.querySelectorAll(`.tile[data-i="${j}"]`)].find(x=>{const r=x.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;})||null;};
-  galLight(null);
-  lbOpen(GP,null,i,'#gallery',find);
+/* an enlarged piece has its own address — #gallery/project/n, its place in
+   its project — so it can be sent, and the browser's Back closes it */
+const galHash=i=>{const x=G.items[i];return x?`#gallery/${x.p.slug}/${x.p.media.indexOf(x.m)+1}`:'#gallery';};
+const galFind=j=>[...ovGrid.querySelectorAll(`.tile[data-i="${j}"]`)].find(x=>{const r=x.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;})||null;
+function galOpen(t){go(galHash(+t.dataset.i));}
+function galOpenAt(slug,n){
+  if(state.view!=='gallery')return;
+  const p=ALL.find(x=>x.slug===slug),m=p?.media[n-1],i=G.items.findIndex(x=>x.m===m);
+  if(i<0){go('#gallery');return;}
+  galLight(null);lbOpen(GP,null,i,'#gallery',galFind);
 }
 ovGrid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;
-  if(G.g?.phone||G.g?.tap){from='#gallery';go(t._it.p.base);}else galOpen(t);});
+  if(G.g?.phone){from='#gallery';go(t._it.p.base);}else galOpen(t);});
 ovGrid.addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&e.key==='Enter')galOpen(t);});
 
 /* ── PROJECT ── */
@@ -1069,7 +1081,7 @@ function lbOpen(p,grid,i,back,find){
   lbFill();lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.documentElement.classList.add('locked');
   requestAnimationFrame(()=>{fig.style.transition='transform .8s var(--ease),opacity .45s ease';place(fig,r1);fig.style.opacity=1;});
 }
-function lbStep(d,axis='x'){if(!LB)return;const n=LB.list.length;if(n<2)return;LB.i=((LB.i+d)%n+n)%n;if(!LB.p.isGal)history.replaceState(null,'',`${LB.p.base}/${LB.i+1}`);lbShow(d,axis);}
+function lbStep(d,axis='x'){if(!LB)return;const n=LB.list.length;if(n<2)return;LB.i=((LB.i+d)%n+n)%n;history.replaceState(null,'',LB.p.isGal?galHash(LB.i):`${LB.p.base}/${LB.i+1}`);lbShow(d,axis);}
 function lbShow(d=0,axis='x'){
   const old=[...lb.querySelectorAll('.fig')];const m=LB.list[LB.i];
   unaway();tileOf(LB.i)?.classList.add('away');
@@ -1129,7 +1141,7 @@ addEventListener('pointerup',e=>{if(mx===null||!LB){mx=null;return;}const dx=e.c
   if(Math.abs(dy)>Math.abs(dx))lbStep(dy<0?1:-1,'y');else lbStep(dx<0?1:-1,'x');});
 lb.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false;}},true);
 
-/* ── ROUTES ── #gallery · #projects · #about · #p/slug[/stills|/n]
+/* ── ROUTES ── #gallery[/slug/n] · #projects · #about · #p/slug[/stills|/n]
    (#overview, #index and #infos, the old names, still lead to the first three)
    Views cross-fade (out .2s, in .5s); an enlarged piece opens over its grid
    without the grid moving, once the grid is there */
@@ -1150,7 +1162,7 @@ function show(id,key,here,render,after){
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('on','shown','leaving'));
     render?.();
     next.classList.add('on');window.scrollTo(0,id==='gallery'&&G.ready?(G.pos??G.BIG/2):0);
-    if(id==='gallery'){G.Q=null;galRender();}
+    if(id==='gallery')galRender();
     next.getBoundingClientRect();
     requestAnimationFrame(()=>{next.classList.add('shown');replayVisible();const a=afterShow;afterShow=null;a?.();});
   };
@@ -1158,22 +1170,14 @@ function show(id,key,here,render,after){
 }
 /* ── A PROJECT'S INTRO (not over the loader, nor when a link opens a piece
    enlarged, nor between a project's film and its stills) ── */
-const pintro=$('#pintro');let introT=[];
-function introEnd(){introT.forEach(clearTimeout);introT=[];pintro.className='';$('#project').classList.remove('intro');}
-function introLeave(){
-  introT.forEach(clearTimeout);introT=[];if(!pintro.classList.contains('on'))return;
-  const a=pintro.firstElementChild.getBoundingClientRect(),b=$('#plabel .line').getBoundingClientRect();
-  pintro.style.setProperty('--dy',(b.top-a.top)+'px');pintro.classList.add('go');
-  introT.push(setTimeout(()=>{$('#project').classList.remove('intro');introT.push(setTimeout(introEnd,60));},620));
-}
-function intro(p){
+const pintro=$('#pintro'),proj=$('#project');let introT=[];
+function introEnd(){introT.forEach(clearTimeout);introT=[];proj.classList.remove('intro','titled');}
+function intro(){
   introEnd();if($('#loader'))return;
-  fillP(pintro.firstElementChild,p,true);
-  $('#project').classList.add('intro');pintro.className='on';pintro.getBoundingClientRect();
-  pintro.classList.add('in');   /* not on a frame: a background tab must still get there */
-  introT.push(setTimeout(introLeave,950));
+  proj.classList.add('intro');
+  introT.push(setTimeout(()=>proj.classList.add('titled'),300),setTimeout(introEnd,1400));
 }
-pintro.addEventListener('click',introLeave);
+pintro.addEventListener('click',introEnd);
 async function route(){
   const n=++routeN;
   const h0=decodeURIComponent(location.hash.slice(1))||'gallery',h={overview:'gallery',index:'projects',infos:'about'}[h0]||h0;
@@ -1185,9 +1189,16 @@ async function route(){
     const m=p.film&&!sub?'film':'grid';
     if(!(num>0))lbClose();
     const fresh=state.view!=='project'||!String(state.key).startsWith(p.slug+'|');
-    if(fresh&&!(num>0))intro(p);else if(fresh)introEnd();
+    if(fresh&&!(num>0))intro();else if(fresh)introEnd();
     show('project',p.slug+'|'+m,from.slice(1),()=>renderProject(p,m),
       num>0?()=>lbOpen(p,stage.querySelector('.mason'),num-1,p.film?`${p.base}/stills`:p.base):null);
+    return;
+  }
+  const gm=h.match(/^gallery\/([^/]+)\/(\d+)$/);
+  if(gm){
+    from='#gallery';document.title='D-NG.XYZ';introEnd();
+    const open=()=>galOpenAt(gm[1],+gm[2]);
+    show('gallery','gallery','gallery',null,()=>{if(G.ready)open();else G.then=open;});
     return;
   }
   lbClose();
@@ -1217,12 +1228,11 @@ stage.addEventListener('click',e=>{
 load();
 /* the loading Siri: three seconds, then the white fades onto the site */
 (()=>{
-  const l=$('#loader');
+  const l=$('#loader');if(!l)return;
   /* the white starts to lift while the orb is still dissolving */
   setTimeout(()=>l.classList.add('bye'),2400);
   setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),1000);},2850);
 })();
 </script>
-<script src="closed/orb.js?v=2"></script>
 </body>
 </html>

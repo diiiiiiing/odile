@@ -10,8 +10,8 @@ export const structure = (S) =>
     .title('Content')
     .items([
       S.documentTypeListItem('project').title('Projets'),
-      singleton(S, 'workGallery', 'Galerie'),
-      singleton(S, 'about', 'Infos (Ding)'),
+      singleton(S, 'workGallery', 'Galerie (anciennes pages)'),
+      singleton(S, 'about', 'About (Ding)'),
       S.listItem()
         .title('Assets')
         .id('assets')
@@ -26,8 +26,6 @@ export const structure = (S) =>
             .title('Archives (ancien)')
             .items([
               S.documentTypeListItem('gallery').title('Anciennes galeries'),
-              S.documentTypeListItem('personal').title('Personnel'),
-              S.documentTypeListItem('resource').title('Ressources'),
               S.documentTypeListItem('article').title('Feed'),
             ]),
         ),
