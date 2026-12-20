@@ -75,9 +75,8 @@
     font-family:'Lexend Zetta',system-ui,sans-serif;font-size:var(--fl);letter-spacing:0;text-transform:uppercase;line-height:1;}
   #nav{position:fixed;right:var(--m);top:var(--m);z-index:60;display:flex;gap:var(--sp);line-height:1;}
   #nav a[aria-current]{opacity:var(--mute);}
-  /* a white band behind the header and one behind the project's bottom line:
-     what scrolls passes cleanly under them */
-  body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(2 * var(--m) + var(--fl));background:#fff;z-index:55;pointer-events:none;}
+  /* a white band behind the project's bottom line: what scrolls passes
+     cleanly under it (the header has none: the page runs up under it) */
   #band{position:fixed;left:0;right:0;bottom:0;height:calc(2 * var(--m) + var(--fs));background:#fff;z-index:28;pointer-events:none;display:none;}
   body[data-view=project] #band{display:block;}
   /* the gallery keeps its white bar at the top only: at the bottom the name
@@ -160,13 +159,7 @@
 
   /* ── PROJECTS ── */
   #projects .rows{display:flex;flex-direction:column;}
-  #projects .apartgap{height:calc(2 * var(--step));flex:none;}
   /* Main · Commercial: the one shown black, the other grey */
-  #projects .modes{margin-top:var(--step);}
-  #projects .modes button{opacity:var(--mute);}
-  #projects .modes button.on{opacity:1;cursor:default;}
-  #projects .modes .code{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;outline:0;padding:0;width:12em;border-radius:0;}
-  #projects .modes .code::placeholder{color:inherit;opacity:var(--mute);}
   #projects .line{height:var(--step);align-items:start;transition:opacity .45s var(--ease);}
   /* a row answers to the pointer within its own height only: its words'
      overhang (room for g, p, é) doesn't reach into the next one */
@@ -190,13 +183,14 @@
   #infos .line .wrap.cl{grid-column:1 / -1;text-align:left;}
   #infos .gapline{height:var(--step);}
   #infos .lc{text-transform:none;}
-  /* quiet: on a computer the CV keeps to the left half of the page, its
-     rows close together, a line's breath between its tables */
+  /* quiet: on a computer the CV — and the Index, on the same grid — keeps
+     to the left half of the page, its rows close together, a line's breath
+     between its tables */
   @media (min-width:761px){
-    #cv{width:var(--mid);}
-    #infos .line.l4{grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,1.6fr) minmax(0,1fr) auto;}
-    #infos .line{min-height:0;padding-top:.45em;padding-bottom:.45em;}
-    #infos .line>span{line-height:1.45;}
+    #cv,#rows{width:var(--mid);}
+    #infos .line.l4,#projects .line.l4{grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,1.6fr) minmax(0,1fr) auto;}
+    #infos .line,#projects .line{min-height:0;height:auto;padding-top:.45em;padding-bottom:.45em;}
+    #infos .line>span,#projects .line>span{line-height:1.45;}
     #infos .gapline{height:calc(2.2 * var(--fs));}
   }
 
@@ -283,8 +277,7 @@
     #nav a::after,.ctl>a::after,.ctl>button::after,#logo::after{content:"";position:absolute;inset:-14px -9px;}
     #logo{top:calc(var(--m) + env(safe-area-inset-top));left:calc(var(--m) + env(safe-area-inset-left));}
     #nav{top:calc(var(--m) + env(safe-area-inset-top));right:calc(var(--m) + env(safe-area-inset-right));}
-    body::before,#band{background:rgba(255,255,255,.74);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);}
-    body::before{height:calc(2 * var(--m) + var(--fl) + env(safe-area-inset-top));}
+    #band{background:rgba(255,255,255,.74);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);}
     #band{height:calc(2 * var(--m) + var(--fs) + env(safe-area-inset-bottom));box-shadow:0 -.5px 0 rgba(0,0,0,.08);}
     .ctl{bottom:calc(var(--m) + env(safe-area-inset-bottom));white-space:nowrap;}
     /* lists: cells, a hairline under each, inset from the left as on iOS */
@@ -294,7 +287,6 @@
     #projects .rows.hovering .line{opacity:var(--mute);}
     #infos .gapline{height:18px;}
     #infos .line{padding-top:10px;padding-bottom:10px;}
-    #projects .apartgap{height:30px;}
     /* the CV: a grey heading over each table; in a row the name and the
        time or years on top, what's long beneath, full width — nothing wraps
        beside something else */
@@ -346,7 +338,6 @@
     /* the least UI: no bars over the gallery, the logo and the menu
        inverting over the pictures; on a project one line at the bottom —
        its title, then the controls (Back is the phone's own gesture) */
-    body[data-view=gallery]::before{display:none;}
     body[data-view=gallery] #logo,body[data-view=gallery] #nav{color:#fff;mix-blend-mode:difference;}
     #plabel .line>span:not(:first-child),#lbline .line>span:not(:first-child),#pintro .line>span:not(:first-child){display:none;}
     #plabel .line,#lbline .line,#pintro .line{padding-right:52%;}
@@ -514,7 +505,7 @@ const HOVER=matchMedia('(hover:hover) and (min-width:761px)'),PHONE=matchMedia('
 const canHover=()=>HOVER.matches;
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return{};}};
-let P=[],ALL=[],MODE='main',ABOUT=null,PL=null;
+let P=[],IX=[],ALL=[],MODE='main',ABOUT=null,PL=null;
 /* everyone the CMS links somewhere — a credit of one name with its link, a
    linked name in a project's text, a company in the CV — so a name has its
    link wherever it's credited */
@@ -594,14 +585,12 @@ function kind(p){
   return 3;
 }
 const CODE=()=>String(ABOUT?.commercialCode||'').trim().toLowerCase();
-const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}};
+/* the commercial projects show only to whoever comes by the link carrying
+   the code (?c=CODE), for as long as that link is the address */
 function modeNow(){
   const code=CODE(),q=new URLSearchParams(location.search).get('c');
-  if(q&&code&&q.trim().toLowerCase()===code){ls('w3-code',code);ls('w3-mode','commercial');}
-  return code&&ls('w3-code')===code&&ls('w3-mode')==='commercial'?'commercial':'main';
+  return code&&q&&q.trim().toLowerCase()===code?'commercial':'main';
 }
-/* changing mode: the page comes back on the Index, without the loading Siri */
-function setMode(m){ls('w3-mode',m);try{sessionStorage.setItem('w3-quiet','1');}catch(e){}location.hash='#projects';location.reload();}
 async function load(){
   try{
     const r=await fetch(`https://${PID}.api.sanity.io/v2021-10-21/data/query/${DS}?query=${encodeURIComponent(Q)}`);
@@ -615,11 +604,14 @@ async function load(){
     ALL.sort((a,b)=>(a.apart-b.apart)||(a.rank-b.rank)||(b.fav-a.fav)||String(b.year).localeCompare(String(a.year))||(a._o-b._o));
     const seen=new Set();ALL.forEach(p=>{let s=slug(p.title),b=s,n=2;while(seen.has(s))s=b+'-'+n++;seen.add(s);p.slug=s;p.base='#p/'+s;});
     ABOUT=result.about||null;people();
-    /* the modes: Main for everyone; Commercial, opened with the code (or a
-       link carrying it), adds the commercial projects; hidden projects are
-       nowhere — only their own address leads to them */
+    /* the modes: Main for everyone; the link with the code adds the
+       commercial projects; hidden projects are nowhere — only their own
+       address leads to them */
     MODE=modeNow();
     P=ALL.filter(p=>p.mode==='main'||(MODE==='commercial'&&p.mode==='commercial'));
+    /* the Index — and Next — leave out a project set apart (Random things,
+       the loose pictures): it lives in the gallery only */
+    IX=P.filter(p=>!p.apart);
   }catch(e){console.warn('CMS unreachable',e);}
   build();route();
   buildGallery();
@@ -731,36 +723,15 @@ function build(){
   /* PROJECTS — the row under the pointer stays black, its neighbours grey,
      the rest step back; its thumbnail comes up in the middle, over the list */
   const rows=$('#rows');rows.innerHTML=line4('Project','Client','Discipline','Year','head');
-  /* a project set apart comes after a gap, its name alone */
-  P.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line l4';a.dataset.i=i;
-    if(p.apart&&!P[i-1]?.apart)rows.insertAdjacentHTML('beforeend','<div class="apartgap"></div>');
-    a.innerHTML=p.apart?`<span>${T(or(p.title))}</span><span></span><span></span><span></span>`:`<span>${T(or(p.title))}</span><span>${T(or(p.client))}</span><span>${T(or(p.what))}</span><span>${T(or(p.year))}</span>`;rows.appendChild(a);});
-  /* the two portfolios, under the list: the one shown in black, the other
-     grey; Commercial asks for its code the first time */
-  if(CODE()){
-    if(!P.some(p=>p.apart))rows.insertAdjacentHTML('beforeend','<div class="apartgap"></div>');
-    const mr=document.createElement('div');mr.className='line l4 modes';
-    mr.innerHTML=`<span><button class="hl cap${MODE==='main'?' on':''}" data-m="main">Main</button></span><span><button class="hl cap${MODE==='commercial'?' on':''}" data-m="commercial">Commercial</button><input class="code" type="password" placeholder="Code" autocomplete="off" spellcheck="false" aria-label="Code" hidden></span><span></span><span></span>`;
-    rows.appendChild(mr);
-    const inp=mr.querySelector('.code'),cb=mr.querySelector('[data-m=commercial]');
-    mr.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('on'))return;
-      if(b.dataset.m==='main')return setMode('main');
-      if(ls('w3-code')===CODE())return setMode('commercial');
-      cb.hidden=true;inp.hidden=false;inp.focus();});
-    inp.addEventListener('keydown',e=>{
-      if(e.key==='Escape'){inp.value='';inp.hidden=true;cb.hidden=false;return;}
-      if(e.key!=='Enter')return;
-      if(inp.value.trim().toLowerCase()===CODE()){ls('w3-code',CODE());setMode('commercial');}
-      else{inp.value='';inp.placeholder='Code ×';}});
-    inp.addEventListener('blur',()=>{if(!inp.value){inp.hidden=true;cb.hidden=false;inp.placeholder='Code';}});
-  }
+  IX.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line l4';a.dataset.i=i;
+    a.innerHTML=`<span>${T(or(p.title))}</span><span>${T(or(p.client))}</span><span>${T(or(p.what))}</span><span>${T(or(p.year))}</span>`;rows.appendChild(a);});
   const prev=$('#preview');let curI=-1;
   const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>{unload(c);c.remove();},500);});
   const focus=i=>{
-    if(i===curI||!P[i])return;curI=i;
+    if(i===curI||!IX[i])return;curI=i;
     rows.classList.add('hovering');
     rows.querySelectorAll('a.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
-    const m=P[i].thumb;clearPrev();if(!m)return;
+    const m=IX[i].thumb;clearPrev();if(!m)return;
     const el=mediaEl(m,1200,true);prev.appendChild(el);if(el.tagName==='VIDEO'){io.unobserve(el);el.play().catch(()=>{});}
   };
   const unfocus=()=>{rows.classList.remove('hovering');curI=-1;clearPrev();};
@@ -774,8 +745,8 @@ function build(){
   rows.addEventListener('touchstart',under,{passive:true});
   rows.addEventListener('touchmove',under,{passive:true});
   setInterval(()=>{
-    if(canHover()||state.view!=='projects'||Date.now()<hold||!P.length)return;
-    focus((curI+1)%P.length);
+    if(canHover()||state.view!=='projects'||Date.now()<hold||!IX.length)return;
+    focus((curI+1)%IX.length);
   },2600);
   PL={focus,unfocus};
   /* on a phone the thumbnail takes what's left under the list (from 200px to
@@ -837,13 +808,13 @@ document.documentElement.classList.toggle('g2',V2);
 const G={items:[],cols:[],H:[],ph:[],cache:new Map(),els:new Map(),V:0,BIG:3e6,ready:false,pos:null,hov:null};
 const GP={isGal:true,stills:[]};
 const ovGrid=$('#ovGrid');
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 /* the small viewport's height, which doesn't move with Safari's bars */
 const svh=()=>{const d=document.createElement('div');d.style.cssText='position:fixed;height:100svh;visibility:hidden';document.body.appendChild(d);const h=d.offsetHeight||innerHeight;d.remove();return h;};
 function geo(){const W=innerWidth,phone=W<=760,u=W/1920;
   if(V2)return phone?{n:3,gap:14,cw:Math.round(W*.46),x0:0,maxH:Math.round(svh()*.42),v2:true,tap:true}:{n:5,gap:125*u,cw:284*u,x0:0,v2:true};
   return phone?{n:1,gap:28,cw:W,x0:0,maxH:Math.round(svh()*.66),phone:true}:{n:5,gap:125*u,cw:284*u,x0:0};}
 const hOf=(it,g)=>Math.min(g.cw/(it.m.ar||1.5),g.maxH||1e9);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function galDeal(){
   const g=geo();G.g=g;G.W=innerWidth;G.cols=[...Array(g.n)].map(()=>[]);const h=new Array(g.n).fill(0);
   G.items.forEach((it,i)=>{const k=h.indexOf(Math.min(...h));G.cols[k].push(i);h[k]+=hOf(it,g)+g.gap;});
@@ -1028,7 +999,7 @@ function renderProject(p,m){
   ctl();
   document.title=`${p.title} — D-NG.XYZ`;
 }
-const nextOf=p=>P[(P.indexOf(p)+1)%P.length];
+const nextOf=p=>IX[(IX.indexOf(p)+1)%IX.length];
 /* the controls, always in this order: Infos · Sound · Film/Stills · Back · Next */
 function ctl(){
   const p=cur,open=$('#project').classList.contains('texting');let h='';
@@ -1039,7 +1010,7 @@ function ctl(){
      keep their room, so nothing else moves, and the year takes Next's place */
   const gone=open?' gone" tabindex="-1':'';
   h+=`<a class="hl cap back${gone}" href="${from}">Back</a>`;
-  if(P.length>1)h+=`<a class="hl cap${gone}" href="${nextOf(p).base}">Next</a>`;   /* Next always rightmost */
+  if(IX.length>1)h+=`<a class="hl cap${gone}" href="${nextOf(p).base}">Next</a>`;   /* Next always rightmost */
   if(open)h+=`<span class="cap yr">${esc(or(p.year))}</span>`;
   pctl.innerHTML=h;
   $('#tTxt')?.addEventListener('click',()=>{$('#project').classList.toggle('texting');ctl();});
@@ -1252,8 +1223,6 @@ load();
 /* the loading Siri: three seconds, then the white fades onto the site */
 (()=>{
   const l=$('#loader');
-  let quiet=false;try{quiet=sessionStorage.getItem('w3-quiet')==='1';sessionStorage.removeItem('w3-quiet');}catch(e){}
-  if(quiet){l.remove();return;}
   /* the white starts to lift while the orb is still dissolving */
   setTimeout(()=>l.classList.add('bye'),2400);
   setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),1000);},2850);
