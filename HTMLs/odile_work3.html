@@ -44,6 +44,7 @@
     --cell:calc(284 * var(--u));
     --c2:var(--cell);
     --mid:50vw;
+    --list:calc(100vw * 2 / 3);   /* the Index's and the CV's width */
     --top:calc(285 * var(--u));
     --label:calc(153 * var(--u));
     --step:max(22px,calc(40 * var(--u)));
@@ -75,10 +76,6 @@
     font-family:'Lexend Zetta',system-ui,sans-serif;font-size:var(--fl);letter-spacing:0;text-transform:uppercase;line-height:1;}
   #nav{position:fixed;right:var(--m);top:var(--m);z-index:60;display:flex;gap:var(--sp);line-height:1;}
   #nav a[aria-current]{opacity:var(--mute);}
-  /* a white band behind the project's bottom line: what scrolls passes
-     cleanly under it (the header has none: the page runs up under it) */
-  #band{position:fixed;left:0;right:0;bottom:0;height:calc(2 * var(--m) + var(--fs));background:#fff;z-index:28;pointer-events:none;display:none;}
-  body[data-view=project] #band{display:block;}
   /* the gallery keeps its white bar at the top only: at the bottom the name
      shown inverts over the pictures (white on an image, black on the white)
      — the same ink as work8's info */
@@ -125,9 +122,8 @@
   .line>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     padding:.35em 0;margin:-.35em 0;}   /* the trim cuts at the baseline: room for g, p, é */
   .line>span:nth-child(2){padding-right:1.5em;}
-  .line>span:last-child{text-align:right;}
   /* the lists' row: four columns across the page */
-  .line.l4{width:100%;padding:0 var(--m);grid-template-columns:calc(var(--c2) - var(--m)) calc(var(--mid) - var(--c2)) minmax(0,1fr) auto;}
+  .line.l4{width:100%;padding:0 var(--m);grid-template-columns:calc(var(--c2) - var(--m)) calc(var(--mid) - var(--c2)) minmax(0,1fr) 7em;}   /* the last column a fixed width: the years start on one line */
   .line.l4>span:nth-child(3){padding-right:1.5em;}
   .hoverlabel{position:fixed;left:0;right:0;bottom:var(--m);z-index:40;opacity:0;transition:opacity .35s var(--ease);pointer-events:none;}
   .hoverlabel.on{opacity:1;}
@@ -167,11 +163,10 @@
   #projects .rows.hovering .line{opacity:var(--fade);}
   #projects .rows.hovering .line.near{opacity:var(--mute);}
   #projects .rows.hovering .line.lit{opacity:1;}
-  /* the project under the pointer, in the middle of the window, large, over
-     the list (cut-out PNGs will sit straight on the text) — under the nav */
-  #preview{position:fixed;left:50%;top:50%;width:calc(100vw - 4 * var(--gap));height:74svh;
-    transform:translate(-50%,-50%);z-index:58;pointer-events:none;}
-  #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;
+  /* the project under the pointer: in the third the list leaves on the
+     right, hanging from the list's top line, flush left — never over a row */
+  #preview{position:fixed;left:calc(var(--list) + var(--m));right:var(--m);top:var(--label);bottom:var(--m);z-index:58;pointer-events:none;}
+  #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:left top;
     opacity:0;transition:opacity .45s var(--ease);}
   #preview>.in{opacity:1;}
   #preview>.out{opacity:0!important;}
@@ -183,12 +178,11 @@
   #infos .line .wrap.cl{grid-column:1 / -1;text-align:left;}
   #infos .gapline{height:var(--step);}
   #infos .lc{text-transform:none;}
-  /* quiet: on a computer the CV — and the Index, on the same grid — keeps
-     to the left half of the page, its rows close together, a line's breath
-     between its tables */
+  /* quiet: on a computer the CV and the Index keep to two thirds of the
+     page, on the columns of every other line (one cell in, the centre), their
+     rows close together, a line's breath between the CV's tables */
   @media (min-width:761px){
-    #cv,#rows{width:var(--mid);}
-    #infos .line.l4,#projects .line.l4{grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,1.6fr) minmax(0,1fr) auto;}
+    #cv,#rows{width:var(--list);}
     #infos .line,#projects .line{min-height:0;height:auto;padding-top:.45em;padding-bottom:.45em;}
     #infos .line>span,#projects .line>span{line-height:1.45;}
     #infos .gapline{height:calc(2.2 * var(--fs));}
@@ -277,8 +271,6 @@
     #nav a::after,.ctl>a::after,.ctl>button::after,#logo::after{content:"";position:absolute;inset:-14px -9px;}
     #logo{top:calc(var(--m) + env(safe-area-inset-top));left:calc(var(--m) + env(safe-area-inset-left));}
     #nav{top:calc(var(--m) + env(safe-area-inset-top));right:calc(var(--m) + env(safe-area-inset-right));}
-    #band{background:rgba(255,255,255,.74);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);}
-    #band{height:calc(2 * var(--m) + var(--fs) + env(safe-area-inset-bottom));box-shadow:0 -.5px 0 rgba(0,0,0,.08);}
     .ctl{bottom:calc(var(--m) + env(safe-area-inset-bottom));white-space:nowrap;}
     /* lists: cells, a hairline under each, inset from the left as on iOS */
     #projects .line,#infos .line{height:auto;min-height:0;padding-top:14px;padding-bottom:14px;
@@ -296,7 +288,7 @@
     #infos .line.l4>span:nth-child(3){grid-row:3;}
     #infos .line.l4>span:empty{display:none;}
     /* the thumbnail sits in the room the list leaves below it, never over a row */
-    #preview{left:0;right:0;top:auto;bottom:calc(var(--m) + env(safe-area-inset-bottom));width:auto;height:var(--ph,40svh);transform:none;}
+    #preview{left:0;right:0;top:auto;bottom:calc(var(--m) + env(safe-area-inset-bottom));width:auto;height:var(--ph,40svh);}
     #projects{padding-bottom:calc(var(--ph,40svh) + 2 * var(--m) + env(safe-area-inset-bottom));}
     #preview>*{object-position:center bottom;}
     /* the project's text: a sheet of frosted glass rising from the bottom */
@@ -316,6 +308,7 @@
     #infos .line .wrap{grid-column:1 / span 2;}
     #infos .line .wrap.cl{grid-column:1 / -1;grid-row:1;}
     .line.l4{grid-template-columns:minmax(0,1fr) auto;}
+    .line>span:last-child{text-align:right;}   /* on a phone the right-hand words hang from the edge */
     .line.l4>span:nth-child(1){grid-column:1;grid-row:1;}
     .line.l4>span:nth-child(4){grid-column:2;grid-row:1;}
     .line.l4>span:nth-child(2){grid-column:1;grid-row:2;}
@@ -350,7 +343,6 @@
 
 <a id="logo" class="cap hl" href="#gallery">D-ng.xyz</a>
 <nav id="nav" class="tc">
-  <a class="cap hl" href="#gallery" data-to="gallery">Gallery</a>
   <a class="cap hl" href="#projects" data-to="projects">Projects</a>
   <a class="cap hl" href="#about" data-to="about">About</a>
 </nav>
@@ -448,7 +440,6 @@
     </svg>
   </div>
   </div></div></div>
-<div id="band"></div>
 <div id="pintro" aria-hidden="true"><div class="line l4 tc"><span></span><span></span><span></span><span></span></div></div>
 <div class="hoverlabel tc" id="hoverlabel"><div class="line l4"><span></span><span></span><span></span><span></span></div></div>
 
