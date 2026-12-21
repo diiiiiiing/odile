@@ -169,6 +169,7 @@
   #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right bottom;
     opacity:0;transition:opacity .45s var(--ease);}
   #preview>.in{opacity:1;}
+  #islider{display:none;}
   #preview>.out{opacity:0!important;}
 
   /* ── INFOS ── the projects' rows, holding the CV */
@@ -300,7 +301,17 @@
     #projects .line.l4>span:not(:first-child){display:none;}
     #projects .line.l4{grid-template-columns:minmax(0,1fr);}
     #projects{padding-bottom:calc(var(--ph,40svh) + 2 * var(--m) + env(safe-area-inset-bottom));}
-    #preview>*{object-position:center bottom;}
+    #preview{display:none;}
+    /* the Index's thumbnails: a strip that follows the finger, one picture
+       at a time, the next one showing at the edge */
+    #islider{display:flex;position:fixed;left:0;right:0;bottom:0;height:var(--ph,40svh);z-index:58;gap:6px;
+      overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
+      transition:opacity .4s var(--ease),visibility 0s;}
+    #islider::-webkit-scrollbar{display:none;}
+    #islider .slide{flex:0 0 calc(100% - 40px);height:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always;}
+    #islider .slide>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:left bottom;opacity:0;transition:opacity .4s var(--ease);}
+    #islider .slide>.in{opacity:1;}
+    body:not([data-view=projects]) #islider{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s var(--ease),visibility 0s .3s;}
     /* the project's text: a sheet of frosted glass rising from the bottom */
     #ptext{left:0;right:0;bottom:0;width:auto;max-height:74svh;padding:30px var(--m) calc(64px + env(safe-area-inset-bottom));
       background:rgba(255,255,255,.84);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
@@ -465,6 +476,7 @@
   </section>
 </main>
 <div id="preview" aria-hidden="true"></div>
+<div id="islider" aria-label="Projects"></div>
 
 <div id="lb" aria-hidden="true">
   <div class="veil"></div>
@@ -728,33 +740,42 @@ function build(){
     a.innerHTML=`<span>${T(or(p.title))}</span><span>${T(or(p.client))}</span><span>${T(or(p.what))}</span><span>${T(or(p.year))}</span>`;rows.appendChild(a);});
   const prev=$('#preview');let curI=-1;
   const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>{unload(c);c.remove();},500);});
-  const focus=i=>{
-    if(i===curI||!IX[i])return;curI=i;
+  /* on a phone the thumbnails are a strip under the names: sliding it
+     chooses the project (its name turns black), a tap on the picture or
+     on a name opens it */
+  const sl=$('#islider');
+  sl.innerHTML=IX.map((p,i)=>`<a class="slide" href="${p.base}" data-i="${i}" aria-label="${esc(p.title||'')}"></a>`).join('');
+  const slides=[...sl.children];
+  const fill=i=>{const s=slides[i];if(!s||s._f||!IX[i].thumb)return;s._f=1;const el=mediaEl(IX[i].thumb,900,true);if(el.tagName==='VIDEO')io.unobserve(el);s.appendChild(el);};
+  const lightRows=i=>{
     rows.classList.add('hovering');
     rows.querySelectorAll('a.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
+  };
+  const slideOn=i=>{
+    [i,i+1,i-1,i+2].forEach(fill);
+    slides.forEach((s,k)=>{const v=s.querySelector('video');if(v){if(k===i&&state.view==='projects')v.play().catch(()=>{});else v.pause();}});
+  };
+  const step=()=>slides.length>1?slides[1].offsetLeft-slides[0].offsetLeft:1;
+  sl.addEventListener('scroll',()=>{
+    const i=Math.max(0,Math.min(IX.length-1,Math.round(sl.scrollLeft/step())));
+    if(i!==curI){curI=i;lightRows(i);slideOn(i);}
+  },{passive:true});
+  addEventListener('hashchange',()=>setTimeout(()=>{if(state.view!=='projects')slides.forEach(s=>s.querySelector('video')?.pause());},0));
+  const focus=i=>{
+    if(i===curI||!IX[i])return;curI=i;
+    lightRows(i);
+    if(!canHover()){slideOn(i);sl.scrollTo({left:i*step(),behavior:'instant'});return;}
     const m=IX[i].thumb;clearPrev();if(!m)return;
     const el=mediaEl(m,1200,true);prev.appendChild(el);if(el.tagName==='VIDEO'){io.unobserve(el);el.play().catch(()=>{});}
   };
   const unfocus=()=>{rows.classList.remove('hovering');curI=-1;clearPrev();};
   rows.addEventListener('pointerover',e=>{const a=e.target.closest('a.line');if(a&&canHover())focus(+a.dataset.i);});
   rows.addEventListener('pointerleave',()=>{if(canHover())unfocus();});
-  /* on a phone there's no hovering: the thumbnails come round by themselves,
-     one project after the other, and a finger laid on the list — or slid
-     along it — brings up the one under it; a tap opens it */
-  /* on a phone: the first name is chosen; a swipe (left or up) chooses the
-     next one, (right or down) the one before; a tap opens it */
-  let t0=null;
-  const ix=$('#projects');
-  ix.addEventListener('touchstart',e=>{const t=e.touches[0];t0=[t.clientX,t.clientY];},{passive:true});
-  ix.addEventListener('touchend',e=>{if(!t0||canHover()||!IX.length)return;const t=e.changedTouches[0];
-    const dx=t.clientX-t0[0],dy=t.clientY-t0[1];t0=null;
-    const d=Math.abs(dx)>Math.abs(dy)?dx:dy;if(Math.abs(d)<30)return;
-    focus(((curI<0?0:curI)+(d<0?1:-1)+IX.length)%IX.length);},{passive:true});
   PL={focus,unfocus};
   /* on a phone the thumbnail takes what's left under the list (from 200px to
      half the screen); a longer list scrolls up past it */
   const roomFor=()=>{if(canHover())return;const b=rows.getBoundingClientRect().bottom+scrollY,m=16;
-    const ph=Math.round(Math.min(innerHeight*.5,Math.max(200,innerHeight-b-24-m)));document.documentElement.style.setProperty('--ph',ph+'px');};
+    const ph=Math.round(Math.min(innerHeight*.6,Math.max(200,innerHeight-b-24-m)));document.documentElement.style.setProperty('--ph',ph+'px');};
   addEventListener('resize',roomFor);setTimeout(roomFor,0);PL.room=roomFor;
 
   buildInfos();
