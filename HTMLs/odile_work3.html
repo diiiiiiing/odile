@@ -115,6 +115,11 @@
   .view.on.leaving{opacity:0;transition:opacity .2s ease;}
   .rise{transform:translateY(calc(12 * var(--u)));transition:transform .7s var(--ease);}
   .view.shown .rise,.view.leaving .rise{transform:none;}
+  /* Projects <-> About: the letters of one page become the other's (MORPH) */
+  #morph{position:fixed;inset:0;z-index:57;overflow:hidden;contain:strict;pointer-events:none;}
+  #morph i{position:absolute;left:0;top:0;font-style:normal;white-space:pre;line-height:1.45;}
+  .view.morphing{opacity:0!important;}
+  .view.still,.view.still *{transition:none!important;}
 
   /* ── THE LINE — title · client · disciplines on the shared columns ── */
   .line{display:grid;grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,1fr) auto;
@@ -1163,11 +1168,118 @@ lb.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault
    Views cross-fade (out .2s, in .5s); an enlarged piece opens over its grid
    without the grid moving, once the grid is there */
 let state={view:null,key:null},routeN=0,leaveT=0,afterShow=null;
+
+/* ── MORPH ── Projects and About stand on the same columns: going from one to
+   the other, each line of text turns into the one at its place on the other
+   page. The letters two words share slide to their new place; the others move
+   towards the letter that replaces them as one fades into the other — from
+   the top left to the bottom right.
+   All on one layer (no will-change), about a second; going back midway plays
+   it backwards from where it is. */
+const MORPHS={projects:1,infos:1},CALM=matchMedia('(prefers-reduced-motion:reduce)');
+const M_DUR=620,M_WAVE=300;
+let M=null;
+/* the page's text as it is on screen: one run per line of a cell, letter by letter */
+function textRuns(view){
+  const out=[],r=document.createRange();
+  view.querySelectorAll('.line>span').forEach(c=>{
+    const cb=c.getBoundingClientRect();if(!cb.width)return;
+    let o=1;for(let e=c;e!==view;e=e.parentElement)o*=+getComputedStyle(e).opacity;
+    const clip=getComputedStyle(c).whiteSpace==='nowrap'?cb.right+1:Infinity;
+    const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT);let n,prev=' ',run=null;
+    while(n=w.nextNode()){
+      const cs=getComputedStyle(n.parentElement),cap=cs.textTransform==='capitalize';
+      for(let i=0;i<n.data.length;i++){
+        const ch=n.data[i],first=!/[\p{L}\p{N}'’]/u.test(prev);prev=ch;
+        if(/\s/.test(ch))continue;
+        r.setStart(n,i);r.setEnd(n,i+1);const b=r.getBoundingClientRect();
+        if(!b.width||b.left>clip||b.bottom<0||b.top>innerHeight)continue;
+        if(!run||Math.abs(run.y-b.top)>3)out.push(run={x:b.left,y:b.top,l:[]});
+        run.l.push({c:cap&&first?ch.toUpperCase():ch,x:b.left,y:b.top,o,col:cs.color,fs:cs.fontSize});
+      }
+    }
+  });
+  return out;
+}
+/* the best way to lay list a over list b, in order: score(x,y) > 0 pairs them */
+function align(a,b,score){
+  const n=a.length,m=b.length,S=Array.from({length:n+1},()=>new Float32Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--){
+    const k=score(a[i],b[j]);S[i][j]=Math.max(S[i+1][j],S[i][j+1],k>0?k+S[i+1][j+1]:0);}
+  const out=[];let i=0,j=0;
+  while(i<n&&j<m){const k=score(a[i],b[j]);
+    if(k>0&&Math.abs(S[i][j]-k-S[i+1][j+1])<1e-3)out.push([a[i++],b[j++]]);
+    else if(S[i+1][j]>=S[i][j+1])i++;else j++;}
+  return out;
+}
+function morphLetters(A,B){
+  const L=[],done=new Set(),cols=[];
+  B.forEach(b=>{if(!cols.some(x=>Math.abs(x-b.x)<6))cols.push(b.x);});
+  const gone=(l,dy,dx=0)=>L.push({a:l,b:{...l,x:l.x+dx,y:l.y+dy},k:-1}),come=(l,dy,dx=0)=>L.push({a:{...l,x:l.x-dx,y:l.y-dy},b:l,k:1});
+  /* how far the letter i of one line is from its counterpart on the other */
+  const pull=(l,i,from,to)=>Math.max(-40,Math.min(40,to[Math.round(i/Math.max(1,from.length-1)*(to.length-1))].x-l.x));
+  cols.forEach(x=>{
+    const at=R=>R.filter(r=>Math.abs(r.x-x)<6).sort((p,q)=>p.y-q.y);
+    align(at(A),at(B),(p,q)=>1-Math.abs(p.y-q.y)/34).forEach(([p,q])=>{
+      done.add(p);done.add(q);const dy=q.y-p.y;
+      align(p.l,q.l,(u,v)=>u.c===v.c?1-Math.abs(u.x-v.x)/90:0).forEach(([u,v])=>{done.add(u);done.add(v);L.push({a:u,b:v,k:0});});
+      p.l.forEach((u,i)=>done.has(u)||gone(u,dy,pull(u,i,p.l,q.l)));q.l.forEach((v,i)=>done.has(v)||come(v,dy,-pull(v,i,q.l,p.l)));
+    });
+  });
+  A.forEach(r=>done.has(r)||r.l.forEach(u=>{gone(u,0);L.at(-1).alone=true;}));   /* no counterpart: it leaves first */
+  B.forEach(r=>done.has(r)||r.l.forEach(v=>come(v,0)));
+  return L;
+}
+function morphDraw(t){
+  M.L.forEach(l=>{
+    const k=Math.max(0,Math.min(1,(t-l.d)/M_DUR));if(k===l.at)return;l.at=k;
+    const e=1-(1-k)**3.4,{a,b}=l;
+    l.el.style.transform=`translate(${a.x+(b.x-a.x)*e}px,${a.y+(b.y-a.y)*e-M.off}px)`;
+    l.el.style.opacity=l.k<0?a.o*Math.max(0,1-k/.45):l.k>0?b.o*Math.max(0,(k-.25)/.75):a.o+(b.o-a.o)*e;
+  });
+}
+function morphFrame(now){
+  if(!M)return;
+  M.t+=Math.max(0,now-M.last)*M.dir;M.last=now;
+  if(M.dir>0?M.t>=M_DUR+M_WAVE:M.t<=0){morphEnd();return;}
+  morphDraw(M.t);M.raf=requestAnimationFrame(morphFrame);
+}
+/* a background tab has no frames: the page must still get there */
+function morphGo(){cancelAnimationFrame(M.raf);clearTimeout(M.end);M.last=performance.now();
+  M.raf=requestAnimationFrame(morphFrame);M.end=setTimeout(morphEnd,1300);}
+function morphEnd(){
+  if(!M)return;cancelAnimationFrame(M.raf);clearTimeout(M.end);
+  const v=M.to;v.classList.add('still');v.classList.remove('morphing');v.getBoundingClientRect();
+  M.box.remove();M=null;v.classList.remove('still');
+}
+function morphView(v,y){   /* puts the page there at once, unseen: the letters stand for it */
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on','shown','leaving','morphing'));
+  v.classList.add('on','shown','morphing','still');window.scrollTo(0,y);
+  if(v.id==='projects'&&!canHover()&&PL){PL.unfocus();PL.room();PL.focus(0);}
+}
+function morph(from,to,A,y0){
+  if(M&&M.from===to){   /* back again before the end */
+    [M.from,M.to]=[M.to,M.from];M.dir*=-1;morphView(to,M.dir<0?M.y0:0);to.classList.remove('still');morphGo();return;}
+  morphEnd();
+  morphView(to,0);
+  const L=morphLetters(A,textRuns(to)),box=document.createElement('div');
+  to.getBoundingClientRect();to.classList.remove('still');
+  box.id='morph';box.setAttribute('aria-hidden','true');
+  L.forEach(l=>{const el=l.el=document.createElement('i');el.textContent=l.b.c;el.style.color=l.b.col;el.style.fontSize=l.b.fs;
+    l.d=l.alone?0:M_WAVE*(.5*l.a.x/innerWidth+.5*l.a.y/innerHeight);box.append(el);});
+  document.body.append(box);
+  let off=0;if(L.length){const r=document.createRange();r.selectNodeContents(L[0].el);off=r.getBoundingClientRect().top;}
+  M={from,to,L,box,off,y0,t:0,dir:1};
+  morphDraw(0);morphGo();
+}
+
 function go(h){if(location.hash===h)route();else location.hash=h;}
 function show(id,key,here,render,after){
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.to===here));
   if(state.view===id&&state.key===key){after?.();return;}
   if(state.view==='gallery')G.pos=scrollY;
+  const was=document.querySelector('.view.on'),y0=scrollY;
+  const mo=was&&was.id!==id&&MORPHS[was.id]&&MORPHS[id]&&!CALM.matches&&!$('#loader')?textRuns(was):null;
   state={view:id,key};
   document.body.dataset.view=id;
   hoverLabel.classList.remove('on');
@@ -1175,6 +1287,8 @@ function show(id,key,here,render,after){
   const pv=$('#preview');unload(pv);pv.replaceChildren();
   const now=document.querySelector('.view.on'),next=$('#'+id);
   clearTimeout(leaveT);afterShow=after||null;
+  if(mo){afterShow=null;morph(now,next,mo,y0);return;}
+  morphEnd();
   const enter=()=>{
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('on','shown','leaving'));
     render?.();
