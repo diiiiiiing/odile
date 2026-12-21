@@ -165,7 +165,7 @@
   #projects .rows.hovering .line.lit{opacity:1;}
   /* the project under the pointer: in the third the list leaves on the
      right, hanging from the list's top line, flush left — never over a row */
-  #preview{position:fixed;right:0;bottom:0;width:50vw;height:75vh;z-index:58;pointer-events:none;}   /* flush to the corner, free to cover the list */
+  #preview{position:fixed;right:0;bottom:0;width:calc(100vw * 2 / 3);height:calc(100vh * 2 / 3);z-index:58;pointer-events:none;}   /* flush to the corner, free to cover the list */
   #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right bottom;
     opacity:0;transition:opacity .45s var(--ease);}
   #preview>.in{opacity:1;}
