@@ -1324,6 +1324,11 @@ async function route(){
   show(id,v,v,null,v==='projects'&&!canHover()&&PL?()=>{PL.unfocus();PL.room();setTimeout(()=>state.view==='projects'&&PL.focus(0),500);}:null);
 }
 addEventListener('hashchange',route);
+/* Projects or About clicked again while on it: back to the gallery */
+$('#nav').addEventListener('click',e=>{
+  const a=e.target.closest('a[data-to]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  if(state.view===(a.dataset.to==='about'?'infos':a.dataset.to)){e.preventDefault();go('#gallery');}
+});
 addEventListener('keydown',e=>{
   if(LB){
     if(e.key==='Escape')go(LB.back);
