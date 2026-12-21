@@ -66,7 +66,7 @@
   .cap,.line>span{text-box:trim-both cap alphabetic;}
   .tc{text-transform:capitalize;}
   i.nc{font-style:normal;text-transform:none;}   /* 444 x Unveil, Gober l'huile: as written */
-  :focus-visible{outline:1px solid #000;outline-offset:4px;}
+  :focus-visible{outline:1px solid currentColor;outline-offset:4px;}
   .hl{transition:opacity .3s var(--ease);}
   @media (hover:hover){.hl:hover{opacity:var(--mute);}}
 
@@ -76,10 +76,16 @@
     font-family:'Lexend Zetta',system-ui,sans-serif;font-size:var(--fl);letter-spacing:0;text-transform:uppercase;line-height:1;}
   #nav{position:fixed;right:var(--m);top:var(--m);z-index:60;display:flex;gap:var(--sp);line-height:1;}
   #nav a[aria-current]{opacity:var(--mute);}
-  /* the gallery keeps its white bar at the top only: at the bottom the name
-     shown inverts over the pictures (white on an image, black on the white)
-     — the same ink as work8's info */
-  body[data-view=gallery] .hoverlabel{color:#fff;mix-blend-mode:difference;}
+  /* NEGATIVE — words a picture can pass under are white in difference: black
+     on the white page, the negative of the picture over one — the same ink as
+     work8's info. What they stand on must be painted in the same layer, hence
+     the project's own white; the Index is inverted whole, over its thumbnail */
+  #logo,#nav,#hoverlabel,#plabel,#pctl,#lbline,#lbctl,#pintro .line{color:#fff;mix-blend-mode:difference;}
+  #project{background:#fff;}
+  @media (min-width:761px){
+    #ptext{color:#fff;mix-blend-mode:difference;}
+    #projects{position:relative;z-index:59;color:#fff;mix-blend-mode:difference;}
+  }
   /* while a picture is enlarged the page under it holds still */
   html.locked{overflow:hidden;}
 
@@ -174,7 +180,7 @@
   #projects .rows.hovering .line.lit{opacity:1;}
   /* the project under the pointer: in the third the list leaves on the
      right, hanging from the list's top line, flush left — never over a row */
-  #preview{position:fixed;right:0;bottom:0;width:calc(100vw * 2 / 3);height:calc(100vh * 2 / 3);z-index:58;pointer-events:none;}   /* flush to the corner, free to cover the list */
+  #preview{position:fixed;right:0;bottom:0;width:calc(100vw * 2 / 3);height:calc(100vh * 2 / 3);z-index:58;pointer-events:none;}   /* flush to the corner, free to pass under the list */
   #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right bottom;
     opacity:0;transition:opacity .45s var(--ease);}
   #preview>.in{opacity:1;}
@@ -253,11 +259,12 @@
      client · discipline · year, on the same columns) is written in the middle of
      the screen, holds, then goes down to its place at the bottom of the page
      as the white lifts off the project. A click skips it ── */
-  #pintro{position:fixed;inset:0;z-index:57;display:none;cursor:pointer;}
-  #pintro.on{display:block;}
-  #pintro::before{content:"";position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .3s var(--ease);}
+  /* (no box of its own: its line inverts over the page, not within itself) */
+  #pintro{display:none;cursor:pointer;}
+  #pintro.on{display:contents;}
+  #pintro::before{content:"";position:fixed;inset:0;z-index:57;background:#fff;opacity:0;transition:opacity .3s var(--ease);}
   #pintro.in::before{opacity:1;}
-  #pintro .line{position:absolute;left:0;top:calc(50% - var(--fs) / 2);}
+  #pintro .line{position:fixed;z-index:57;left:0;top:calc(50% - var(--fs) / 2);}
   #pintro.go{pointer-events:none;}
   #pintro.go::before{opacity:0;transition:opacity .5s cubic-bezier(.5,0,.2,1) .08s;}
   #pintro.go .line{transform:translateY(var(--dy,0));transition:transform .6s cubic-bezier(.85,0,.15,1);}
@@ -362,7 +369,6 @@
     /* the least UI: no bars over the gallery, the logo and the menu
        inverting over the pictures; on a project one line at the bottom —
        its title, then the controls (Back is the phone's own gesture) */
-    body[data-view=gallery] #logo,body[data-view=gallery] #nav{color:#fff;mix-blend-mode:difference;}
     #plabel .line>span:not(:first-child),#lbline .line>span:not(:first-child),#pintro .line>span:not(:first-child){display:none;}
     #plabel .line,#lbline .line,#pintro .line{padding-right:52%;}
     .ctl .back{display:none;}
