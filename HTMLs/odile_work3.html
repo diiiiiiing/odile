@@ -92,12 +92,13 @@
      stays three seconds once it's there, goes, then the white lifts off the
      site. Its own animation runs in the picture itself */
   #loader{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:#fff;
-    transition:opacity .9s cubic-bezier(.4,0,.2,1);}
+    transition:opacity 1.4s cubic-bezier(.45,0,.2,1);}
   #loader.out{opacity:0;pointer-events:none;}
   #crest{display:block;height:clamp(160px,38vh,330px);width:auto;aspect-ratio:760 / 781;
     opacity:0;transform:scale(.985);transition:opacity .9s var(--ease),transform 1.2s var(--ease);}
   #loader.in #crest{opacity:1;transform:none;}
-  #loader.bye #crest{opacity:0;transform:scale(.99);transition:opacity .5s ease,transform .5s ease;}
+  /* it goes softly, the white already lifting under it */
+  #loader.bye #crest{opacity:0;transform:scale(.975);transition:opacity 1.1s cubic-bezier(.45,0,.25,1),transform 1.4s cubic-bezier(.4,0,.2,1);}
 
   /* ── VIEWS ── only the open one is on the page; it rises in as the last
      one fades out */
@@ -1284,16 +1285,17 @@ stage.addEventListener('click',e=>{
 },true);
 load();
 /* the loading crest: it comes in once it's there (or after 1.6 s without
-   it), stays three seconds, goes; then the white fades onto the site */
+   it), stays three seconds, goes — and the white lifts off the site while it
+   is still going, the words being written as the white thins */
 (()=>{
   const l=$('#loader'),c=$('#crest');let on=false;
   const go=()=>{if(on)return;on=true;l.classList.add('in');
     setTimeout(()=>l.classList.add('bye'),3000);
-    setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),1000);
+    setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),1550);
       /* and the site's words are written as it lifts */
       const v=document.querySelector('.view.on');
-      wipe([$('#logo'),...$('#nav').children,...(LB?[...$('#lbline .line').children,...$('#lbctl').children]:v?wordsOf(v):[])],1,{delay:260,ms:420});
-    },3450);};
+      wipe([$('#logo'),...$('#nav').children,...(LB?[...$('#lbline .line').children,...$('#lbctl').children]:v?wordsOf(v):[])],1,{delay:320,ms:520});
+    },3150);};
   if(c.complete&&c.naturalWidth)go();else{c.addEventListener('load',go,{once:true});c.addEventListener('error',go,{once:true});setTimeout(go,1600);}
 })();
 </script>
