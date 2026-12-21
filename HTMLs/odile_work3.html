@@ -34,7 +34,7 @@
        edge. Lists (projects, infos) hang from y=153; a project's line, an
        enlarged picture's and the gallery's hover line sit at the bottom,
        controls taking the fourth column; rows step by 40
-     · nothing scrolls but a grid that outgrows the window */
+     · nothing scrolls but a grid too long to be drawn into the window */
   :root{
     --u:calc(100vw / 1920);
     --fs:clamp(8.5px,calc(12 * var(--u)),13px);
@@ -140,6 +140,8 @@
   /* fewer columns than the grid's own (a film's stills, or a project's
      pictures given way to four, three…): larger, justified edge to edge */
   .mason.wide,.mason.fit{grid-template-columns:repeat(var(--n,3),calc((100vw - (var(--n,3) - 1) * var(--gap)) / var(--n,3)));}
+  /* drawn in to hold in the window (deal): smaller, still from edge to edge */
+  .mason.held{grid-template-columns:repeat(var(--n),var(--tile));justify-content:space-between;row-gap:var(--rg);}
   .tile{position:relative;width:100%;cursor:pointer;background:#f4f4f4;
     transition:opacity .6s var(--ease),background-color .6s ease;}
   .tile.ready{background-color:transparent;}
@@ -715,12 +717,33 @@ function mason(el,items,cols,make){
     t.appendChild(mediaEl(it.m,cols===3?1000:700));make?.(t,it,i);return t;});
   grids.add(el);deal(el);
 }
+/* a grid a little too tall for the window is drawn in to hold in it, no
+   scroll: on the count of columns that keeps its pieces the largest (never
+   one alone on the last row), smaller if need be. One or two rows always
+   hold; a longer grid only while its pieces stay a good size — else it scrolls */
+function hold(el,n0){
+  const cs=getComputedStyle(el.parentElement),px=v=>parseFloat(v)||0,W=document.documentElement.clientWidth;   /* the page may not be shown yet */
+  const room=innerHeight-px(cs.paddingTop)-px(cs.paddingBottom),gap=W*125/1920,cell=W*284/1920;
+  const N=el._tiles.length,ar=el._tiles.map(t=>t._it.m.ar||1.5);
+  const at=(n,w)=>{let sum=0,rows=0;for(let i=0;i<N;i+=n){sum+=w/Math.min(...ar.slice(i,i+n));rows++;}return{rows,h:sum+(rows-1)*gap};};
+  const wide=n=>(W-(n-1)*gap)/n,w0=el._cols===3||(N>el._cols&&n0<el._cols)?wide(n0):cell,now=at(n0,w0);
+  if(now.h<=room+1)return null;
+  let best=null;
+  for(let n=2;n<=8;n++){
+    if(n!==n0&&(n>N||N%n===1))continue;
+    const w=n===n0?w0:wide(n),k=Math.min(1,room/at(n,w).h);
+    if(!best||w*k>best.w+1)best={n,w:Math.floor(w*k*10)/10,rg:Math.floor(gap*k*10)/10};
+  }
+  return best&&best.w>=cell*(now.rows<=2?.25:.6)?best:null;
+}
 function deal(el){
   if(!el.isConnected){grids.delete(el);return;}
   /* never a row holding one piece alone: the count of columns gives way
      (five → four → three…; a film's stills three → four → two) */
   const N=el._tiles.length,tries=el._cols===3?[3,4,2,5]:[5,4,3,2];
-  const n=PHONE.matches?1:N<=el._cols?el._cols:(tries.find(k=>N%k!==1)??el._cols);
+  let n=PHONE.matches?1:N<=el._cols?el._cols:(tries.find(k=>N%k!==1)??el._cols);
+  const h=PHONE.matches?null:hold(el,n);if(h){n=h.n;el.style.setProperty('--tile',h.w+'px');el.style.setProperty('--rg',h.rg+'px');}
+  el.classList.toggle('held',!!h);
   el.classList.toggle('wide',el._cols===3);el.classList.toggle('fit',n>1&&n<el._cols);el.style.setProperty('--n',n);
   el._tiles.forEach(t=>{t.style.aspectRatio=t._it.m.ar||1.5;});
   if(el.children.length!==el._tiles.length||[...el.children].some((c,k)=>c!==el._tiles[k]))el.replaceChildren(...el._tiles);
