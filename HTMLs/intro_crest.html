@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intro crest</title>
+<link rel="preload" as="image" href="intro-crest.svg">
+<style>
+  /* INTRO CREST — work3's loader as it was before going back to the Siri,
+     kept here whole: the crest and its rats (intro-crest.svg) come in softly
+     once loaded, stay three seconds, dissolve while the white lifts. A click
+     or the space bar plays it again. */
+  :root{--ease:cubic-bezier(.22,1,.36,1);}
+  html,body{margin:0;height:100%;background:#fff;}
+  #loader{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:#fff;
+    transition:opacity 1.4s cubic-bezier(.45,0,.2,1);}
+  #loader.out{opacity:0;pointer-events:none;}
+  #crest{display:block;height:clamp(160px,38vh,330px);width:auto;aspect-ratio:760 / 781;
+    opacity:0;transform:scale(.985);transition:opacity .9s var(--ease),transform 1.2s var(--ease);}
+  #loader.in #crest{opacity:1;transform:none;}
+  #loader.bye #crest{opacity:0;transform:scale(.975);transition:opacity 1.1s cubic-bezier(.45,0,.25,1),transform 1.4s cubic-bezier(.4,0,.2,1);}
+</style>
+</head>
+<body>
+<div id="loader"><img id="crest" src="intro-crest.svg" width="760" height="781" alt=""></div>
+<script>
+(()=>{
+  const box=document.getElementById('loader');
+  let timers=[];
+  const play=()=>{
+    timers.forEach(clearTimeout);timers=[];
+    /* a fresh picture each time, so its rats start from the beginning */
+    box.className='';box.innerHTML='<img id="crest" src="intro-crest.svg?'+Date.now()+'" width="760" height="781" alt="">';
+    const c=box.firstChild;let on=false;
+    const go=()=>{if(on)return;on=true;requestAnimationFrame(()=>box.classList.add('in'));
+      timers.push(setTimeout(()=>box.classList.add('bye'),3000));
+      timers.push(setTimeout(()=>box.classList.add('out'),3150));};
+    c.addEventListener('load',go,{once:true});c.addEventListener('error',go,{once:true});timers.push(setTimeout(go,1600));
+  };
+  play();
+  addEventListener('click',play);
+  addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();play();}});
+})();
+</script>
+</body>
+</html>
