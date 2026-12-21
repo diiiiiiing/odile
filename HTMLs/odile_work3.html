@@ -105,6 +105,8 @@
   @keyframes siri-swirl{to{transform:rotate(360deg);}}
   @media (prefers-reduced-motion:reduce){#loader .orb,#loader .siri .orb-under,#loader .orb-shadow img{animation:none!important;}}
 
+  @property --w{syntax:'<number>';inherits:false;initial-value:1;}
+
   /* ── VIEWS ── only the open one is on the page; it rises in as the last
      one fades out */
   /* (only the content rises, not the view: a moved view would carry its
@@ -115,10 +117,10 @@
   .view.on.leaving{opacity:0;transition:opacity .2s ease;}
   .rise{transform:translateY(calc(12 * var(--u)));transition:transform .7s var(--ease);}
   .view.shown .rise,.view.leaving .rise{transform:none;}
-  /* the text pages are erased and written: these letters stand for the page meanwhile (TYPED) */
-  #typed{position:fixed;inset:0;z-index:57;overflow:hidden;contain:strict;pointer-events:none;}
-  #typed i{position:absolute;left:0;top:0;font-style:normal;white-space:pre;line-height:1.45;}
-  .view.typing{opacity:0!important;transition:none!important;}
+  /* any text erased or written (WIPE): a soft edge runs along the line */
+  .wipe{--a:calc(var(--tx) + var(--w) * (var(--tw) + 3em) - 3em);
+    mask:linear-gradient(90deg,#000 var(--a),transparent calc(var(--a) + 3em)) 0 0/calc(100% + .3em) 100% no-repeat;
+    mask-repeat:no-repeat repeat;mask-clip:no-clip;}
   .view.still,.view.still *{transition:none!important;}
 
   /* ── THE LINE — title · client · disciplines on the shared columns ── */
@@ -128,9 +130,9 @@
     padding:.35em 0;margin:-.35em 0;}   /* the trim cuts at the baseline: room for g, p, é */
   .line>span:nth-child(2){padding-right:1.5em;}
   /* the lists' row: four columns across the page */
-  .line.l4{width:100%;padding:0 var(--m);grid-template-columns:calc(var(--c2) - var(--m)) calc(var(--mid) - var(--c2)) minmax(0,1fr) 7em;}   /* the last column a fixed width: the years start on one line */
+  .line.l4{width:100%;padding:0 var(--m);grid-template-columns:calc(var(--c2) - var(--m)) calc(var(--mid) - var(--c2)) minmax(0,1fr) 7.6em;}   /* the last column a fixed width: the years start on one line */
   .line.l4>span:nth-child(3){padding-right:1.5em;}
-  .hoverlabel{position:fixed;left:0;right:0;bottom:var(--m);z-index:40;opacity:0;transition:opacity .35s var(--ease);pointer-events:none;}
+  .hoverlabel{position:fixed;left:0;right:0;bottom:var(--m);z-index:40;opacity:0;pointer-events:none;}
   .hoverlabel.on{opacity:1;}
 
   /* ── GRIDS — columns of equal width, pictures at their own proportions ── */
@@ -190,7 +192,7 @@
   @media (min-width:761px){
     #cv,#rows{width:var(--list);}
     /* client and discipline share the room equally; the years in their own column */
-    #infos .line.l4,#projects .line.l4{grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,.8fr) minmax(0,1.2fr) 7em;}
+    #infos .line.l4,#projects .line.l4{grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,.8fr) minmax(0,1.2fr) 7.6em;}
     #projects .line.l4.head{margin-bottom:1.4em;}   /* air between the headings and the projects */
     #infos .line.prof>span:nth-child(2){grid-column:2 / 4;}   /* the services run across; the location sits on the years */
     #infos .line.prof>span:nth-child(3){display:none;}
@@ -230,6 +232,10 @@
     transition:opacity .35s var(--ease),transform .5s var(--ease),visibility 0s .35s;}
   #ptext::-webkit-scrollbar{display:none;}
   #project.texting #ptext{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease),transform .6s var(--ease);}
+  @media (min-width:761px){   /* its text is written and erased (WIPE); on a phone it is a sheet that slides */
+    #ptext{opacity:1;transform:none;transition:visibility 0s .2s;}
+    #project.texting #ptext{transition:none;}
+  }
   #ptext .para{margin-left:var(--c2);text-transform:none;}
   #ptext .para p+p{margin-top:1.5em;}
   #ptext .credits{margin-top:2em;}
@@ -242,21 +248,18 @@
      back into its place ── */
   #lb{position:fixed;inset:0;z-index:50;pointer-events:none;}
   /* ── A PROJECT'S INTRO — on white, its line (the list's row: title ·
-     client · discipline · year, on the same columns) rises in the middle of
+     client · discipline · year, on the same columns) is written in the middle of
      the screen, holds, then goes down to its place at the bottom of the page
      as the white lifts off the project. A click skips it ── */
   #pintro{position:fixed;inset:0;z-index:57;display:none;cursor:pointer;}
   #pintro.on{display:block;}
   #pintro::before{content:"";position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .3s var(--ease);}
   #pintro.in::before{opacity:1;}
-  #pintro .line{position:absolute;left:0;top:calc(50% - var(--fs) / 2);opacity:0;transform:translateY(calc(12 * var(--u)));
-    transition:opacity .5s var(--ease) .1s,transform .7s var(--ease) .1s;}
-  #pintro.in .line{opacity:1;transform:none;}
+  #pintro .line{position:absolute;left:0;top:calc(50% - var(--fs) / 2);}
   #pintro.go{pointer-events:none;}
   #pintro.go::before{opacity:0;transition:opacity .5s cubic-bezier(.5,0,.2,1) .08s;}
   #pintro.go .line{transform:translateY(var(--dy,0));transition:transform .6s cubic-bezier(.85,0,.15,1);}
-  #pintro.go .line>span:nth-child(4){opacity:0;transition:opacity .25s var(--ease);}
-  #project.intro #plabel{opacity:0;transition:none;}
+  #project.intro:not(.leaving) #plabel{opacity:0;transition:none;}
   #lb .veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s var(--ease);cursor:zoom-out;}
   #lb.open{pointer-events:auto;touch-action:none;}
   #lb.open .veil{opacity:1;}
@@ -267,7 +270,7 @@
   #lb .fig .hi{opacity:0;transition:opacity .5s ease;}
   #lb .fig .hi.in{opacity:1;}
   #lb .barline,#lb .ctl{opacity:0;transition:opacity .35s var(--ease);z-index:2;}
-  #lb.open .barline,#lb.open .ctl{opacity:1;transition:opacity .5s var(--ease) .2s;}
+  #lb.open .barline,#lb.open .ctl{opacity:1;transition:none;}
 
   /* ── PHONE — the same system on two columns, with the manners of an
      iPhone: bars of frosted glass over what scrolls, room for the notch and
@@ -726,6 +729,49 @@ let relayoutT=0;
 function relayout(){clearTimeout(relayoutT);relayoutT=setTimeout(()=>grids.forEach(deal),150);}
 addEventListener('resize',relayout);
 
+/* ── WIPE ── how every text of the site comes and goes: erased from its end,
+   written from its beginning, by a soft edge running along the line; several
+   lines go together, a touch later down the page. On the text itself, so it
+   keeps its place, its links and its ink; caught midway, it turns back from
+   where it is. Returns how long it takes. */
+const CALM=matchMedia('(prefers-reduced-motion:reduce)'),loading=()=>!!$('#loader:not(.out)');
+const W_OUT=130,W_IN=240,W_DOWN=60;
+const wRange=document.createRange();
+function unwipe(els){for(const el of els){if(!el._w)continue;clearTimeout(el._wt);el._w.cancel();el._w=null;el.classList.remove('wipe');}}
+function wipe(els,on,{ms=on?W_IN:W_OUT,delay=0}={}){
+  if(CALM.matches){if(on)unwipe(els);return 0;}
+  const L=[];
+  for(const el of els){
+    if(!el.textContent.trim())continue;
+    const b=el.getBoundingClientRect();if(!b.width||b.bottom<0||b.top>innerHeight){if(on)unwipe([el]);continue;}
+    wRange.selectNodeContents(el);const t=wRange.getBoundingClientRect();
+    L.push({el,y:b.top,x:Math.max(0,t.left-b.left),w:Math.min(b.width,t.width),a:el._w?+getComputedStyle(el).getPropertyValue('--w'):on?0:1});
+  }
+  if(!L.length)return 0;
+  const y0=Math.min(...L.map(l=>l.y)),h=Math.max(1,Math.max(...L.map(l=>l.y))-y0),z=on?1:0;let end=0;
+  for(const {el,y,x,w,a} of L){
+    const d=Math.max(1,ms*Math.abs(z-a)),wait=delay+W_DOWN*(y-y0)/h;end=Math.max(end,wait+d);
+    clearTimeout(el._wt);el._w?.cancel();
+    el.style.setProperty('--tx',x+'px');el.style.setProperty('--tw',w+'px');el.classList.add('wipe');
+    el._w=el.animate({'--w':[a,z]},{duration:d,delay:wait,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'});
+    if(on)el._wt=setTimeout(()=>unwipe([el]),wait+d+40);
+  }
+  return end;
+}
+/* a line that says something else: erased, then written anew (set fills it; null leaves it empty) */
+function say(line,set,o){
+  clearTimeout(line._t);
+  const then=()=>{unwipe(line.children);if(set){set();wipe(line.children,1,o);}else line._said=null;};
+  const ms=line._said?wipe(line.children,0,{ms:100}):0;
+  if(set)line._said=true;
+  if(ms)line._t=setTimeout(then,ms);else then();
+}
+/* buttons drawn again: only the ones that were not there are written */
+function redraw(box,html,o){
+  const had=new Set([...box.children].filter(e=>!e.classList.contains('gone')).map(e=>e.textContent));
+  box.innerHTML=html;wipe([...box.children].filter(e=>!e.classList.contains('gone')&&!had.has(e.textContent)),1,o);
+}
+
 /* ── THE LINE ── */
 /* every line is the project list's row: title · client · discipline ·
    year — where a page has its controls on the right, they take the year's place */
@@ -814,7 +860,9 @@ function buildInfos(){
        ig&&!off('hideInstagram')?`<a class="hl" href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">Instagram</a>`:NONE,'','');
   $('#cv').innerHTML=h;
   const mail=$('#mail');
-  if(mail)mail.addEventListener('click',()=>{navigator.clipboard?.writeText(mail.dataset.email);const t=mail.textContent;mail.textContent='Copied';setTimeout(()=>mail.textContent=t,1400);});
+  if(mail)mail.addEventListener('click',()=>{navigator.clipboard?.writeText(mail.dataset.email);if(mail._busy)return;mail._busy=true;
+    const t=mail.textContent,put=x=>setTimeout(()=>{unwipe([mail]);mail.textContent=x;wipe([mail],1);},wipe([mail],0));
+    put('Copied');setTimeout(()=>{put(t);mail._busy=false;},1500);});
 }
 
 /* ── GALLERY — every piece of every project (not the thumbnails, which are
@@ -972,12 +1020,17 @@ async function buildGallery(){
 }
 /* (a phone's bars coming and going don't re-deal the wall: only a new width does) */
 addEventListener('resize',()=>{if(!G.ready||((G.g?.phone||G.g?.tap)&&innerWidth===G.W))return;clearTimeout(G.rt);G.rt=setTimeout(()=>{galDeal();galRender();},150);});
+function hoverSay(p){
+  const line=hoverLabel.firstElementChild;if(!p&&!line._said)return;
+  say(line,p?()=>{fillP(line,p,true);hoverLabel.classList.add('on');}:null);
+  if(!p)setTimeout(()=>{if(!line._said)hoverLabel.classList.remove('on');},100);
+}
 function galLight(t){
   const slug=t?t.dataset.slug:null;if(slug===G.hov)return;G.hov=slug;
   ovGrid.classList.toggle('hovering',!!slug);
   G.els.forEach(el=>el.classList.toggle('lit',el.dataset.slug===slug));
   const p=t?._it.p;
-  if(p){fillP(hoverLabel.firstElementChild,p,true);hoverLabel.classList.add('on');}else hoverLabel.classList.remove('on');
+  hoverSay(p);
 }
 ovGrid.addEventListener('pointerover',e=>{if(!canHover())return;galLight(e.target.closest('.tile'));});
 ovGrid.addEventListener('pointerleave',()=>galLight(null));
@@ -1030,6 +1083,8 @@ function renderProject(p,m){
 }
 const nextOf=p=>IX[(IX.indexOf(p)+1)%IX.length];
 const prevOf=p=>{const i=IX.indexOf(p);return IX[(i<1?IX.length:i)-1];};
+const infoText=()=>ptext.querySelectorAll('.para p,.credits .line>span,.visit');
+function texting(on){$('#project').classList.toggle('texting',on);ctl();wipe(infoText(),on);}
 /* the controls, always in this order: Infos · Sound · Film/Stills · Back · Next */
 function ctl(){
   const p=cur,open=$('#project').classList.contains('texting');let h='';
@@ -1042,8 +1097,8 @@ function ctl(){
   h+=`<a class="hl cap back${gone}" href="${from}">Back</a>`;
   if(IX.length>1)h+=`<a class="hl cap${gone}" href="${nextOf(p).base}">Next</a>`;   /* Next always rightmost */
   if(open)h+=`<span class="cap yr">${esc(or(p.year))}</span>`;
-  pctl.innerHTML=h;
-  $('#tTxt')?.addEventListener('click',()=>{$('#project').classList.toggle('texting');ctl();});
+  redraw(pctl,h);
+  $('#tTxt')?.addEventListener('click',()=>texting(!open));
   $('#tSnd')?.addEventListener('click',()=>setSound(!sound));
 }
 
@@ -1062,13 +1117,16 @@ function lbFill(){
   const {list,i,p}=LB,m=list[i];
   const line=$('#lbline .line');
   const gp=p.isGal?G.items[i].p:null;
-  fillP(line,gp||p);
+  const who=gp||p,first=!LB.up;LB.up=true;
+  if(first){clearTimeout(line._t);line._said=null;}
+  if(first||line._p!==who){line._p=who;say(line,()=>fillP(line,who),{delay:first?160:0});}
   /* only what the picture can't do itself: sound, the way to its project
      (it closes with a click round it or Esc, steps with its halves) */
   let h='';
   if(m.video)h+=`<button class="hl cap" id="lSnd">Sound ${sound?'On':'Off'}</button>`;
   if(gp)h+=`<a class="hl cap" href="${gp.base}">View Project</a>`;
-  $('#lbctl').innerHTML=h;
+  if(first)$('#lbctl').innerHTML='';
+  redraw($('#lbctl'),h,{delay:first?160:0});
   $('#lSnd')?.addEventListener('click',()=>setSound(!sound));
 }
 function figFor(m,thumbImg){
@@ -1120,7 +1178,7 @@ async function lbCross(q,d,axis){
   if(!q.stills.length){go(q.base);return;}   /* a film alone: its page is the film */
   const i=d>0?0:q.stills.length-1;
   LB={p:q,list:q.stills,i,grid:null,wait:true,back:q.film?`${q.base}/stills`:q.base,
-    find:k=>cur===q?(stage.querySelector('.mason')?._tiles||[])[k]:null};
+    up:true,find:k=>cur===q?(stage.querySelector('.mason')?._tiles||[])[k]:null};
   history.replaceState(null,'',`${q.base}/${i+1}`);
   lbShow(d,axis);route();
 }
@@ -1140,6 +1198,7 @@ function lbShow(d=0,axis='x'){
 function lbClose(now){
   if(!LB)return;
   const figs=[...lb.querySelectorAll('.fig')],fig=figs[figs.length-1],t=tileOf(LB.i);LB=null;
+  wipe([...$('#lbline .line').children,...$('#lbctl').children],0);
   lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.classList.remove('locked');
   const done=()=>{figs.forEach(f=>{unload(f);f.remove();});unaway();
     const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur)ctl();galRender();};
@@ -1189,96 +1248,46 @@ lb.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault
    without the grid moving, once the grid is there */
 let state={view:null,key:null},routeN=0,leaveT=0,afterShow=null;
 
-/* ── TYPED ── the pages made of text, Projects and About, are erased and
-   written: each line goes letter by letter from its end, then the new one is
-   written from its beginning, from the top of the page down. Towards a page of
-   pictures the text is erased, then the pictures come; from one, the pictures
-   go, then the text is written. Asked for another page midway, only what is
-   already written is erased. */
-const TYPED={projects:1,infos:1},CALM=matchMedia('(prefers-reduced-motion:reduce)');
-const T_ERASE=220,T_WRITE=340,T_DOWN=180;   /* a line's erasing, its writing, the delay down the page */
-let TY=null;
-/* the page's text as it is on screen: one run per line of a cell, letter by letter */
-function textRuns(view){
-  const out=[],r=document.createRange();
-  view.querySelectorAll('.line>span').forEach(c=>{
-    const cb=c.getBoundingClientRect();if(!cb.width)return;
-    let o=1;for(let e=c;e!==view;e=e.parentElement)o*=+getComputedStyle(e).opacity;
-    const clip=getComputedStyle(c).whiteSpace==='nowrap'?cb.right+1:Infinity;
-    const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT);let n,prev=' ',run=null;
-    while(n=w.nextNode()){
-      const cs=getComputedStyle(n.parentElement),cap=cs.textTransform==='capitalize';
-      for(let i=0;i<n.data.length;i++){
-        const ch=n.data[i],first=!/[\p{L}\p{N}'’]/u.test(prev);prev=ch;
-        if(/\s/.test(ch))continue;
-        r.setStart(n,i);r.setEnd(n,i+1);const b=r.getBoundingClientRect();
-        if(!b.width||b.left>clip||b.bottom<0||b.top>innerHeight)continue;
-        if(!run||Math.abs(run.y-b.top)>3)out.push(run={x:b.left,y:b.top,l:[]});
-        run.l.push({c:cap&&first?ch.toUpperCase():ch,x:b.left,y:b.top,o,col:cs.color,fs:cs.fontSize});
-      }
-    }
-  });
-  return out;
-}
-const textNow=v=>TY?TY.runs.map(r=>({y:r.y,l:r.l.filter(l=>l.on)})).filter(r=>r.l.length):textRuns(v);
-function typeKill(){if(!TY)return;cancelAnimationFrame(TY.raf);clearTimeout(TY.end);TY.box.remove();TY=null;}
-function typeDraw(t){TY.L.forEach(l=>{const on=l.out?t<l.at:t>=l.at;if(on!==l.on){l.on=on;l.el.style.visibility=on?'visible':'hidden';}});}
-/* from the lines A to the page `to`; or, with `then`, to nothing, and then() */
-function typeTo(from,A,to,then){
-  typeKill();
-  const views=document.querySelectorAll('.view');let B=[];
-  if(then)from.classList.add('typing');
-  else{
-    views.forEach(x=>x.classList.remove('on','shown','leaving','typing'));
-    to.classList.add('on','shown','typing','still');window.scrollTo(0,0);
-    if(to.id==='projects'&&!canHover()&&PL){PL.unfocus();PL.room();PL.focus(0);}
-    B=textRuns(to);to.getBoundingClientRect();to.classList.remove('still');
-  }
-  const all=[...A,...B],y0=Math.min(...all.map(r=>r.y)),yh=Math.max(1,Math.max(...all.map(r=>r.y))-y0);
-  const box=document.createElement('div'),L=[],w0=A.length?T_ERASE+30:0;box.id='typed';box.setAttribute('aria-hidden','true');
-  const set=(R,out)=>R.forEach(r=>{const n=r.l.length,d=T_DOWN*(r.y-y0)/yh;r.l=r.l.map((a,i)=>{
-    const l={...a,out,on:out,at:out?d+T_ERASE*(n-1-i)/n:d+w0+T_WRITE*(i+1)/n},el=l.el=document.createElement('i');
-    el.textContent=l.c;el.style.cssText=`color:${l.col};font-size:${l.fs};opacity:${l.o};visibility:${out?'visible':'hidden'}`;
-    box.append(el);L.push(l);return l;});});
-  set(A,true);set(B,false);document.body.append(box);
-  let off=0;if(L.length){const r=document.createRange();r.selectNodeContents(L[0].el);off=r.getBoundingClientRect().top;}
-  L.forEach(l=>l.el.style.transform=`translate(${l.x}px,${l.y-off}px)`);
-  const t0=performance.now();
-  TY={L,box,runs:all,raf:0,end:0};
-  const frame=()=>{if(!TY)return;typeDraw(performance.now()-t0);TY.raf=requestAnimationFrame(frame);};
-  TY.raf=requestAnimationFrame(frame);
-  /* on a timer, not a frame: a background tab must still get there */
-  TY.end=setTimeout(()=>{
-    typeKill();
-    if(then){then();from.classList.remove('typing');return;}
-    to.classList.add('still');to.classList.remove('typing');to.getBoundingClientRect();to.classList.remove('still');
-  },T_DOWN+(then?T_ERASE:w0+T_WRITE)+20);
-}
+/* the pages made of text: erased, then written — no fade; the pages of
+   pictures fade, their lines erased and written with them */
+const TEXT={projects:1,infos:1};
+const wordsOf=v=>v.id!=='project'?v.querySelectorAll('.line>span')
+  :[...$('#plabel .line').children,...pctl.children,...(v.classList.contains('texting')?infoText():[])];
 function go(h){if(location.hash===h)route();else location.hash=h;}
 function show(id,key,here,render,after){
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.to===here));
   if(state.view===id&&state.key===key){after?.();return;}
   if(state.view==='gallery')G.pos=scrollY;
-  const was=document.querySelector('.view.on'),text=was&&!CALM.matches&&!$('#loader');
-  const lines=text&&(TY||TYPED[was.id])?textNow(was):null;
   state={view:id,key};
   document.body.dataset.view=id;
-  hoverLabel.classList.remove('on');
+  hoverSay(null);
   document.querySelectorAll('.hovering').forEach(g=>g.classList.remove('hovering'));G.hov=null;
   const pv=$('#preview');unload(pv);pv.replaceChildren();
   const now=document.querySelector('.view.on'),next=$('#'+id);
   clearTimeout(leaveT);afterShow=after||null;
+  const lively=now&&!CALM.matches&&!loading();
+  /* back to a page of text before it was gone: written again from where it is */
+  if(lively&&now===next&&TEXT[id]){afterShow=null;wipe(wordsOf(next),1);return;}
   const enter=()=>{
+    if(now)unwipe(wordsOf(now));
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('on','shown','leaving'));
     render?.();
-    next.classList.add('on');window.scrollTo(0,id==='gallery'&&G.ready?(G.pos??G.BIG/2):0);
+    const text=lively&&TEXT[id];
+    next.classList.add('on');if(text)next.classList.add('shown','still');
+    window.scrollTo(0,id==='gallery'&&G.ready?(G.pos??G.BIG/2):0);
     if(id==='gallery'){G.Q=null;galRender();}
+    if(text){
+      afterShow=null;if(id==='projects'&&!canHover()&&PL){PL.unfocus();PL.room();PL.focus(0);}
+      wipe(wordsOf(next),1);next.getBoundingClientRect();next.classList.remove('still');return;
+    }
+    if(lively&&id==='project'&&!next.classList.contains('intro'))wipe(wordsOf(next),1,{delay:60});
     next.getBoundingClientRect();
     requestAnimationFrame(()=>{next.classList.add('shown');replayVisible();const a=afterShow;afterShow=null;a?.();});
   };
-  if(lines){if(TYPED[id]){afterShow=null;typeTo(now,lines,next);}else typeTo(now,lines,null,enter);return;}
-  if(now){now.classList.add('leaving');
-    leaveT=setTimeout(text&&TYPED[id]?()=>{afterShow=null;typeTo(now,[],next);}:enter,200);}else enter();
+  if(!now){enter();return;}
+  const ms=lively?wipe(wordsOf(now),0):0,text=lively&&TEXT[now.id];
+  if(!text)now.classList.add('leaving');
+  leaveT=setTimeout(enter,text?ms:200);
 }
 /* ── A PROJECT'S INTRO (not over the loader, nor when a link opens a piece
    enlarged, nor between a project's film and its stills) ── */
@@ -1288,14 +1297,16 @@ function introLeave(){
   introT.forEach(clearTimeout);introT=[];if(!pintro.classList.contains('on'))return;
   const a=pintro.firstElementChild.getBoundingClientRect(),b=$('#plabel .line').getBoundingClientRect();
   pintro.style.setProperty('--dy',(b.top-a.top)+'px');pintro.classList.add('go');
+  wipe([pintro.firstElementChild.lastElementChild],0);wipe(pctl.children,1,{delay:260});
   introT.push(setTimeout(()=>{$('#project').classList.remove('intro');introT.push(setTimeout(introEnd,60));},620));
 }
 function intro(p){
-  introEnd();if($('#loader'))return;
-  fillP(pintro.firstElementChild,p,true);
+  introEnd();if(loading())return;
+  const words=pintro.firstElementChild.children;unwipe(words);fillP(pintro.firstElementChild,p,true);
   $('#project').classList.add('intro');pintro.className='on';pintro.getBoundingClientRect();
   pintro.classList.add('in');   /* not on a frame: a background tab must still get there */
-  introT.push(setTimeout(introLeave,950));
+  wipe(words,1,{delay:100,ms:300});
+  introT.push(setTimeout(introLeave,850));
 }
 pintro.addEventListener('click',introLeave);
 async function route(){
@@ -1310,7 +1321,7 @@ async function route(){
     if(!(num>0))lbClose();
     const fresh=state.view!=='project'||!String(state.key).startsWith(p.slug+'|');
     /* from a page of text, the intro waits for it to be erased */
-    const say=fresh&&!(num>0),late=say&&TYPED[state.view];
+    const say=fresh&&!(num>0),late=say&&TEXT[state.view];
     if(say&&!late)intro(p);else if(fresh)introEnd();
     show('project',p.slug+'|'+m,from.slice(1),()=>{if(late)intro(p);renderProject(p,m);},
       num>0?()=>lbOpen(p,stage.querySelector('.mason'),num-1,p.film?`${p.base}/stills`:p.base):null);
@@ -1340,12 +1351,12 @@ addEventListener('keydown',e=>{
     e.preventDefault();go((e.key==='ArrowRight'?nextOf(cur):prevOf(cur)).base);return;}
   if(state.view==='project'&&e.key==='Escape'){
     const pr=$('#project');
-    if(pr.classList.contains('texting')){pr.classList.remove('texting');ctl();}else go(from);
+    if(pr.classList.contains('texting'))texting(false);else go(from);
   }
 });
 stage.addEventListener('click',e=>{
   const pr=$('#project');
-  if(pr.classList.contains('texting')&&!e.target.closest('#ptext')){pr.classList.remove('texting');ctl();e.stopPropagation();}
+  if(pr.classList.contains('texting')&&!e.target.closest('#ptext')){texting(false);e.stopPropagation();}
 },true);
 load();
 /* the loading Siri: three seconds, then the white fades onto the site */
@@ -1353,7 +1364,11 @@ load();
   const l=$('#loader');
   /* the white starts to lift while the orb is still dissolving */
   setTimeout(()=>l.classList.add('bye'),2400);
-  setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),1000);},2850);
+  setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),1000);
+    /* and the site's words are written as it lifts */
+    const v=document.querySelector('.view.on');
+    wipe([$('#logo'),...$('#nav').children,...(LB?[...$('#lbline .line').children,...$('#lbctl').children]:v?wordsOf(v):[])],1,{delay:260,ms:420});
+  },2850);
 })();
 </script>
 <script src="closed/orb.js?v=2"></script>
