@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend+Giga&family=Lexend+Zetta&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="blason-anime.svg?v=1">
+<link rel="preload" as="image" href="crest-anime.svg?v=4">
 <link rel="preconnect" href="https://cdn.sanity.io" crossorigin>
 <link rel="preconnect" href="https://zgrgr7sj.api.sanity.io" crossorigin>
 <style>
@@ -88,13 +88,13 @@
   /* while a picture is enlarged the page under it holds still */
   html.locked{overflow:hidden;}
 
-  /* ── LOADING — the crest, its rats about (blason-anime.svg), on white: it comes in softly,
+  /* ── LOADING — the crest, its rats about (crest-anime.svg), on white: it comes in softly,
      stays three seconds once it's there, goes, then the white lifts off the
      site. Its own animation runs in the picture itself */
   #loader{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:#fff;
     transition:opacity .9s cubic-bezier(.4,0,.2,1);}
   #loader.out{opacity:0;pointer-events:none;}
-  #crest{display:block;height:clamp(160px,38vh,330px);width:auto;aspect-ratio:716 / 657;
+  #crest{display:block;height:clamp(160px,38vh,330px);width:auto;aspect-ratio:760 / 781;
     opacity:0;transform:scale(.985);transition:opacity .9s var(--ease),transform 1.2s var(--ease);}
   #loader.in #crest{opacity:1;transform:none;}
   #loader.bye #crest{opacity:0;transform:scale(.99);transition:opacity .5s ease,transform .5s ease;}
@@ -371,7 +371,7 @@
   <a class="cap hl" href="#about" data-to="about">About</a>
 </nav>
 
-<div id="loader"><img id="crest" src="blason-anime.svg?v=1" width="716" height="657" alt=""></div>
+<div id="loader"><img id="crest" src="crest-anime.svg?v=4" width="760" height="781" alt=""></div>
 <div id="pintro" aria-hidden="true"><div class="line l4 tc"><span></span><span></span><span></span><span></span></div></div>
 <div class="hoverlabel tc" id="hoverlabel"><div class="line l4"><span></span><span></span><span></span><span></span></div></div>
 
