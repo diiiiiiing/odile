@@ -255,7 +255,12 @@
     opacity:0;visibility:hidden;transition:opacity .9s var(--ease),visibility 0s .9s;}
   html.carded #veil{opacity:1;visibility:visible;transition:opacity .9s var(--ease);}
   #card{position:fixed;left:0;top:0;z-index:71;cursor:pointer;transform-origin:50% 50%;will-change:transform;visibility:hidden;}
-  #card img{position:relative;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;}
+  #card{transform-style:preserve-3d;}
+  #card .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+  #card .face img{width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;}
+  #card .verso{transform:rotateY(180deg);background:#b39b7a;}
+  #card .verso img{transform:scaleX(-1);opacity:.16;mix-blend-mode:multiply;}
+  html.carded #card.atcorner{cursor:pointer;}
   #card .sh{position:absolute;inset:5% 4%;background:#000;filter:blur(24px);opacity:.07;will-change:transform,opacity;}
   html.carded #card{cursor:default;}
 
@@ -420,7 +425,12 @@
 
 <!-- the card: a placeholder (the brown card) for the business card to come, in place of About -->
 <div id="veil" aria-hidden="true"></div>
-<div id="card" role="button" tabindex="0" aria-label="About" aria-expanded="false"><i class="sh"></i><img src="card-placeholder.webp" alt="" draggable="false"></div>
+<div id="card" role="button" tabindex="0" aria-label="About" aria-expanded="false"><i class="sh"></i>
+  <!-- RECTO — placeholder until the card is designed -->
+  <div class="face recto"><img src="card-placeholder.webp" alt="" draggable="false"></div>
+  <!-- VERSO — placeholder: the kraft, the recto's print showing through backwards -->
+  <div class="face verso"><img src="card-placeholder.webp" alt="" draggable="false"></div>
+</div>
 
 <div id="lb" aria-hidden="true">
   <div class="veil"></div>
@@ -1046,13 +1056,14 @@ lb.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault
    Transform and opacity only ── */
 const CARD=(()=>{
   const el=$('#card'),sh=el.querySelector('.sh'),root=document.documentElement,RATIO=1080/759;
-  const S={x:0,y:0,r:0,s:1,rx:0,ry:0},V={x:0,y:0,r:0,s:0,rx:0,ry:0},T={x:0,y:0,r:0,s:1,rx:0,ry:0};
+  const S={x:0,y:0,r:0,s:1,rx:0,ry:0,f:0},V={x:0,y:0,r:0,s:0,rx:0,ry:0,f:0},T={x:0,y:0,r:0,s:1,rx:0,ry:0,f:0};
   /* a guide eases towards where the card is going (critically damped, the
      height quicker than the width: a curve, rising before it slides over);
      the card follows the guide on looser springs (stiffness, damping ratio) */
   const L={x:0,y:0,r:0},LV={x:0,y:0,r:0},LK={x:30,y:52,r:34};
-  const K={x:[150,.82],y:[190,.8],r:[90,.62],s:[200,.75],rx:[80,.55],ry:[80,.55]};
-  let g=null,want='away',hov=false,ptr=null,raf=0,t0=0,pend=null;
+  const K={x:[150,.82],y:[190,.8],r:[90,.62],s:[200,.75],rx:[80,.55],ry:[80,.55],f:[55,.74]};
+  /* flipped: turned over about its own height, recto ↔ verso; hovC: the pointer on the corner that does it */
+  let g=null,want='away',hov=false,hovC=false,flipped=false,ptr=null,raf=0,t0=0,pend=null;
   const lim=(v,a)=>Math.max(-a,Math.min(a,v));
   function geo(){
     const G=GRID(),W=G.W,H=G.H;
@@ -1068,15 +1079,17 @@ const CARD=(()=>{
   }
   function size(){g=geo();el.style.width=g.w+'px';el.style.height=g.h+'px';}
   function target(){
-    const p=g[want];Object.assign(T,{x:p.x,y:p.y,r:p.r,s:1,rx:0,ry:0});
+    const p=g[want];Object.assign(T,{x:p.x,y:p.y,r:p.r,s:1,rx:0,ry:0,f:want==='open'&&flipped?180:0});
     if(want==='peek'&&hov){T.y-=g.h*.045;T.r+=1.4;}
     if(want==='open'&&ptr){const dx=(ptr.x-g.W/2)/g.W,dy=(ptr.y-g.H/2)/g.H;
       T.x+=dx*g.W*.022;T.y+=dy*g.H*.022;T.r+=dx*1.6;T.ry=dx*9;T.rx=-dy*9;}
+    /* the pointer on the corner: it lifts a little there, as if about to be turned */
+    if(want==='open'&&hovC){T.rx-=3;T.ry+=flipped?-3:3;T.s=1.008;}
   }
   function apply(){
     const lift=Math.max(0,Math.min(1,(S.s-1)/.035));
-    el.style.transform=`translate3d(${(S.x-g.w/2).toFixed(2)}px,${(S.y-g.h/2).toFixed(2)}px,0) perspective(${Math.round(g.w*2.4)}px) rotateX(${S.rx.toFixed(2)}deg) rotateY(${S.ry.toFixed(2)}deg) rotate(${S.r.toFixed(2)}deg) scale(${S.s.toFixed(4)})`;
-    sh.style.opacity=(.07+.2*lift).toFixed(3);sh.style.transform=`translate3d(0,${(3+20*lift).toFixed(1)}px,0)`;
+    el.style.transform=`translate3d(${(S.x-g.w/2).toFixed(2)}px,${(S.y-g.h/2).toFixed(2)}px,0) perspective(${Math.round(g.w*2.4)}px) rotateX(${S.rx.toFixed(2)}deg) rotateY(${S.ry.toFixed(2)}deg) rotate(${S.r.toFixed(2)}deg) rotateY(${S.f.toFixed(2)}deg) scale(${S.s.toFixed(4)})`;
+    sh.style.opacity=(.07+.2*lift).toFixed(3);sh.style.transform=`translate3d(0,${(3+20*lift).toFixed(1)}px,-2px)`;
   }
   const jump=()=>{Object.assign(S,T);for(const k in V)V[k]=0;for(const k in LK){L[k]=T[k];LV[k]=0;}apply();settle();};
   const settle=()=>{if(want==='away')el.style.visibility='hidden';};
@@ -1088,7 +1101,9 @@ const CARD=(()=>{
       for(const k in LK){const kk=LK[k];LV[k]+=(kk*(T[k]-L[k])-2*Math.sqrt(kk)*LV[k])*h;L[k]+=LV[k]*h;}
       const sp=Math.hypot(V.x,V.y);
       /* it leans with its speed, tips a little in depth, and lifts while it travels */
-      const tg={x:L.x,y:L.y,r:L.r+lim(V.x*.0022,4.5),s:T.s+Math.min(.035,sp/36000),rx:T.rx-lim(V.y*.0032,6),ry:T.ry+lim(V.x*.0032,6)};
+      /* turning over, it rises towards you and tips a little on the diagonal, lifted from its corner */
+      const tg={x:L.x,y:L.y,r:L.r+lim(V.x*.0022,4.5),s:T.s+Math.min(.035,sp/36000+Math.abs(V.f)/14000),
+        rx:T.rx-lim(V.y*.0032,6)-Math.sin(S.f*Math.PI/180)*7,ry:T.ry+lim(V.x*.0032,6),f:T.f};
       for(const k in K){const [kk,z]=K[k];V[k]+=(kk*(tg[k]-S[k])-2*z*Math.sqrt(kk)*V[k])*h;S[k]+=V[k]*h;}
     }
     apply();
@@ -1107,10 +1122,19 @@ const CARD=(()=>{
     /* taken from its corner: a small pluck — up, a turn, a lift */
     if(w==='open'&&was==='peek'){V.y-=120;V.r-=6;V.s+=.25;}
     if(w==='peek'&&was==='open'){V.s+=.2;}
+    if(w!=='open'){flipped=false;hovC=false;}
     target();kick();
   }
   size();Object.assign(S,g.away);Object.assign(L,{x:g.away.x,y:g.away.y,r:g.away.r});apply();
   el.addEventListener('click',()=>{if(want==='peek')go('#about');});
+  /* out, a click on its bottom-left corner turns it over (recto ↔ verso) */
+  /* the corner is found where the card is drawn (its bottom-left as you see it, whichever face is up) */
+  const atCorner=e=>{const a=-S.r*Math.PI/180,dx=e.clientX-S.x,dy=e.clientY-S.y,c=Math.cos(a),s=Math.sin(a);
+    const lx=dx*c-dy*s,ly=dx*s+dy*c;return lx>-g.w/2&&lx<-g.w/2+g.w*.2&&ly<g.h/2&&ly>g.h/2-g.h*.28;};
+  el.addEventListener('click',e=>{if(want!=='open'||!atCorner(e))return;flipped=!flipped;hovC=false;el.classList.remove('atcorner');target();kick();});
+  el.addEventListener('pointermove',e=>{if(want!=='open'||e.pointerType!=='mouse')return;const c=atCorner(e);
+    el.classList.toggle('atcorner',c);if(c!==hovC){hovC=c;target();kick();}});
+  el.addEventListener('pointerleave',()=>{el.classList.remove('atcorner');if(hovC){hovC=false;target();kick();}});
   el.addEventListener('keydown',e=>{if(e.key==='Enter'&&want==='peek')go('#about');});
   el.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;hov=true;if(want==='peek'){target();kick();}});
   el.addEventListener('pointerleave',()=>{hov=false;if(want==='peek'){target();kick();}});
