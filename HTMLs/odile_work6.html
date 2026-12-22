@@ -176,7 +176,10 @@
   .tile.away{visibility:hidden;}
 
   /* ── GALLERY — every picture, by project, then by colour ── */
-  #gallery .rise{padding:var(--top) 0;}
+  /* no padding: the wall runs from edge to edge of the window, up and down without end */
+  #ovGrid{position:relative;overflow-anchor:none;}
+  #ovGrid .tile{position:absolute;left:0;top:0;}
+  body{overflow-anchor:none;}
   #ovGrid.hovering .tile{opacity:var(--dim);}
   #ovGrid.hovering .tile.lit{opacity:1;}
 
@@ -401,7 +404,7 @@
     </div>
   </section>
   <section class="view" id="gallery" aria-label="Gallery">
-    <div class="rise"><div class="mason" id="ovGrid"></div></div>
+    <div class="rise"><div id="ovGrid"></div></div>
     <div class="bar" id="gbar"><a class="w cap hl s1" href="#">Projects</a></div>
   </section>
   <section class="view" id="project" aria-label="Project">
@@ -722,10 +725,14 @@ function build(){
    films, which have their own page), project after project in the Index's
    order (the ones set apart last), and within a project by colour: round
    the wheel from red through yellow, green, blue and violet, then the
-   whites, greys and blacks. Five columns, the whole grid. Hovering lights
-   a project and writes its line at the top; a click enlarges a piece (a
-   tap, on a phone, opens its project) ── */
-const G={items:[],ready:false,pos:0,hov:null};
+   whites, greys and blacks. Five columns, the whole grid (two on a phone).
+   ENDLESS: the sequence comes round again after its last picture, up and
+   down; the page is three million pixels tall and only the rows near the
+   window are on it. You land on a row picked at random, at each visit from
+   Projects (back from a project opened here, where you were). Hovering
+   lights a project and writes its line half-way down; a click enlarges a
+   piece (a tap, on a phone, opens its project) ── */
+const G={items:[],ready:false,pos:null,hov:null,BIG:3e6,O:0,els:new Map()};
 const GP={isGal:true,stills:[]};
 const ovGrid=$('#ovGrid');
 const COL=recall('w3-col'),tinting=new Map();
@@ -763,9 +770,60 @@ async function buildGallery(){
   const order=[...IX,...P.filter(p=>p.apart)];
   G.items=order.flatMap(p=>p.media.filter(m=>!isFilm(m)).map(m=>({p,m,k:hueKey(m)})).sort((a,b)=>a.k-b.k));
   GP.stills=G.items.map(x=>x.m);
-  mason(ovGrid,G.items,5,(t,it)=>{t.dataset.slug=it.p.slug;t.tabIndex=0;},true);
-  G.ready=true;
+  galDeal();G.ready=true;
+  if(state.view==='gallery')galLand();
 }
+/* the rows: five pieces after one another, hung from the row's top line, a
+   gap below the tallest; the pattern comes round every P rows (Hp high) */
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function galDeal(){
+  const g=GRID(),n=g.phone?2:5,col=g.phone?(g.W-2*g.m-g.gap)/2:g.col,N=G.items.length;
+  G.g={n,col,gap:g.gap,x0:g.m};G.W=g.W;
+  G.els.forEach(dropTile);G.els.clear();
+  if(!N)return;
+  const P=N/gcd(N,n),pre=[0];
+  for(let r=0;r<P;r++){let h=0;for(let c=0;c<n;c++){const it=G.items[(r*n+c)%N];h=Math.max(h,col/(it.m.ar||1.5));}pre.push(pre[r]+h+g.gap);}
+  G.P=P;G.pre=pre;G.Hp=pre[P];
+  ovGrid.style.height=G.BIG+'px';
+}
+const rowY=r=>G.O+Math.floor(r/G.P)*G.Hp+G.pre[((r%G.P)+G.P)%G.P];
+function rowAt(y){
+  const k=Math.floor((y-G.O)/G.Hp),rem=y-G.O-k*G.Hp;let lo=0,hi=G.P-1;
+  while(lo<hi){const mid=(lo+hi+1)>>1;if(G.pre[mid]<=rem)lo=mid;else hi=mid-1;}
+  return k*G.P+lo;
+}
+function dropTile(el){unload(el);el.remove();}
+function galTile(i){
+  const it=G.items[i],g=G.g,t=document.createElement('div');t.className='tile';t._it=it;t.dataset.i=i;
+  t.dataset.slug=it.p.slug;t.tabIndex=0;
+  t.style.width=g.col+'px';t.style.height=g.col/(it.m.ar||1.5)+'px';
+  t.appendChild(mediaEl(it.m,700,false,true));
+  if(G.hov&&it.p.slug===G.hov)t.classList.add('lit');
+  return t;
+}
+function galRender(){
+  if(!G.ready||!G.P||state.view!=='gallery'||LB)return;
+  const g=G.g,N=G.items.length,y0=scrollY-innerHeight*.6,y1=scrollY+innerHeight*1.6,need=new Set();
+  for(let r=rowAt(y0);rowY(r)<=y1;r++){const y=rowY(r);
+    for(let c=0;c<g.n;c++){const i=((r*g.n+c)%N+N)%N,key=r+':'+c;need.add(key);
+      let el=G.els.get(key);if(!el){el=galTile(i);G.els.set(key,el);ovGrid.appendChild(el);}
+      el.style.transform=`translate(${g.x0+c*(g.col+g.gap)}px,${y}px)`;}}
+  G.els.forEach((el,key)=>{if(!need.has(key)){dropTile(el);G.els.delete(key);}});
+}
+/* landing: the page's middle, a row picked at random at its top */
+function galLand(){
+  if(!G.ready||!G.P)return;
+  G.O=G.BIG/2-G.pre[Math.floor(Math.random()*G.P)];
+  scrollTo(0,G.BIG/2);galRender();
+}
+/* near either end of the page the wall is moved back to the middle under you, by whole turns of the pattern: nothing jumps */
+addEventListener('scroll',()=>{
+  if(state.view!=='gallery'||LB||!G.ready||!G.P)return;
+  if(scrollY<G.BIG*.2||scrollY>G.BIG*.8){const d=Math.round((G.BIG/2-scrollY)/G.Hp)*G.Hp;G.O+=d;scrollTo(0,scrollY+d);}
+  galRender();
+},{passive:true});
+addEventListener('resize',()=>{if(!G.ready||(G.g&&GRID().phone&&innerWidth===G.W))return;clearTimeout(G.rt);
+  G.rt=setTimeout(()=>{const y=scrollY;galDeal();if(state.view==='gallery'){scrollTo(0,y);galRender();}},150);});
 function hoverSay(p){
   const line=hoverLabel.firstElementChild;if(!p&&!line._said)return;
   say(line,p?()=>{fillP(line,p);hoverLabel.classList.add('on');}:null);
@@ -774,13 +832,19 @@ function hoverSay(p){
 function galLight(t){
   const s=t?t.dataset.slug:null;if(s===G.hov)return;G.hov=s;
   ovGrid.classList.toggle('hovering',!!s);
-  (ovGrid._tiles||[]).forEach(el=>el.classList.toggle('lit',el.dataset.slug===s));
+  G.els.forEach(el=>el.classList.toggle('lit',el.dataset.slug===s));
   hoverSay(t?._it.p);
 }
 ovGrid.addEventListener('pointerover',e=>{if(!canHover())return;galLight(e.target.closest('.tile'));});
 ovGrid.addEventListener('pointerleave',()=>galLight(null));
 $('#gallery').addEventListener('pointerover',e=>{if(!e.target.closest('.tile'))galLight(null);});
-function galOpen(t){galLight(null);lbOpen(GP,ovGrid,+t.dataset.i,'#gallery');}
+/* enlarged from the wall: it goes back to the piece of that number nearest the window's middle */
+function galOpen(t){
+  const find=j=>{if(+t.dataset.i===j&&t.isConnected)return t;let best=null,bd=1e9;
+    G.els.forEach(el=>{if(+el.dataset.i!==j)return;const r=el.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-innerHeight/2);if(d<bd){bd=d;best=el;}});
+    return best;};
+  galLight(null);lbOpen(GP,null,+t.dataset.i,'#gallery',find);
+}
 ovGrid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;
   if(PHONE.matches){from='#gallery';go(t._it.p.base);}else galOpen(t);});
 ovGrid.addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&e.key==='Enter')galOpen(t);});
@@ -937,7 +1001,7 @@ function lbClose(now){
   const figs=[...lb.querySelectorAll('.fig')],fig=figs[figs.length-1],t=tileOf(LB.i);LB=null;
   wipe([...$('#lbline .line').children,...$('#lbctl').children,...$('#lbnav').children],0);
   lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.classList.remove('locked');
-  const done=()=>{figs.forEach(f=>{unload(f);f.remove();});unaway();
+  const done=()=>{figs.forEach(f=>{unload(f);f.remove();});unaway();galRender();
     const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur)ctl();};
   if(now||!fig){done();return;}
   const r0=t?.getBoundingClientRect(),w=parseFloat(fig.style.width),h=parseFloat(fig.style.height);
@@ -1067,7 +1131,9 @@ const wordsOf=v=>v.id!=='project'?v.querySelectorAll('.line>span,.w')
 function go(h){if((location.hash||'#')===h)route();else location.hash=h;}
 function show(id,key,render,after){
   if(state.view===id&&state.key===key){after?.();return;}
-  if(state.view==='gallery')G.pos=scrollY;
+  /* back to the gallery from a project opened there: where you were; from anywhere else, somewhere new */
+  if(state.view==='gallery'){G.pos=scrollY;G.left=id;}
+  const back=state.view==='project'&&G.left==='project';
   state={view:id,key};
   document.body.dataset.view=id;
   hoverSay(null);PL?.unfocus();
@@ -1083,7 +1149,8 @@ function show(id,key,render,after){
     render?.();
     const text=lively&&TEXT[id];
     next.classList.add('on');if(text)next.classList.add('shown','still');
-    window.scrollTo(0,id==='gallery'?G.pos||0:0);
+    if(id==='gallery'){if(back&&G.pos!=null){scrollTo(0,G.pos);galRender();}else galLand();}
+    else window.scrollTo(0,0);
     if(text){
       afterShow=null;
       wipe(wordsOf(next),1);next.getBoundingClientRect();next.classList.remove('still');return;
