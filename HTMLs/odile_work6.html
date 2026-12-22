@@ -53,6 +53,7 @@
     --ease:cubic-bezier(.22,1,.36,1);
   }
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  [hidden]{display:none!important;}
   html,body{background:#fff;color:#000;}
   html{scrollbar-width:none;}
   html::-webkit-scrollbar{display:none;}
@@ -402,10 +403,11 @@
 
 <main>
   <section class="view" id="home" aria-label="Projects">
-    <div id="name" class="line ix"><span>Thomas Ding</span><span></span><span></span><span id="yr"></span></div>
+    <!-- put away for now, the name with its year and the way to the gallery (#gallery still opens it): take "hidden" off to bring them back -->
+    <div id="name" class="line ix" hidden><span>Thomas Ding</span><span></span><span></span><span id="yr"></span></div>
     <div class="frame rise">
       <div class="mid"><div class="rows tc" id="rows"></div></div>
-      <a id="galk" class="w cap hl" href="#gallery">Gallery</a>
+      <a id="galk" class="w cap hl" href="#gallery" hidden>Gallery</a>
     </div>
   </section>
   <section class="view" id="gallery" aria-label="Gallery">
