@@ -393,7 +393,7 @@
 <div class="tline" id="hoverlabel"><div class="line pl tc"><span></span><span></span><span></span><span></span></div></div>
 
 <main>
-  <section class="view" id="home" aria-label="Index">
+  <section class="view" id="home" aria-label="Projects">
     <div id="name" class="line ix"><span>Thomas Ding</span><span></span><span></span><span>2027</span></div>
     <div class="frame rise">
       <div class="mid"><div class="rows tc" id="rows"></div></div>
@@ -402,7 +402,7 @@
   </section>
   <section class="view" id="gallery" aria-label="Gallery">
     <div class="rise"><div class="mason" id="ovGrid"></div></div>
-    <div class="bar" id="gbar"><a class="w cap hl s1" href="#">Index</a></div>
+    <div class="bar" id="gbar"><a class="w cap hl s1" href="#">Projects</a></div>
   </section>
   <section class="view" id="project" aria-label="Project">
     <div class="stage rise" id="stage"></div>
@@ -826,7 +826,7 @@ function texting(on){$('#project').classList.toggle('texting',on);ctl();wipe(inf
 /* the bar, on the grid: Index (c1) · Sound (c2) · Full Screen (the middle) · Stills or Film (c4's right edge) · infos (the margin) */
 function ctl(){
   const p=cur,open=$('#project').classList.contains('texting');
-  let h=`<a class="hl cap s1" href="#">Index</a>`;
+  let h=`<a class="hl cap s1" href="#">Projects</a>`;
   if(stageSolo())h+=`<button class="hl cap s2" id="tSnd">Sound ${sound?'On':'Off'}</button>`;
   if(mode==='film')h+=`<button class="hl cap s3" id="tFs">Full Screen</button>`;
   if(p.film)h+=mode==='film'?(p.stills.length?`<a class="hl cap s4" href="${p.base}/stills">Stills</a>`:''):`<a class="hl cap s4" href="${p.base}">Film</a>`;
