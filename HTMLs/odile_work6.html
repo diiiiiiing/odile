@@ -1102,8 +1102,8 @@ const CARD=(()=>{
     const w=h*RATIO;
     /* the centre that puts the card's top-right corner at (cx,cy), turned by deg */
     const at=(cx,cy,deg)=>{const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return{x:cx-(w/2*c+h/2*s),y:cy-(w/2*s-h/2*c),r:deg};};
-    /* in its corner: turned back 8°, its top-right corner just short of c2, a fifth of it showing */
-    const peek=at(G.phone?W*.6:G.m+G.col+G.gap*.58,H-h*.22,-8);
+    /* in its corner: turned back 8°, its top-right corner just short of c2, a good quarter of it showing */
+    const peek=at(G.phone?W*.6:G.m+G.col+G.gap*.58,H-h*.265,-8);
     return{w,h,W,H,open:{x:W/2,y:H/2,r:4},peek,away:{x:peek.x-w*.12,y:peek.y+h*.95,r:-13}};
   }
   function size(){g=geo();el.style.width=g.w+'px';el.style.height=g.h+'px';}
