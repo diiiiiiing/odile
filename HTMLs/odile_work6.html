@@ -258,9 +258,19 @@
   html.carded #card{cursor:default;}
   html.carded #card.atcorner{cursor:pointer;}
   #card .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
-  #card .face img{width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;}
-  #card .verso{transform:rotateY(180deg);background:#b39b7a;}
+  #card .face>img:not(.ink){width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;}
+  #card .verso{transform:rotateY(180deg);background:#f3c08a;-webkit-mask:url(card.webp) 0 0/100% 100%;mask:url(card.webp) 0 0/100% 100%;}
   #card .verso img{transform:scaleX(-1);opacity:.16;mix-blend-mode:multiply;}
+  /* on the recto: what can be clicked (.lk, nothing to see), and the ink laid
+     over the print by it (.ink) — placed in the picture's own pixels (1114 × 827) */
+  #card .lk,#card .ink{position:absolute;left:calc(var(--x)/11.14*1%);top:calc(var(--y)/8.27*1%);width:calc(var(--w)/11.14*1%);height:calc(var(--h)/8.27*1%);}
+  #card .lk{visibility:hidden;cursor:pointer;outline:none;}
+  html.carded #card:not(.turned) .lk{visibility:visible;}
+  #card .ink{object-fit:fill;opacity:0;pointer-events:none;transition:opacity .2s ease;}
+  @media (hover:hover){#card .lk:hover+.ink{opacity:1;}}
+  #card .lk:focus-visible+.ink,#card .lk:active+.ink{opacity:1;}
+  #card #cmail.done+.ink{opacity:0;}
+  #card #cmail.done~.ok{opacity:1;}
   #card .sh{position:absolute;inset:5% 4%;background:#000;filter:blur(24px);opacity:.07;will-change:transform,opacity;}
 
   /* ── PHONE — the same grid on one column: pictures edge to edge within the
@@ -286,6 +296,9 @@
     #project .stage{padding:var(--top) 0 120px;}
     .film video{max-width:100vw;max-height:60svh;}
     #preview{display:none;}
+    #card .lk::after{content:"";position:absolute;inset:-6px -14px;}
+    #card #cmail::after{inset:-16px -10px 0;}
+    #card #cinsta::after{inset:0 -20px -18px;}
     #pintro .line{padding-right:var(--m);}
     /* the project's text: a sheet of frosted glass rising from the bottom */
     #ptext{left:0;right:0;top:auto;bottom:0;width:auto;max-height:74svh;padding:30px var(--m) calc(64px + env(safe-area-inset-bottom));
@@ -423,13 +436,18 @@
 </main>
 <div id="preview" aria-hidden="true"></div>
 
-<!-- the card: a placeholder (the brown card) for the business card to come, in place of About -->
+<!-- the business card, in place of About -->
 <div id="veil" aria-hidden="true"></div>
 <div id="card" role="button" tabindex="0" aria-label="About" aria-expanded="false"><i class="sh"></i>
-  <!-- RECTO — placeholder until the card is designed -->
-  <div class="face recto"><img src="card-placeholder.webp" alt="" draggable="false"></div>
-  <!-- VERSO — placeholder: the kraft, the recto's print showing through backwards -->
-  <div class="face verso"><img src="card-placeholder.webp" alt="" draggable="false"></div>
+  <!-- RECTO — the print, and by each link its underline; by the email, "copied" as well -->
+  <div class="face recto"><img src="card.webp" alt="Thomas Ding — Paris, France. Art Direction + Graphic Design + Image Making + Video Making + AI. Currently Designer At UNVEIL®" draggable="false">
+    <a class="lk" style="--x:730;--y:584;--w:148;--h:78" href="https://unveil.fr" target="_blank" rel="noopener" aria-label="UNVEIL®"></a><img class="ink" style="--x:728;--y:612;--w:140;--h:50" src="card-unveil.webp" alt="" draggable="false">
+    <a class="lk" id="cinsta" style="--x:178;--y:736;--w:170;--h:42" href="https://instagram.com/diiiiiiiiiiiiing" target="_blank" rel="noopener" aria-label="Instagram"></a><img class="ink" style="--x:181;--y:756;--w:163;--h:20" src="card-instagram.webp" alt="" draggable="false">
+    <button class="lk" id="cmail" style="--x:63;--y:692;--w:390;--h:44" data-email="thomasding227@gmail.com" aria-label="Copy the email address"></button><img class="ink" style="--x:63;--y:712;--w:389;--h:32" src="card-email.webp" alt="" draggable="false">
+    <img class="ink ok" style="--x:63;--y:689;--w:393;--h:47" src="card-copied.webp" alt="" draggable="false">
+  </div>
+  <!-- VERSO — placeholder until it is designed: the kraft, the recto's print showing through backwards -->
+  <div class="face verso"><img src="card.webp" alt="" draggable="false"></div>
 </div>
 
 <div id="lb" aria-hidden="true">
@@ -1066,7 +1084,7 @@ lb.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault
    pointer. Put back (a click round it, Esc), it slides home the same way.
    Transform and opacity only ── */
 const CARD=(()=>{
-  const el=$('#card'),sh=el.querySelector('.sh'),root=document.documentElement,RATIO=1080/759;
+  const el=$('#card'),sh=el.querySelector('.sh'),root=document.documentElement,RATIO=1114/827;
   const S={x:0,y:0,r:0,s:1,rx:0,ry:0,f:0},V={x:0,y:0,r:0,s:0,rx:0,ry:0,f:0},T={x:0,y:0,r:0,s:1,rx:0,ry:0,f:0};
   /* a guide eases towards where the card is going (critically damped, the
      height quicker than the width: a curve, rising before it slides over);
@@ -1127,13 +1145,13 @@ const CARD=(()=>{
     pend=null;if(w===want)return;
     const was=want;want=w;
     root.classList.toggle('carded',w==='open');
-    el.setAttribute('aria-expanded',String(w==='open'));
+    el.setAttribute('aria-expanded',String(w==='open'));el.setAttribute('role',w==='open'?'group':'button');
     if(w!=='away')el.style.visibility='visible';
     if(w==='open'){PL?.unfocus();ptr=null;}
     /* taken from its corner: a small pluck — up, a turn, a lift */
     if(w==='open'&&was==='peek'){V.y-=120;V.r-=6;V.s+=.25;}
     if(w==='peek'&&was==='open'){V.s+=.2;}
-    if(w!=='open'){turns+=turns%2;hovC=false;el.classList.remove('atcorner');}
+    if(w!=='open'){turns+=turns%2;hovC=false;el.classList.remove('atcorner','turned');}
     target();kick();
   }
   size();Object.assign(S,g.away);Object.assign(L,{x:g.away.x,y:g.away.y,r:g.away.r});apply();
@@ -1142,11 +1160,15 @@ const CARD=(()=>{
   /* the corner is found where the card is drawn (its bottom-right as you see it, whichever face is up) */
   const atCorner=e=>{const a=-S.r*Math.PI/180,dx=e.clientX-S.x,dy=e.clientY-S.y,c=Math.cos(a),s=Math.sin(a);
     const lx=dx*c-dy*s,ly=dx*s+dy*c;return lx<g.w/2&&lx>g.w/2-g.w*.2&&ly<g.h/2&&ly>g.h/2-g.h*.28;};
-  el.addEventListener('click',e=>{if(want!=='open'||!atCorner(e))return;turns++;hovC=false;el.classList.remove('atcorner');target();kick();});
+  el.addEventListener('click',e=>{if(want!=='open'||!atCorner(e))return;turns++;el.classList.toggle('turned',turns%2===1);hovC=false;el.classList.remove('atcorner');target();kick();});
   el.addEventListener('pointermove',e=>{if(want!=='open'||e.pointerType!=='mouse')return;const c=atCorner(e);
     el.classList.toggle('atcorner',c);if(c!==hovC){hovC=c;target();kick();}});
   el.addEventListener('pointerleave',()=>{el.classList.remove('atcorner');if(hovC){hovC=false;target();kick();}});
   el.addEventListener('keydown',e=>{if(e.key==='Enter'&&want==='peek')go('#about');});
+  /* the email: copied, and the card says so for a moment */
+  const mail=$('#cmail');let said=0;
+  mail.addEventListener('click',()=>{navigator.clipboard?.writeText(mail.dataset.email).then(()=>{
+    mail.classList.add('done');clearTimeout(said);said=setTimeout(()=>mail.classList.remove('done'),1500);},()=>{});});
   el.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;hov=true;if(want==='peek'){target();kick();}});
   el.addEventListener('pointerleave',()=>{hov=false;if(want==='peek'){target();kick();}});
   addEventListener('pointermove',e=>{if(want!=='open'||e.pointerType!=='mouse')return;ptr={x:e.clientX,y:e.clientY};target();kick();},{passive:true});
