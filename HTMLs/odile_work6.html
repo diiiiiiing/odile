@@ -20,7 +20,7 @@
      ONE GRID, on every page — read off the mockups (2000 wide: a margin of
      14, five columns of 328, 83 apart, which comes to 1986 exactly) and
      scaled to the window:
-       c1       the margin column: a project's title, Index, Previous
+       c1       the margin column: a project's title, Previous, the card's corner
        c2 – c4  the frame's width: a project's pictures three across, its
                 film, the Index's columns, the card, an enlarged picture
        c5       the right edge: the year, Next, infos
@@ -32,7 +32,8 @@
 
      LINES — a project's line at the top (title c1 · client c2 · discipline
      to c4's right edge · year to the margin); the controls at the bottom on
-     the same columns; Previous · Next half-way down. White ground, black
+     the same columns, the way back to Projects always on the middle one;
+     Previous · Next half-way down. White ground, black
      type (white in difference where pictures pass under); grey only for
      what steps back. Every text is written and erased (WIPE). */
   :root{
@@ -163,6 +164,9 @@
   #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .45s var(--ease);}
   #preview>.in{opacity:1;}
   #preview>.out{opacity:0!important;}
+  /* a project chosen: the picture outstays the words, over the white of the
+     project's intro and under its line, then goes */
+  #preview.stay{z-index:57;}
 
   /* ── GRIDS — columns of the grid's width, a gap apart, centred: a project's
      three (c2–c4), the gallery's five. Every picture takes its column's full
@@ -225,7 +229,7 @@
   #pintro.on{display:contents;}
   #pintro::before{content:"";position:fixed;inset:0;z-index:57;background:#fff;opacity:0;transition:opacity .3s var(--ease);}
   #pintro.in::before{opacity:1;}
-  #pintro .line{position:fixed;z-index:57;left:0;right:0;top:calc(50% - var(--fs) / 2);}
+  #pintro .line{position:fixed;z-index:58;left:0;right:0;top:calc(50% - var(--fs) / 2);}
   #pintro.go{pointer-events:none;}
   #pintro.go::before{opacity:0;transition:opacity .5s cubic-bezier(.5,0,.2,1) .08s;}
   #pintro.go .line{transform:translateY(var(--dy,0));transition:transform .6s cubic-bezier(.85,0,.15,1);}
@@ -247,7 +251,7 @@
   #lb .tline,#lb .bar,#lb .side{opacity:0;transition:opacity .35s var(--ease);z-index:2;}
   #lb.open .tline,#lb.open .bar,#lb.open .side{opacity:1;transition:none;}
 
-  /* ── THE CARD — in place of About: a card left in the Index's corner. Taken
+  /* ── THE CARD — in place of About: a card left in the corner of the Index and of the gallery. Taken
      out, it comes to the middle as the page blurs behind it, and leans a
      little towards the pointer. Moved by springs, transform only ── */
   #veil{position:fixed;inset:0;z-index:70;background:rgba(255,255,255,.5);
@@ -275,7 +279,7 @@
     .bar>a::after,.bar>button::after,.side>a::after,.side>button::after{content:"";position:absolute;inset:-14px -9px;}
     .tline{top:calc(var(--m) + env(safe-area-inset-top));}
     #hoverlabel{display:none;}
-    .bar{display:flex;justify-content:space-between;gap:14px;bottom:calc(var(--m) + env(safe-area-inset-bottom));}
+    .bar{grid-template-columns:auto auto minmax(0,1fr) auto auto;column-gap:14px;bottom:calc(var(--m) + env(safe-area-inset-bottom));}
     .side{top:auto;translate:none;bottom:calc(var(--m) + 30px + env(safe-area-inset-bottom));}
     .line.pl{grid-template-columns:minmax(0,1fr) auto;}
     .line.pl>span:nth-child(2),.line.pl>span:nth-child(3){display:none;}
@@ -284,6 +288,8 @@
     .line.cr{grid-template-columns:minmax(0,1fr);row-gap:6px;padding-left:0;}
     .mason{grid-template-columns:repeat(var(--pn,1),minmax(0,1fr));padding:0 var(--m);}
     #ovGrid{--pn:2;}
+    .bar .s3{grid-column:1/-1;}
+    #gbar .s3{justify-self:end;}   /* clear of the card */
     #home .frame,#project .stage{min-height:100svh;}
     #project .stage{padding:var(--top) 0 120px;}
     .film video{max-width:100vw;max-height:60svh;}
@@ -408,9 +414,10 @@
       <a id="galk" class="w cap hl" href="#gallery">Gallery</a>
     </div>
   </section>
-  <section class="view" id="gallery" aria-label="Gallery">
+  <!-- (not id="gallery": the browser would scroll to it whenever the address becomes #gallery) -->
+  <section class="view" id="wall" aria-label="Gallery">
     <div class="rise"><div id="ovGrid"></div></div>
-    <div class="bar" id="gbar"><a class="w cap hl s1" href="#">Projects</a></div>
+    <div class="bar" id="gbar"><a class="w cap hl s3" href="#">Projects</a></div>
   </section>
   <section class="view" id="project" aria-label="Project">
     <div class="stage rise" id="stage"></div>
@@ -719,7 +726,7 @@ function build(){
   const prev=$('#preview');let curI=-1;
   const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>{unload(c);c.remove();},500);});
   const focus=i=>{
-    if(i===curI||!IX[i])return;curI=i;
+    if(i===curI||!IX[i]||state.view!=='home')return;curI=i;
     rows.classList.add('hovering');
     rows.querySelectorAll('a.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
     const m=IX[i].thumb;clearPrev();if(!m)return;
@@ -728,7 +735,9 @@ function build(){
   const unfocus=()=>{rows.classList.remove('hovering');curI=-1;clearPrev();};
   rows.addEventListener('pointerover',e=>{const a=e.target.closest('a.line');if(a&&canHover())focus(+a.dataset.i);});
   rows.addEventListener('pointerleave',()=>{if(canHover())unfocus();});
-  PL={focus,unfocus};
+  /* the row lets go, its picture stays ms longer, then fades */
+  const stay=ms=>{rows.classList.remove('hovering');curI=-1;prev.classList.add('stay');clearTimeout(prev._t);prev._t=setTimeout(clearPrev,ms);};
+  PL={focus,unfocus,stay};
 }
 
 /* ── GALLERY — every picture of every project (not the thumbnails, nor the
@@ -847,7 +856,7 @@ function galLight(t){
 }
 ovGrid.addEventListener('pointerover',e=>{if(!canHover())return;galLight(e.target.closest('.tile'));});
 ovGrid.addEventListener('pointerleave',()=>galLight(null));
-$('#gallery').addEventListener('pointerover',e=>{if(!e.target.closest('.tile'))galLight(null);});
+$('#wall').addEventListener('pointerover',e=>{if(!e.target.closest('.tile'))galLight(null);});
 /* enlarged from the wall: it goes back to the piece of that number nearest the window's middle */
 function galOpen(t){
   const find=j=>{if(+t.dataset.i===j&&t.isConnected)return t;let best=null,bd=1e9;
@@ -899,12 +908,12 @@ const prevOf=p=>{const i=IX.indexOf(p);return IX[(i<1?IX.length:i)-1];};
 const infoText=()=>ptext.querySelectorAll('.para p,.credits .line>span,.visit');
 /* the infos open over the faded page; Previous and Next step out of the way */
 function texting(on){$('#project').classList.toggle('texting',on);ctl();wipe(infoText(),on);wipe([...pnav.children],!on);}
-/* the bar, on the grid: Index (c1) · Sound (c2) · Full Screen (the middle) · Stills or Film (c4's right edge) · infos (the margin) */
+/* the bar, on the grid: Full Screen (c1) · Sound (c2) · Projects (the middle, as in the gallery) · Stills or Film (c4's right edge) · infos (the margin) */
 function ctl(){
   const p=cur,open=$('#project').classList.contains('texting');
-  let h=`<a class="hl cap s1" href="#">Projects</a>`;
+  let h=mode==='film'?`<button class="hl cap s1" id="tFs">Full Screen</button>`:'';
   if(stageSolo())h+=`<button class="hl cap s2" id="tSnd">Sound ${sound?'On':'Off'}</button>`;
-  if(mode==='film')h+=`<button class="hl cap s3" id="tFs">Full Screen</button>`;
+  h+=`<a class="hl cap s3" href="#">Projects</a>`;
   if(p.film)h+=mode==='film'?(p.stills.length?`<a class="hl cap s4" href="${p.base}/stills">Stills</a>`:''):`<a class="hl cap s4" href="${p.base}">Film</a>`;
   if(p.desc.length||p.credits.length||p.link)h+=`<button class="hl cap s5" id="tTxt">${open?'[−]':'[+]'} infos</button>`;
   redraw(pctl,h);
@@ -965,6 +974,7 @@ function lbOpen(p,grid,i,back,find){
     if(LB.i!==i){LB.i=i;lbShow();}return;}
   if(LB)lbClose(true);
   LB={p,list,i,grid,back,find};
+  CARD.set('away');   /* (back in its corner once the gallery is) */
   document.querySelectorAll('.view.on video').forEach(v=>v.pause());
   const t=tileOf(i),r1=lbRect(m);
   const fig=figFor(m,t?.querySelector('img'));lb.appendChild(fig);place(fig,r1);
@@ -1113,7 +1123,7 @@ const CARD=(()=>{
   function kick(){if(CALM.matches||document.hidden){jump();return;}if(!raf){t0=performance.now();raf=requestAnimationFrame(frame);}}
   function set(w){
     if(loading()){pend=w;return;}
-    if(w===want)return;
+    pend=null;if(w===want)return;
     const was=want;want=w;
     root.classList.toggle('carded',w==='open');
     el.setAttribute('aria-expanded',String(w==='open'));
@@ -1140,7 +1150,7 @@ const CARD=(()=>{
   el.addEventListener('pointerleave',()=>{hov=false;if(want==='peek'){target();kick();}});
   addEventListener('pointermove',e=>{if(want!=='open'||e.pointerType!=='mouse')return;ptr={x:e.clientX,y:e.clientY};target();kick();},{passive:true});
   addEventListener('resize',()=>{size();target();kick();});
-  $('#veil').addEventListener('click',()=>go('#'));
+  $('#veil').addEventListener('click',()=>go(from));
   return{set,open:()=>want==='open',flush:()=>{if(pend){const w=pend;pend=null;set(w);}}};
 })();
 
@@ -1150,6 +1160,9 @@ const CARD=(()=>{
 let state={view:null,key:null},routeN=0,leaveT=0,afterShow=null;
 /* the pages made of text: erased, then written — no fade */
 const TEXT={home:1};
+/* a project chosen in the Index: its thumbnail stays this long (the words take
+   about .2 s to go), then fades as the project's line is written over it */
+const THUMB_STAY=520;
 const wordsOf=v=>v.id!=='project'?v.querySelectorAll('.line>span,.w')
   :[...$('#plabel .line').children,...pctl.children,...pnav.children,...(v.classList.contains('texting')?infoText():[])];
 function go(h){if((location.hash||'#')===h)route();else location.hash=h;}
@@ -1160,12 +1173,14 @@ function show(id,key,render,after){
   const back=state.view==='project'&&G.left==='project';
   state={view:id,key};
   document.body.dataset.view=id;
-  hoverSay(null);PL?.unfocus();
+  hoverSay(null);
   document.querySelectorAll('.hovering').forEach(g=>g.classList.remove('hovering'));G.hov=null;
-  const pv=$('#preview');unload(pv);pv.replaceChildren();
-  const now=document.querySelector('.view.on'),next=$('#'+id);
+  const now=document.querySelector('.view.on'),next=$('#'+(id==='gallery'?'wall':id));
   clearTimeout(leaveT);afterShow=after||null;
   const lively=now&&!CALM.matches&&!loading();
+  const pv=$('#preview');
+  if(lively&&id==='project'&&now.id==='home'&&pv.children.length)PL?.stay(THUMB_STAY);
+  else{clearTimeout(pv._t);PL?.unfocus();unload(pv);pv.replaceChildren();pv.classList.remove('stay');}
   if(lively&&now===next&&TEXT[id]){afterShow=null;wipe(wordsOf(next),1);return;}
   const enter=()=>{
     if(now)unwipe(wordsOf(now));
@@ -1228,11 +1243,13 @@ async function route(){
     return;
   }
   lbClose();
-  const v=h==='gallery'?'gallery':'index';
+  /* the card taken out in the gallery opens over the gallery */
+  const v=h==='gallery'||(h==='about'&&state.view==='gallery')?'gallery':'index';
   from=v==='gallery'?'#gallery':'#';
   document.title=(v==='gallery'?'Gallery — ':'')+'D-NG.XYZ';
   introEnd();
-  CARD.set(v==='index'?(h==='about'?'open':'peek'):'away');
+  /* the card is in the corner of both the Index and the gallery */
+  CARD.set(h==='about'?'open':'peek');
   show(v==='gallery'?'gallery':'home',v);
 }
 addEventListener('hashchange',route);
@@ -1243,7 +1260,7 @@ addEventListener('keydown',e=>{
     if(e.key==='ArrowLeft')lbStep(-1);
     return;
   }
-  if(CARD.open()&&e.key==='Escape'){go('#');return;}
+  if(CARD.open()&&e.key==='Escape'){go(from);return;}
   if(state.view==='project'&&cur&&IX.length>1&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&!(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)){
     e.preventDefault();go((e.key==='ArrowRight'?nextOf(cur):prevOf(cur)).base);return;}
   if(state.view==='project'&&e.key==='Escape'){
