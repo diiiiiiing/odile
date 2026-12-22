@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>D-NG.XYZ</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Giga&family=Lexend+Zetta&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="closed/motion.css">
+<link rel="stylesheet" href="closed/orb.css?v=2">
+<link rel="preconnect" href="https://cdn.sanity.io" crossorigin>
+<link rel="preconnect" href="https://zgrgr7sj.api.sanity.io" crossorigin>
+<style>
+  /* work6 (a new version, from work3) — PORTFOLIO-CLEAN › COMMERCIAL V2 (Figma 201:308), drawn at 1920×1081.
+     Everything is that frame scaled to the window (1 Figma px = 1/1920 of the
+     width), type included, so the page keeps its proportions on any screen.
+
+     ONE SYSTEM
+     · white ground, black type; grey only for what steps back (the fade under
+       the pointer, the place you're in)
+     · Lexend Zetta for the name, Lexend Giga for everything else (−10%,
+       capitalised words)
+     · two measures: the margin (20) and the gap (125)
+     · every line of text on the four columns below
+     · image grids: columns one cell wide (284), a gap apart, edge to edge —
+       five across; three across for film stills. Every picture takes its
+       column's full width at its own proportions: never cropped, never
+       narrower than its neighbours
+     · four columns: the margin · one cell in (284) · the centre · the right
+       edge. Lists (projects, infos) hang from y=153; a project's line, an
+       enlarged picture's and the gallery's hover line sit at the bottom,
+       controls taking the fourth column; rows step by 40
+     · nothing scrolls but a grid too long to be drawn into the window */
+  :root{
+    --u:calc(100vw / 1920);
+    --fs:clamp(8.5px,calc(12 * var(--u)),13px);
+    --fl:clamp(9.5px,calc(14 * var(--u)),15px);
+    --m:max(12px,calc(20 * var(--u)));
+    --gap:calc(125 * var(--u));
+    --cell:calc(284 * var(--u));
+    --c2:var(--cell);
+    --mid:50vw;
+    --list:calc(100vw * 2 / 3);   /* the Index's and the CV's width */
+    --top:calc(285 * var(--u));
+    --label:calc(153 * var(--u));
+    --step:max(22px,calc(40 * var(--u)));
+    --sp:calc(50 * var(--u));
+    --fade:.12;
+    --dim:.7;          /* pictures stepping back under the pointer: barely veiled */
+    --mute:.42;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html,body{background:#fff;color:#000;}
+  html{scrollbar-width:none;}
+  html::-webkit-scrollbar{display:none;}
+  body{font-family:'Lexend Giga',system-ui,sans-serif;font-size:var(--fs);letter-spacing:-.1em;line-height:1.5;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+  a,a:visited,a:hover{color:inherit;text-decoration:none;}
+  button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-transform:inherit;}
+  img,video{display:block;max-width:100%;}
+  .cap,.line>span{text-box:trim-both cap alphabetic;}
+  .tc{text-transform:capitalize;}
+  i.nc{font-style:normal;text-transform:none;}   /* 444 x Unveil, Gober l'huile: as written */
+  :focus-visible{outline:1px solid currentColor;outline-offset:4px;}
+  .hl{transition:opacity .3s var(--ease);}
+  @media (hover:hover){.hl:hover{opacity:var(--mute);}}
+
+  /* ── HEADER ── the name (home) on the left; the three places on the right,
+     always the same in the same spot, the one you're in greyed */
+  #logo{position:fixed;left:var(--m);top:var(--m);z-index:60;
+    font-family:'Lexend Zetta',system-ui,sans-serif;font-size:var(--fl);letter-spacing:0;text-transform:uppercase;line-height:1;}
+  #nav{position:fixed;right:var(--m);top:var(--m);z-index:60;display:flex;gap:var(--sp);line-height:1;}
+  #nav a[aria-current]{opacity:var(--mute);}
+  /* NEGATIVE — words a picture can pass under are white in difference: black
+     on the white page, the negative of the picture over one — the same ink as
+     work8's info. What they stand on must be painted in the same layer, hence
+     the project's own white; the Index is inverted whole, over its thumbnail */
+  #logo,#nav,#hoverlabel,#plabel,#pctl,#lbline,#lbctl,#pintro .line{color:#fff;mix-blend-mode:difference;}
+  #project{background:#fff;}
+  @media (min-width:761px){
+    #ptext{color:#fff;mix-blend-mode:difference;}
+    #projects{position:relative;z-index:59;color:#fff;mix-blend-mode:difference;}
+  }
+  /* while a picture is enlarged the page under it holds still */
+  html.locked{overflow:hidden;}
+
+  /* ── LOADING — the Siri (work2's, the closed page's orb) on white for
+     three seconds, then the site shows through ── */
+  #loader{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:#fff;
+    transition:opacity 1.4s cubic-bezier(.45,0,.2,1);}
+  #loader.out{opacity:0;pointer-events:none;}
+  /* after Apple's Siri, plainly: the orb fades in, its colours turning
+     slowly in the glass, and fades out — nothing swells, nothing breathes
+     (the ball's and its light's own growing, from Figma, held still) */
+  #loader .orb-stage{position:relative;width:150px;height:150px;}
+  #loader .orb{position:absolute;inset:0;animation:siri-in .9s ease both;}
+  #loader.bye .orb{animation:siri-out 1.1s cubic-bezier(.45,0,.25,1) both;}
+  @keyframes siri-in{from{opacity:0;}to{opacity:1;}}
+  @keyframes siri-out{to{opacity:0;}}
+  #loader .orb-shadow img{animation:shadow-in .9s ease both;}
+  #loader.bye .orb-shadow img{animation:shadow-out .9s cubic-bezier(.45,0,.25,1) both;}
+  @keyframes shadow-in{from{opacity:0;}to{opacity:1;}}
+  @keyframes shadow-out{to{opacity:0;}}
+  #loader .siri.m125-43180,#loader .siri .m125-45801{animation:none;}
+  #loader .siri .orb-under{animation:siri-swirl 14s linear infinite;}
+  @keyframes siri-swirl{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion:reduce){#loader .orb,#loader .siri .orb-under,#loader .orb-shadow img{animation:none!important;}}
+
+  @property --w{syntax:'<number>';inherits:false;initial-value:1;}
+
+  /* ── VIEWS ── only the open one is on the page; it rises in as the last
+     one fades out */
+  /* (only the content rises, not the view: a moved view would carry its
+     fixed lines along with it; nothing it moves can make the page scroll) */
+  .view{display:none;overflow:clip;}
+  .view.on{display:block;opacity:0;transition:opacity .5s var(--ease);}
+  .view.on.shown{opacity:1;}
+  .view.on.leaving{opacity:0;transition:opacity .2s ease;}
+  .rise{transform:translateY(calc(12 * var(--u)));transition:transform .7s var(--ease);}
+  .view.shown .rise,.view.leaving .rise{transform:none;}
+  /* any text erased or written (WIPE): a soft edge runs along the line */
+  .wipe{--a:calc(var(--tx) + var(--w) * (var(--tw) + 3em) - 3em);
+    mask:linear-gradient(90deg,#000 var(--a),transparent calc(var(--a) + 3em)) 0 0/calc(100% + .3em) 100% no-repeat;
+    mask-repeat:no-repeat repeat;mask-clip:no-clip;}
+  .cap.wipe:not(.visit){padding-block:.35em;margin-block:-.35em;}   /* room for the j and the p, in the same place */
+  .view.still,.view.still *{transition:none!important;}
+
+  /* ── THE LINE — title · client · disciplines on the shared columns ── */
+  .line{display:grid;grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,1fr) auto;
+    width:var(--mid);padding-left:var(--m);align-items:baseline;line-height:1;}
+  .line>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    padding:.35em 0;margin:-.35em 0;}   /* the trim cuts at the baseline: room for g, p, é */
+  .line>span:nth-child(2){padding-right:1.5em;}
+  /* the lists' row: four columns across the page */
+  .line.l4{width:100%;padding:0 var(--m);grid-template-columns:calc(var(--c2) - var(--m)) calc(var(--mid) - var(--c2)) minmax(0,1fr) 7.6em;}   /* the last column a fixed width: the years start on one line */
+  .line.l4>span:nth-child(3){padding-right:1.5em;}
+  .hoverlabel{position:fixed;left:0;right:0;bottom:var(--m);z-index:40;opacity:0;pointer-events:none;}
+  .hoverlabel.on{opacity:1;}
+
+  /* ── GRIDS — columns of equal width, pictures at their own proportions ── */
+  .mason{display:grid;grid-template-columns:repeat(var(--n,5),var(--cell));gap:var(--gap);align-items:start;width:100%;}
+  /* fewer columns than the grid's own (a film's stills, or a project's
+     pictures given way to four, three…): larger, justified edge to edge */
+  .mason.wide,.mason.fit{grid-template-columns:repeat(var(--n,3),calc((100vw - (var(--n,3) - 1) * var(--gap)) / var(--n,3)));}
+  /* drawn in to hold in the window (deal): smaller, still from edge to edge */
+  .mason.held{grid-template-columns:repeat(var(--n),var(--tile));justify-content:space-between;row-gap:var(--rg);}
+  .tile{position:relative;width:100%;cursor:pointer;background:#f4f4f4;
+    transition:opacity .6s var(--ease),background-color .6s ease;}
+  .tile.ready{background-color:transparent;}
+  .tile img,.tile video{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .6s var(--ease);}
+  .tile .in{opacity:1;}
+  .tile.away{visibility:hidden;}          /* its picture is out, enlarged */
+
+  /* ── GALLERY — endless both ways: the page is very tall and you land in
+     its middle; only the pieces near the window are on the page ── */
+  #ovGrid{position:relative;width:100%;}
+  #ovGrid .tile{position:absolute;left:0;top:0;}
+  #ovGrid.hovering .tile{opacity:var(--dim);}
+  #ovGrid.hovering .tile.lit{opacity:1;}
+  /* the second version: the wall held in the window, the page's height only
+     there to be scrolled */
+  html.g2 #ovGrid{position:fixed;left:0;top:0;width:100vw;height:100vh!important;overflow:hidden;}
+  /* ── PROJECTS · INFOS — lists from y=153 on the grid, one window high */
+  #projects,#infos{padding:var(--label) 0 var(--m);}
+  .head{opacity:var(--mute);}
+
+  /* ── PROJECTS ── */
+  #projects .rows{display:flex;flex-direction:column;}
+  /* Main · Commercial: the one shown black, the other grey */
+  #projects .line{height:var(--step);align-items:start;transition:opacity .45s var(--ease);}
+  /* a row answers to the pointer within its own height only: its words'
+     overhang (room for g, p, é) doesn't reach into the next one */
+  #projects a.line>span{pointer-events:none;}
+  #projects .rows.hovering .line{opacity:var(--fade);}
+  #projects .rows.hovering .line.near{opacity:var(--mute);}
+  #projects .rows.hovering .line.lit{opacity:1;}
+  /* the project under the pointer: in the third the list leaves on the
+     right, hanging from the list's top line, flush left — never over a row */
+  #preview{position:fixed;right:0;bottom:0;width:calc(100vw * 2 / 3);height:calc(100vh * 2 / 3);z-index:58;pointer-events:none;}   /* flush to the corner, free to pass under the list */
+  #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right bottom;
+    opacity:0;transition:opacity .45s var(--ease);}
+  #preview>.in{opacity:1;}
+  #islider{display:none;}
+  #preview>.out{opacity:0!important;}
+
+  /* ── INFOS ── the projects' rows, holding the CV */
+  #infos .line{min-height:var(--step);align-items:start;}
+  #infos .line>span{white-space:normal;}
+  #infos .line .wrap{grid-column:2 / span 3;line-height:1.5;}
+  #infos .line .wrap.cl{grid-column:1 / -1;text-align:left;}
+  #infos .gapline{height:var(--step);}
+  #infos .lc{text-transform:none;}
+  /* quiet: on a computer the CV and the Index keep to two thirds of the
+     page, on the columns of every other line (one cell in, the centre), their
+     rows close together, a line's breath between the CV's tables */
+  @media (min-width:761px){
+    #cv,#rows{width:var(--list);}
+    /* client and discipline share the room equally; the years in their own column */
+    #infos .line.l4,#projects .line.l4{grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,.8fr) minmax(0,1.2fr) 7.6em;}
+    #projects .line.l4.head{margin-bottom:1.4em;}   /* air between the headings and the projects */
+    #infos .line.prof>span:nth-child(2){grid-column:2 / 4;}   /* the services run across; the location sits on the years */
+    #infos .line.prof>span:nth-child(3){display:none;}
+    #infos .line.prof>span:nth-child(4){white-space:nowrap;}
+    #infos .line,#projects .line{min-height:0;height:auto;padding-top:.75em;padding-bottom:.75em;}
+    #infos .line>span,#projects .line>span{line-height:1.45;}
+    #infos .gapline{height:calc(2.2 * var(--fs));}
+  }
+
+  /* ── PROJECT ── a film alone in the middle, or the project's grid */
+  #project .stage{min-height:100svh;display:flex;align-items:center;justify-content:center;
+    padding:var(--label) 0 calc(2 * var(--m) + var(--fs) + var(--step));transition:opacity .5s var(--ease),transform .7s var(--ease);}
+  #project.texting .stage{opacity:var(--fade);}
+  .film{display:flex;align-items:center;justify-content:center;width:100%;}
+  /* ── PLAYER — a video of 30 s or more: a bare line under its bottom edge
+     fills from left to right as it plays; a click pauses, another plays on ── */
+  .pl{position:relative;line-height:0;}
+  .pbar{position:absolute;left:0;top:100%;width:100%;height:2px;background:#000;transform:scaleX(var(--f,0)) scaleY(var(--k,1));transform-origin:0 0;
+    transition:transform .25s var(--ease);pointer-events:none;}
+  /* the line can be taken and slid to any moment: it answers a little round
+     itself, and thickens while held */
+  .pzone{position:absolute;left:0;right:0;top:calc(100% - 10px);height:26px;cursor:ew-resize;touch-action:none;z-index:2;}
+  .pl.scrub .pbar,.pzone:hover+.pbar{--k:2;}
+  .pl.scrub .pbar{transition:none;}
+  #lb .fig.pl,#lb .fig.pl.back{cursor:pointer;}
+  .film video{max-width:calc(682 * var(--u));max-height:calc(511 * var(--u));width:auto;height:auto;cursor:pointer;
+    opacity:0;transition:opacity .6s var(--ease);}
+  .film .in{opacity:1;}
+  .barline{position:fixed;left:0;right:0;bottom:var(--m);z-index:30;pointer-events:none;}
+  .barline a,.barline button{pointer-events:auto;}
+  .ctl{position:fixed;right:var(--m);bottom:var(--m);z-index:30;display:flex;gap:var(--sp);line-height:1;}
+  .ctl .gone{visibility:hidden;pointer-events:none;}
+  .ctl .yr{position:absolute;right:0;top:0;}
+  #ptext{position:fixed;left:0;bottom:calc(var(--m) + var(--step));z-index:29;width:var(--mid);
+    max-height:calc(100vh - 2 * var(--top));overflow:auto;scrollbar-width:none;
+    opacity:0;visibility:hidden;transform:translateY(calc(10 * var(--u)));
+    transition:opacity .35s var(--ease),transform .5s var(--ease),visibility 0s .35s;}
+  #ptext::-webkit-scrollbar{display:none;}
+  #project.texting #ptext{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease),transform .6s var(--ease);}
+  @media (min-width:761px){   /* its text is written and erased (WIPE); on a phone it is a sheet that slides */
+    #ptext{opacity:1;transform:none;transition:visibility 0s .2s;}
+    #project.texting #ptext{transition:none;}
+  }
+  #ptext .para{margin-left:var(--c2);text-transform:none;}
+  #ptext .para p+p{margin-top:1.5em;}
+  #ptext .credits{margin-top:2em;}
+  #ptext .credits .line{height:calc(var(--step) * .6);}
+  #ptext .visit{display:inline-block;margin:2em 0 0 var(--c2);}
+
+  /* ── ENLARGED — a picture grows out of its place in the grid to the
+     middle of the page as the page whitens behind it; ← →, a swipe or a
+     click on either half steps through; Esc or a click round it sends it
+     back into its place ── */
+  #lb{position:fixed;inset:0;z-index:50;pointer-events:none;}
+  /* ── A PROJECT'S INTRO — on white, its line (the list's row: title ·
+     client · discipline · year, on the same columns) is written in the middle of
+     the screen, holds, then goes down to its place at the bottom of the page
+     as the white lifts off the project. A click skips it ── */
+  /* (no box of its own: its line inverts over the page, not within itself) */
+  #pintro{display:none;cursor:pointer;}
+  #pintro.on{display:contents;}
+  #pintro::before{content:"";position:fixed;inset:0;z-index:57;background:#fff;opacity:0;transition:opacity .3s var(--ease);}
+  #pintro.in::before{opacity:1;}
+  #pintro .line{position:fixed;z-index:57;left:0;top:calc(50% - var(--fs) / 2);}
+  #pintro.go{pointer-events:none;}
+  #pintro.go::before{opacity:0;transition:opacity .5s cubic-bezier(.5,0,.2,1) .08s;}
+  #pintro.go .line{transform:translateY(var(--dy,0));transition:transform .6s cubic-bezier(.85,0,.15,1);}
+  #project.intro:not(.leaving) #plabel{opacity:0;transition:none;}
+  #lb .veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s var(--ease);cursor:zoom-out;}
+  #lb.open{pointer-events:auto;touch-action:none;}
+  #lb.open .veil{opacity:1;}
+  #lb .fig{position:fixed;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;cursor:e-resize;}
+  #lb .fig.back{cursor:w-resize;}
+  #lb .fig.solo{cursor:zoom-out;}
+  #lb .fig img,#lb .fig video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+  #lb .fig .hi{opacity:0;transition:opacity .5s ease;}
+  #lb .fig .hi.in{opacity:1;}
+  #lb .barline,#lb .ctl{opacity:0;transition:opacity .35s var(--ease);z-index:2;}
+  #lb.open .barline,#lb.open .ctl{opacity:1;transition:none;}
+
+  /* ── PHONE — the same system on two columns, with the manners of an
+     iPhone: bars of frosted glass over what scrolls, room for the notch and
+     the home bar, lists as cells over hairlines (the secondary line grey),
+     the project's text as a sheet rising from the bottom, the enlarged
+     picture edge to edge. No hovering: the list's thumbnails come round by
+     themselves, or under a finger ── */
+  @media (max-width:760px){
+    html{-webkit-tap-highlight-color:transparent;}
+    .hl:active{opacity:var(--mute);transition:none;}
+    /* fingers need more than the letters: every control answers 12px round it */
+    #nav a,.ctl>a,.ctl>button{position:relative;}
+    #nav a::after,.ctl>a::after,.ctl>button::after,#logo::after{content:"";position:absolute;inset:-14px -9px;}
+    #logo{top:calc(var(--m) + env(safe-area-inset-top));left:calc(var(--m) + env(safe-area-inset-left));}
+    #nav{top:calc(var(--m) + env(safe-area-inset-top));right:calc(var(--m) + env(safe-area-inset-right));}
+    .ctl{bottom:calc(var(--m) + env(safe-area-inset-bottom));white-space:nowrap;}
+    /* lists: no rules between the rows; the Index's names close together */
+    #projects .line,#infos .line{height:auto;min-height:0;padding-top:14px;padding-bottom:14px;}
+    #projects .line{padding-top:5px;padding-bottom:5px;}
+    #projects .line>span:nth-child(2),#projects .line>span:nth-child(3){color:rgba(0,0,0,.45);}
+    #projects .rows.hovering .line{opacity:var(--mute);}
+    #infos .gapline{height:18px;}
+    #infos .line{padding-top:10px;padding-bottom:10px;}
+    /* the CV: a grey heading over each table; in a row the name and the
+       time or years on top, what's long beneath, full width — nothing wraps
+       beside something else */
+    #infos .line.l4.head{display:grid;background:none;padding-bottom:4px;}
+    #infos .line.l4.head>span:nth-child(2),#infos .line.l4.head>span:nth-child(3){display:none;}
+    #infos .line.l4>span:nth-child(2),#infos .line.l4>span:nth-child(3){grid-column:1 / -1;text-align:left;}
+    #infos .line.l4>span:nth-child(3){grid-row:3;}
+    #infos .line.l4>span:empty{display:none;}
+    /* the thumbnail sits in the room the list leaves below it, never over a row */
+    #preview{left:0;right:0;top:auto;bottom:0;width:auto;height:var(--ph,40svh);}
+    /* the Index: the projects' names, nothing else */
+    #projects .line.l4.head{display:none;}
+    #projects .line.l4>span:not(:first-child){display:none;}
+    #projects .line.l4{grid-template-columns:minmax(0,1fr);}
+    #projects{padding-bottom:calc(var(--ph,40svh) + 2 * var(--m) + env(safe-area-inset-bottom));}
+    #preview{display:none;}
+    /* the Index's thumbnails: a strip that follows the finger, one picture
+       at a time, the next one showing at the edge */
+    #islider{display:flex;position:fixed;left:0;right:0;bottom:0;height:var(--ph,40svh);z-index:58;gap:6px;
+      overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
+      transition:opacity .4s var(--ease),visibility 0s;}
+    #islider::-webkit-scrollbar{display:none;}
+    #islider .slide{flex:0 0 calc(100% - 40px);height:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always;}
+    #islider .slide>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:left bottom;opacity:0;transition:opacity .4s var(--ease);}
+    #islider .slide>.in{opacity:1;}
+    body:not([data-view=projects]) #islider{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s var(--ease),visibility 0s .3s;}
+    /* the project's text: a sheet of frosted glass rising from the bottom */
+    #ptext{left:0;right:0;bottom:0;width:auto;max-height:74svh;padding:30px var(--m) calc(64px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.84);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+      border-radius:16px 16px 0 0;box-shadow:0 -.5px 0 rgba(0,0,0,.08);opacity:1;transform:translateY(100%);
+      transition:transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s;}
+    #project.texting #ptext{transform:none;transition:transform .5s cubic-bezier(.32,.72,0,1);}
+    #ptext::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(0,0,0,.16);margin:-16px auto 22px;}
+    #project.texting .stage{opacity:.5;}
+    :root{--fs:10px;--fl:11px;--m:16px;--cell:calc((100vw - 3 * 16px) / 2);--gap:16px;--top:92px;--label:60px;--step:58px;--sp:18px;}
+    /* every picture edge to edge: one column, full width */
+    .mason,.mason.wide,.mason.fit{grid-template-columns:minmax(0,1fr);}
+    .line{width:100%;padding-right:var(--m);grid-template-columns:minmax(0,1fr) auto;row-gap:9px;column-gap:16px;align-content:start;}
+    .line>span:nth-child(2){grid-column:1;grid-row:2;padding-left:0;padding-right:0;}
+    .line>span:nth-child(3){grid-column:2;grid-row:1;}
+    #infos .line .wrap{grid-column:1 / span 2;}
+    #infos .line .wrap.cl{grid-column:1 / -1;grid-row:1;}
+    .line.l4{grid-template-columns:minmax(0,1fr) auto;}
+    .line>span:last-child{text-align:right;}   /* on a phone the right-hand words hang from the edge */
+    .line.l4>span:nth-child(1){grid-column:1;grid-row:1;}
+    .line.l4>span:nth-child(4){grid-column:2;grid-row:1;}
+    .line.l4>span:nth-child(2){grid-column:1;grid-row:2;}
+    .line.l4>span:nth-child(3){grid-column:2;grid-row:2;padding-left:0;padding-right:0;text-align:right;}
+    .line.l4.head{display:none;}
+    #projects,#infos{padding-top:92px;}
+    .hoverlabel{display:none;}
+    .film video{max-width:100vw;max-height:55vh;}
+    .barline{bottom:calc(var(--m) + env(safe-area-inset-bottom));}
+    #ptext .para,#ptext .visit{margin-left:0;}
+    #ptext .credits .line{padding-left:0;}
+    #project .stage{padding:76px 0 74px;}
+    /* the gallery: one column, every picture full width (portraits up to two
+       thirds of the screen), magnetic — a swipe brings the next one to the
+       middle, and only the next; the others rest a little back */
+    html:not(.g2):has(body[data-view=gallery]){scroll-snap-type:y mandatory;}
+    #ovGrid .tile{width:100%;scroll-snap-align:center;scroll-snap-stop:always;opacity:.32;transition:opacity .5s var(--ease);}
+    #ovGrid .tile.mid{opacity:1;}
+    html.g2 #ovGrid .tile{opacity:1;scroll-snap-align:none;}
+    /* the least UI: no bars over the gallery, the logo and the menu
+       inverting over the pictures; on a project one line at the bottom —
+       its title, then the controls (Back is the phone's own gesture) */
+    #plabel .line>span:not(:first-child),#lbline .line>span:not(:first-child),#pintro .line>span:not(:first-child){display:none;}
+    #plabel .line,#lbline .line,#pintro .line{padding-right:52%;}
+    .ctl .back{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;}}
+</style>
+</head>
+<body>
+
+<a id="logo" class="cap hl" href="#gallery">D-ng.xyz</a>
+<nav id="nav" class="tc">
+  <a class="cap hl" href="#projects" data-to="projects">Projects</a>
+  <a class="cap hl" href="#about" data-to="about">About</a>
+</nav>
+
+<div id="loader"><div class="orb-stage"><div class="orb">
+  <div class="orb-shadow" aria-hidden="true" style="left:50%;top:50%;translate:-50% -50%;"><img src="closed/orb-shadow.svg" alt=""></div>
+  <div class="siri m125-43180" aria-hidden="true">
+    <!-- every layer, seen through the glass (#orb-glass) -->
+    <div class="orb-under">
+      <!-- base disc -->
+      <div class="ab m125-43381" style="left:0;top:0;width:150px;height:150px;"><img class="fill" src="closed/orb-base.svg" alt=""></div>
+      <!-- ying (exclusion, as in Figma) -->
+      <div class="ab t3d" style="mix-blend-mode:exclusion;height:150px;inset:0 0.91% 0 24.9%;width:111.28121185302734px;overflow:visible;">
+        <div style="position:relative;width:100%;height:100%;opacity:.75;transform-origin:37.194px 75px;transform:translateZ(-2.594px);">
+          <div class="ab ctr cq" style="inset:0 calc(0.91% - 1.02px) 0 calc(24.9% - 27.71px);">
+            <div style="flex:none;width:100cqw;height:100cqh;rotate:180deg;position:relative;"><img class="fill" src="closed/orb-ying.svg" alt=""></div>
+          </div>
+          <div class="ab ctr cq" style="inset:19% calc(43.76% + 15.57px) 67.76% calc(43.16% - 20.64px);">
+            <div style="flex:none;width:100cqw;height:100cqh;rotate:180deg;position:relative;"><img class="fill" src="closed/orb-ying-dot.svg" alt=""></div>
+          </div>
+        </div>
+      </div>
+      <!-- yang (exclusion) -->
+      <div class="ab t3d cq" style="mix-blend-mode:exclusion;height:152.05886840820312px;inset:-0.19% -1.12% -1.18% -1.67%;width:154.1819305419922px;overflow:visible;">
+        <div class="ctr t3d" style="position:relative;width:100%;height:100%;">
+          <div class="t3d" style="flex:none;width:154.1819305419922px;height:152.05886840820312px;rotate:180deg;">
+            <div style="position:relative;width:100%;height:100%;transform-origin:37.133px 73.617px;transform:translateZ(-0.865px);">
+              <div style="width:154.1819305419922px;height:152.05886840820312px;transform-origin:0 0;transform:matrix(-1,0,0,-1,154.1819305419922,152.05886840820312);">
+                <div class="ab" style="inset:calc(-0.19% + 0.29px) calc(-1.12% + 1.72px) calc(-1.18% + 1.8px) calc(-1.67% + 2.58px);"><img class="fill" src="closed/orb-yang.svg" alt=""></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- intersect -->
+      <div class="ab ctr t3d cq" style="inset:33.24px 31.16px 6.61px 7.86px;">
+        <div class="t3d" style="flex:none;width:hypot(58.2667cqw,44.3882cqh);height:hypot(-41.7333cqw,55.6118cqh);transform:matrix(cos(atan2(44.3882cqh,58.2667cqw)),cos(atan2(58.2667cqw,44.3882cqh)),cos(atan2(55.6118cqh,-41.7333cqw)),cos(atan2(-41.7333cqw,55.6118cqh)),0,0);">
+          <div class="m125-43693" style="position:relative;width:100%;height:100%;"><img class="fill" src="closed/orb-intersect.svg" alt=""></div>
+        </div>
+      </div>
+      <!-- blue, right -->
+      <div class="ab ctr t3d cq" style="inset:33.18px 8.45px 30.29px 43.87px;">
+        <div class="t3d" style="flex:none;width:hypot(0.472582cqw,99.3971cqh);height:hypot(-99.5274cqw,0.602939cqh);transform:matrix(cos(atan2(99.3971cqh,0.472582cqw)),cos(atan2(0.472582cqw,99.3971cqh)),cos(atan2(0.602939cqh,-99.5274cqw)),cos(atan2(-99.5274cqw,0.602939cqh)),0,0);">
+          <div class="m125-43994" style="position:relative;width:100%;height:100%;"><img class="fill" src="closed/orb-blue-right.svg" alt=""></div>
+        </div>
+      </div>
+      <!-- green, left -->
+      <div class="ab ctr t3d cq" style="inset:17.65px 8.44px 25.88px 10.73px;">
+        <div class="t3d" style="flex:none;width:hypot(90.1272cqw,15.9915cqh);height:hypot(-9.87277cqw,84.0085cqh);transform:matrix(cos(atan2(15.9915cqh,90.1272cqw)),cos(atan2(90.1272cqw,15.9915cqh)),cos(atan2(84.0085cqh,-9.87277cqw)),cos(atan2(-9.87277cqw,84.0085cqh)),0,0);">
+          <div class="m125-44295" style="position:relative;width:100%;height:100%;"><img class="fill" src="closed/orb-green-left.svg" alt=""></div>
+        </div>
+      </div>
+      <!-- second intersect -->
+      <div class="ab m125-44596" style="inset:10.05px 26.69px 44.71px 26.72px;"><img class="fill" src="closed/orb-intersect-2.svg" alt=""></div>
+      <!-- red, vertical -->
+      <div class="ab ctr t3d" style="left:9.34px;top:34.03px;width:127.67px;height:77.207px;">
+        <div class="t3d" style="flex:none;transform:matrix(0.2531103193759918,0.9674374461174011,-0.9674374461174011,0.2531103193759918,0,0);">
+          <div class="m125-44897" style="position:relative;width:48.606px;height:119.251px;"><img class="fill" src="closed/orb-red-vertical.svg" alt=""></div>
+        </div>
+      </div>
+      <!-- green, horizontal -->
+      <div class="ab ctr t3d" style="left:16.05px;top:24.52px;width:123.11px;height:100.774px;">
+        <div class="t3d" style="flex:none;transform:matrix(0.5687589049339294,-0.8225043416023254,-0.8225043416023254,-0.5687589049339294,0,0);">
+          <div class="m125-45198" style="position:relative;width:36.449px;height:124.473px;"><img class="fill" src="closed/orb-green-horizontal.svg" alt=""></div>
+        </div>
+      </div>
+      <!-- the highlight: a white disc and its glow, blurred by the animation -->
+      <div class="ab t3d" style="left:42.13px;top:43.92px;width:68.07723236083984px;height:68.07723236083984px;overflow:visible;">
+        <div class="m125-45650" style="position:relative;width:100%;height:100%;">
+          <div class="glow m125-45801" style="left:0;top:0;width:68.077px;height:68.077px;"></div>
+          <div class="glow m125-45952" style="left:15.91px;top:13.84px;width:34.467px;height:34.467px;"></div>
+        </div>
+      </div>
+    </div>
+    <!-- rim (plus-darker) -->
+    <div class="ab" style="mix-blend-mode:plus-darker;left:50%;top:calc(50% - 0.14px);translate:-50% -50%;width:150px;height:150.287px;"><img class="fill" src="closed/orb-rim.svg" alt=""></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="orb-glass" x="-10" y="-10" width="170" height="170" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+        <feImage x="0" y="0" width="150" height="150" preserveAspectRatio="none" result="lens"/>
+        <feFlood flood-color="rgb(128,128,128)" result="still"/>
+        <feComposite in="lens" in2="still" operator="over" result="map"/>
+        <feGaussianBlur in="SourceGraphic" stdDeviation=".8" result="frost"/>
+        <feDisplacementMap class="orb-disp" data-k="1.08" in="frost" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="dR"/>
+        <feDisplacementMap class="orb-disp" data-k="1" in="frost" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="dG"/>
+        <feDisplacementMap class="orb-disp" data-k=".92" in="frost" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="dB"/>
+        <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+        <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+        <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+        <feBlend in="r" in2="g" mode="screen" result="rg"/>
+        <feBlend in="rg" in2="b" mode="screen" result="glass"/>
+        <feComposite in="glass" in2="lens" operator="in" result="inside"/>
+        <feComposite in="SourceGraphic" in2="lens" operator="out" result="outside"/>
+        <feMerge><feMergeNode in="outside"/><feMergeNode in="inside"/></feMerge>
+      </filter>
+    </svg>
+  </div>
+  </div></div></div>
+<div id="pintro" aria-hidden="true"><div class="line l4 tc"><span></span><span></span><span></span><span></span></div></div>
+<div class="hoverlabel tc" id="hoverlabel"><div class="line l4"><span></span><span></span><span></span><span></span></div></div>
+
+<main>
+  <section class="view" id="gallery" aria-label="Gallery"><div class="rise" id="ovGrid"></div></section>
+  <section class="view" id="projects" aria-label="Projects"><div class="rows tc rise" id="rows"></div></section>
+  <section class="view" id="infos" aria-label="About"><div class="tc rise" id="cv"></div></section>
+  <section class="view" id="project" aria-label="Project">
+    <div class="stage rise" id="stage"></div>
+    <div id="ptext" class="tc"></div>
+    <div class="barline tc" id="plabel"><div class="line l4"><span></span><span></span><span></span><span></span></div></div>
+    <div class="ctl tc" id="pctl"></div>
+  </section>
+</main>
+<div id="preview" aria-hidden="true"></div>
+<div id="islider" aria-label="Projects"></div>
+
+<div id="lb" aria-hidden="true">
+  <div class="veil"></div>
+  <div class="barline tc" id="lbline"><div class="line l4"><span></span><span></span><span></span><span></span></div></div>
+  <div class="ctl tc" id="lbctl"></div>
+</div>
+
+<script>
+/* ── DATA — the CMS (Sanity) ── */
+const PID='zgrgr7sj',DS='production';
+const Q=`{
+  "projects":*[_type=="project"]|order(year desc){
+    _id,title,subtitle,client,displayTitle,"year":string(year),description,link,"apart":apart==true,"fav":favorite==true,"mode":coalesce(mode,"main"),"credits":credits[]{role,name,url},
+    "tags":tags[]->title,
+    "thumb":thumbnail.asset->{url,"ar":metadata.dimensions.aspectRatio},
+    "thumbV":thumbnailVideo.asset->url,
+    "media":media[]{_type,"hidden":hidden==true,
+      _type=="image"=>{"url":asset->url,"ar":asset->metadata.dimensions.aspectRatio,"c":asset->metadata.palette.dominant.background},
+      _type=="file"=>{"url":asset->url},
+      _type=="mediaImage"=>{"url":image.asset->url,"ar":image.asset->metadata.dimensions.aspectRatio,"c":image.asset->metadata.palette.dominant.background},
+      _type=="mediaVideo"=>{"url":video.asset->url}}
+  },
+  "about":*[_id=="about"][0]
+}`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isVid=u=>/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u||'');
+const sized=(u,w)=>/cdn\.sanity\.io\/images\//.test(u)?`${u}?w=${w}&auto=format&q=82`:u;
+const plus=s=>String(s||'').replace(/\s+[-–—&]\s+|\s*,\s*/g,' + ');
+const word=s=>{s=String(s||'');return s===s.toUpperCase()?s.toLowerCase():s;};
+/* a field left empty says so */
+const NONE='-',or=s=>String(s??'').trim()||NONE;
+/* escaped text for a capitalised line: 'x' and elided articles keep their case */
+const T=s=>esc(s).replace(/(^|[\s(+])(x|×|[a-zà-ÿ]['’][^\s]*)(?=$|[\s)+,])/g,'$1<i class="nc">$2</i>');
+/* a link as it can be followed: 'www.x.com' becomes https://www.x.com; anything but the web or mail, nothing */
+const href=u=>{u=String(u||'').trim();if(!u)return null;if(/^(https?:|mailto:)/i.test(u))return u;if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u))return'https://'+u;return null;};
+const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project';
+const HOVER=matchMedia('(hover:hover) and (min-width:761px)'),PHONE=matchMedia('(max-width:760px)');
+const canHover=()=>HOVER.matches;
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const recall=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return{};}};
+let P=[],IX=[],ALL=[],MODE='main',ABOUT=null,PL=null;
+/* everyone the CMS links somewhere — a credit of one name with its link, a
+   linked name in a project's text, a company in the CV — so a name has its
+   link wherever it's credited */
+const PEOPLE=new Map(),pkey=s=>String(s||'').replace(/[\uFE0F®©™]/g,'').trim().toLowerCase();
+function people(){
+  PEOPLE.clear();const put=(n,u)=>{u=href(u);if(n&&u&&!PEOPLE.has(pkey(n)))PEOPLE.set(pkey(n),u);};
+  ALL.forEach(p=>p.credits.forEach(c=>{if(!/\s\+\s/.test(c.name||''))put(c.name,c.url);}));
+  ALL.forEach(p=>p.desc.forEach(r=>r.forEach(x=>{if(x.href)put(x.t,x.href);})));
+  (ABOUT?.experiences||[]).forEach(x=>put(x.company,x.url));
+}
+/* the proportions of videos, once read, are remembered (images bring theirs) */
+const AR=recall('w3-ar');
+
+function shape(p){
+  const shown=(p.media||[]).filter(m=>m&&m.url&&!m.hidden).map(m=>({
+    url:m.url,ar:m.ar||AR[m.url]||null,c:m.c||null,video:m._type==='mediaVideo'||m._type==='file'||isVid(m.url)}));
+  return{
+    title:p.title||p.displayTitle||'Untitled',year:p.year||'',
+    client:plus(p.client||(p.displayTitle&&p.displayTitle!==p.title?p.displayTitle:'')),
+    what:plus(word(p.subtitle||(p.tags||[]).filter(t=>!/^(commercial|personal)$/i.test(t)).join(' + '))),
+    desc:(p.description||[]).filter(b=>b&&b._type==='block').map(b=>{
+      const defs=Object.fromEntries((b.markDefs||[]).map(d=>[d._key,d]));
+      return(b.children||[]).map(c=>({t:c.text||'',href:href((c.marks||[]).map(k=>defs[k]).find(d=>d&&d._type==='link')?.href)}));
+    }).filter(r=>r.some(x=>x.t.trim())),
+    credits:(p.credits||[]).filter(c=>c&&(c.role||c.name)),
+    link:p.link||'',apart:!!p.apart,fav:!!p.fav,mode:p.mode||'main',
+    /* the thumbnail: its video if it has one, else its picture — none set, none shown */
+    thumb:p.thumbV?{url:p.thumbV,ar:AR[p.thumbV]||null,video:true}:p.thumb?.url?{url:p.thumb.url,ar:p.thumb.ar,video:false}:null,
+    media:shown,film:null,stills:shown,filmKnown:!shown.some(m=>m.video),
+  };
+}
+
+/* ── FILMS — a project opens on one film alone in the middle only when it
+   has a video longer than 40 seconds (its longest); everything else is a
+   still. Lengths are read from the videos' headers and remembered ── */
+const FILM_MIN=40,DUR=recall('w3-dur'),probing=new Map();
+function probe(url){
+  if(url in DUR)return Promise.resolve(DUR[url]);
+  if(probing.has(url))return probing.get(url);
+  const pr=new Promise(res=>{
+    const v=document.createElement('video');let done=false;
+    const end=(d,keep)=>{if(done)return;done=true;
+      if(keep){DUR[url]=d;store('w3-dur',DUR);if(v.videoWidth){AR[url]=v.videoWidth/v.videoHeight;store('w3-ar',AR);}}
+      v.removeAttribute('src');v.load();res(d);};
+    v.preload='metadata';v.muted=true;
+    v.onloadedmetadata=()=>end(isFinite(v.duration)?v.duration:0,true);
+    v.onerror=()=>end(0,false);setTimeout(()=>end(0,false),10000);
+    v.src=url;
+  });
+  probing.set(url,pr);pr.then(()=>probing.delete(url));
+  return pr;
+}
+const isFilm=m=>m.video&&(DUR[m.url]||0)>FILM_MIN;
+const pending=new Map();
+function ensureFilm(p){
+  if(p.filmKnown)return Promise.resolve();
+  if(!pending.has(p))pending.set(p,(async()=>{
+    const vids=p.media.filter(m=>m.video);
+    for(let i=0;i<vids.length;i+=4)await Promise.all(vids.slice(i,i+4).map(async m=>{m.d=await probe(m.url);if(!m.ar&&AR[m.url])m.ar=AR[m.url];}));
+    const long=vids.filter(m=>m.d>FILM_MIN).sort((a,b)=>b.d-a.d)[0]||null;
+    p.film=long;p.stills=long?p.media.filter(m=>m!==long):p.media;p.filmKnown=true;
+  })());
+  return pending.get(p);
+}
+
+function kind(p){
+  const w=String(p.what||'').toLowerCase();
+  if(/film/.test(w))return 0;
+  if(/clip|music/.test(w))return 1;
+  if(/video|motion/.test(w))return 2;
+  const book=/book|edition|publication|zine/.test(w),img=/image|imagery|photo/.test(w);
+  if(book&&img)return 4;
+  if(img)return 3;
+  if(book)return 5;
+  if(/graphic|identity|design|type/.test(w))return 6;
+  if(p.media.length&&p.media.every(m=>m.video))return p.media.length===1?0:2;
+  return 3;
+}
+const CODE=()=>String(ABOUT?.commercialCode||'').trim().toLowerCase();
+/* the commercial projects show only to whoever comes by the link carrying
+   the code (?c=CODE), for as long as that link is the address */
+function modeNow(){
+  const code=CODE(),q=new URLSearchParams(location.search).get('c');
+  return code&&q&&q.trim().toLowerCase()===code?'commercial':'main';
+}
+async function load(){
+  try{
+    const r=await fetch(`https://${PID}.api.sanity.io/v2021-10-21/data/query/${DS}?query=${encodeURIComponent(Q)}`);
+    const {result}=await r.json();
+    ALL=(result.projects||[]).map(shape);
+    /* the Index — and Next, page after page — goes by kind, one sliding into
+       the next: films, clips, videos, images, books with images, books,
+       graphic design; within a kind the favourite first, then the newest.
+       A project set apart (the Archive, the loose pictures) comes last */
+    ALL.forEach((p,i)=>{p._o=i;p.rank=kind(p);});
+    ALL.sort((a,b)=>(a.apart-b.apart)||(a.rank-b.rank)||(b.fav-a.fav)||String(b.year).localeCompare(String(a.year))||(a._o-b._o));
+    const seen=new Set();ALL.forEach(p=>{let s=slug(p.title),b=s,n=2;while(seen.has(s))s=b+'-'+n++;seen.add(s);p.slug=s;p.base='#p/'+s;});
+    ABOUT=result.about||null;people();
+    /* the modes: Main for everyone; the link with the code adds the
+       commercial projects; hidden projects are nowhere — only their own
+       address leads to them */
+    MODE=modeNow();
+    P=ALL.filter(p=>p.mode==='main'||(MODE==='commercial'&&p.mode==='commercial'));
+    /* the Index — and Next — leave out a project set apart (Random things,
+       the loose pictures): it lives in the gallery only */
+    IX=P.filter(p=>!p.apart);
+  }catch(e){console.warn('CMS unreachable',e);}
+  build();route();
+  buildGallery();
+  (async()=>{for(const p of P)await ensureFilm(p);})();
+}
+
+/* ── MEDIA ── */
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&v.closest('.view.on')&&!LB&&!v._held)v.play().catch(()=>{if(!v.muted)blocked(v);});else v.pause();}),{threshold:.1});
+
+/* ── SOUND — a video alone on its page (a film, the one video among a
+   project's pictures, an enlarged one) plays with its sound on, if it
+   lasts 30 seconds or more. A browser
+   that won't let sound start before the visitor has touched the page gets
+   it muted, and the sound comes on with their first click ── */
+let armed=null,armedAt=0;
+const stageSolo=()=>{const vs=stage.querySelectorAll('video');return vs.length===1?vs[0]:null;};
+const soundTarget=()=>LB?[...lb.querySelectorAll('.fig video')].pop()||null:state.view==='project'?stageSolo():null;
+function refreshSound(){if(LB)lbFill();else if(state.view==='project'&&cur)ctl();}
+function blocked(v){
+  v.muted=true;v.play().catch(()=>{});sound=false;refreshSound();
+  if(armed)return;
+  armed=e=>{armed=null;armedAt=Date.now();if(e.target.closest?.('#tSnd,#lSnd'))return;
+    const t=soundTarget();if(t){sound=true;t.muted=false;t.play().catch(()=>{});refreshSound();}};
+  addEventListener('pointerdown',armed,{once:true,capture:true});
+}
+/* …but a video under 30 seconds always starts muted */
+const LOUD_MIN=30,loud=m=>!!m&&(DUR[m.url]||0)>=LOUD_MIN;
+function setSound(on){sound=on;const v=soundTarget();if(v){v.muted=!on;if(on)v.play().catch(()=>blocked(v));}refreshSound();}
+/* videos taken off the page stop loading and are no longer watched */
+function unload(root){(root.tagName==='VIDEO'?[root]:root.querySelectorAll('video')).forEach(v=>{io.unobserve(v);v.pause();v.removeAttribute('src');v.load();});}
+function replayVisible(){document.querySelectorAll('.view.on video').forEach(v=>{io.unobserve(v);io.observe(v);});}
+function mediaEl(m,w,eager){
+  let el;
+  if(m.video){
+    el=document.createElement('video');el._m=m;
+    Object.assign(el,{muted:true,loop:true,playsInline:true,preload:'metadata'});
+    el.setAttribute('muted','');el.setAttribute('playsinline','');el.src=m.url;
+    el.addEventListener('loadedmetadata',()=>{if(!m.ar&&el.videoWidth){m.ar=el.videoWidth/el.videoHeight;AR[m.url]=m.ar;store('w3-ar',AR);relayout();}},{once:true});
+    el.addEventListener('loadeddata',()=>{el.classList.add('in');el.parentNode?.classList.add('ready');},{once:true});
+    io.observe(el);
+  }else{
+    el=new Image();el.decoding='async';el.loading=eager?'eager':'lazy';el.alt='';el.src=sized(m.url,w);
+    const on=()=>{el.classList.add('in');el.parentNode?.classList.add('ready');};
+    if(el.complete&&el.naturalWidth)requestAnimationFrame(on);else el.addEventListener('load',on,{once:true});
+  }
+  return el;
+}
+
+function player(v,host){
+  if(!loud(v._m))return false;
+  const zone=document.createElement('i');zone.className='pzone';
+  const bar=document.createElement('i');bar.className='pbar';host.append(zone,bar);host.classList.add('pl');
+  let held=false;
+  const set=f=>bar.style.setProperty('--f',Math.max(0,Math.min(1,f)));
+  const draw=()=>{if(!held)set(v.duration?v.currentTime/v.duration:0);};
+  const loop=()=>{draw();if(!v.paused&&bar.isConnected)requestAnimationFrame(loop);};
+  /* sliding: the line follows the pointer at once, the film follows it */
+  const at=e=>{const r=host.getBoundingClientRect();return(e.clientX-r.left)/r.width;};
+  const seek=e=>{const f=Math.max(0,Math.min(1,at(e)));set(f);if(v.duration)v.currentTime=f*v.duration;};
+  zone.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();held=true;host.classList.add('scrub');zone.setPointerCapture(e.pointerId);seek(e);});
+  zone.addEventListener('pointermove',e=>{if(held)seek(e);});
+  const drop=e=>{if(!held)return;held=false;host.classList.remove('scrub');draw();};
+  zone.addEventListener('pointerup',drop);zone.addEventListener('pointercancel',drop);
+  /* nothing else hears it: no pause, no step, no closing, no swipe */
+  ['click','touchstart','touchend','touchmove','wheel'].forEach(t=>zone.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+  v.addEventListener('play',()=>requestAnimationFrame(loop));
+  v.addEventListener('timeupdate',draw);v.addEventListener('seeked',draw);
+  return true;
+}
+/* (the click that has just brought the sound on doesn't also pause) */
+function toggle(v){if(Date.now()-armedAt<500)return;if(v.paused){v._held=false;v.play().catch(()=>{});}else{v._held=true;v.pause();}}
+
+/* ── GRIDS — rows on the columns of the line: each row starts on one line,
+   its pieces at full column width and their own proportions, hung from the
+   row's top line whatever their format; read in order, left to right ── */
+const grids=new Set();
+function mason(el,items,cols,make){
+  el._cols=cols;
+  el._tiles=items.map((it,i)=>{const t=document.createElement('div');t.className='tile';t._it=it;t.dataset.i=i;
+    t.appendChild(mediaEl(it.m,cols===3?1000:700));make?.(t,it,i);return t;});
+  grids.add(el);deal(el);
+}
+/* a grid a little too tall for the window is drawn in to hold in it, no
+   scroll: on the count of columns that keeps its pieces the largest (never
+   one alone on the last row), smaller if need be. One or two rows always
+   hold; a longer grid only while its pieces stay a good size — else it scrolls */
+function hold(el,n0){
+  const cs=getComputedStyle(el.parentElement),px=v=>parseFloat(v)||0,W=document.documentElement.clientWidth;   /* the page may not be shown yet */
+  const room=innerHeight-px(cs.paddingTop)-px(cs.paddingBottom),gap=W*125/1920,cell=W*284/1920;
+  const N=el._tiles.length,ar=el._tiles.map(t=>t._it.m.ar||1.5);
+  const at=(n,w)=>{let sum=0,rows=0;for(let i=0;i<N;i+=n){sum+=w/Math.min(...ar.slice(i,i+n));rows++;}return{rows,h:sum+(rows-1)*gap};};
+  const wide=n=>(W-(n-1)*gap)/n,w0=el._cols===3||(N>el._cols&&n0<el._cols)?wide(n0):cell,now=at(n0,w0);
+  if(now.h<=room+1)return null;
+  let best=null;
+  for(let n=2;n<=8;n++){
+    if(n!==n0&&(n>N||N%n===1))continue;
+    const w=n===n0?w0:wide(n),k=Math.min(1,room/at(n,w).h);
+    if(!best||w*k>best.w+1)best={n,w:Math.floor(w*k*10)/10,rg:Math.floor(gap*k*10)/10};
+  }
+  return best&&best.w>=cell*(now.rows<=2?.25:.6)?best:null;
+}
+function deal(el){
+  if(!el.isConnected){grids.delete(el);return;}
+  /* never a row holding one piece alone: the count of columns gives way
+     (five → four → three…; a film's stills three → four → two) */
+  const N=el._tiles.length,tries=el._cols===3?[3,4,2,5]:[5,4,3,2];
+  let n=PHONE.matches?1:N<=el._cols?el._cols:(tries.find(k=>N%k!==1)??el._cols);
+  const h=PHONE.matches?null:hold(el,n);if(h){n=h.n;el.style.setProperty('--tile',h.w+'px');el.style.setProperty('--rg',h.rg+'px');}
+  el.classList.toggle('held',!!h);
+  el.classList.toggle('wide',el._cols===3);el.classList.toggle('fit',n>1&&n<el._cols);el.style.setProperty('--n',n);
+  el._tiles.forEach(t=>{t.style.aspectRatio=t._it.m.ar||1.5;});
+  if(el.children.length!==el._tiles.length||[...el.children].some((c,k)=>c!==el._tiles[k]))el.replaceChildren(...el._tiles);
+}
+let relayoutT=0;
+function relayout(){clearTimeout(relayoutT);relayoutT=setTimeout(()=>grids.forEach(deal),150);}
+addEventListener('resize',relayout);
+
+/* ── WIPE ── how every text of the site comes and goes: erased from its end,
+   written from its beginning, by a soft edge running along the line; several
+   lines go together, a touch later down the page. On the text itself, so it
+   keeps its place, its links and its ink; caught midway, it turns back from
+   where it is. Returns how long it takes. */
+const CALM=matchMedia('(prefers-reduced-motion:reduce)'),loading=()=>!!$('#loader:not(.out)');
+const W_OUT=130,W_IN=240,W_DOWN=60;
+const wRange=document.createRange();
+function unwipe(els){for(const el of els){if(!el._w)continue;clearTimeout(el._wt);el._w.cancel();el._w=null;el.classList.remove('wipe');}}
+function wipe(els,on,{ms=on?W_IN:W_OUT,delay=0}={}){
+  if(CALM.matches){if(on)unwipe(els);return 0;}
+  const L=[];
+  for(const el of els){
+    if(!el.textContent.trim())continue;
+    const b=el.getBoundingClientRect();if(!b.width||b.bottom<0||b.top>innerHeight){if(on)unwipe([el]);continue;}
+    wRange.selectNodeContents(el);const t=wRange.getBoundingClientRect();
+    L.push({el,y:b.top,x:Math.max(0,t.left-b.left),w:Math.min(b.width,t.width),a:el._w?+getComputedStyle(el).getPropertyValue('--w'):on?0:1});
+  }
+  if(!L.length)return 0;
+  const y0=Math.min(...L.map(l=>l.y)),h=Math.max(1,Math.max(...L.map(l=>l.y))-y0),z=on?1:0;let end=0;
+  for(const {el,y,x,w,a} of L){
+    const d=Math.max(1,ms*Math.abs(z-a)),wait=delay+W_DOWN*(y-y0)/h;end=Math.max(end,wait+d);
+    clearTimeout(el._wt);el._w?.cancel();
+    el.style.setProperty('--tx',x+'px');el.style.setProperty('--tw',w+'px');el.classList.add('wipe');
+    el._w=el.animate({'--w':[a,z]},{duration:d,delay:wait,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'});
+    if(on)el._wt=setTimeout(()=>unwipe([el]),wait+d+40);
+  }
+  return end;
+}
+/* a line that says something else: erased, then written anew (set fills it; null leaves it empty) */
+function say(line,set,o){
+  clearTimeout(line._t);
+  const then=()=>{unwipe(line.children);if(set){set();wipe(line.children,1,o);}else line._said=null;};
+  const ms=line._said?wipe(line.children,0,{ms:100}):0;
+  if(set)line._said=true;
+  if(ms)line._t=setTimeout(then,ms);else then();
+}
+/* buttons drawn again: only the ones that were not there are written */
+function redraw(box,html,o){
+  const had=new Set([...box.children].filter(e=>!e.classList.contains('gone')).map(e=>e.textContent));
+  box.innerHTML=html;wipe([...box.children].filter(e=>!e.classList.contains('gone')&&!had.has(e.textContent)),1,o);
+}
+
+/* ── THE LINE ── */
+/* every line is the project list's row: title · client · discipline ·
+   year — where a page has its controls on the right, they take the year's place */
+function fill(lineEl,a,b,c,d=''){const s=lineEl.children;s[0].innerHTML=T(a);s[1].innerHTML=T(b);s[2].innerHTML=T(c);if(s[3])s[3].innerHTML=T(d);}
+/* a project set apart (the Archive) is its name alone */
+const fillP=(lineEl,p,year)=>p.apart?fill(lineEl,or(p.title),'','',''):fill(lineEl,or(p.title),or(p.client),or(p.what),year?or(p.year):'');
+function lineHTML(a,b,c){return `<div class="line"><span>${a}</span><span>${b}</span><span>${c}</span></div>`;}
+const line4=(a,b,c,d,k='')=>`<div class="line l4 ${k}"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></div>`;
+const hoverLabel=$('#hoverlabel');
+
+/* ── BUILD ── */
+function build(){
+  /* PROJECTS — the row under the pointer stays black, its neighbours grey,
+     the rest step back; its thumbnail comes up in the middle, over the list */
+  const rows=$('#rows');rows.innerHTML=line4('Project','Client','Discipline','Year','head');
+  IX.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line l4';a.dataset.i=i;
+    a.innerHTML=`<span>${T(or(p.title))}</span><span>${T(or(p.client))}</span><span>${T(or(p.what))}</span><span>${T(or(p.year))}</span>`;rows.appendChild(a);});
+  const prev=$('#preview');let curI=-1;
+  const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>{unload(c);c.remove();},500);});
+  /* on a phone the thumbnails are a strip under the names: sliding it
+     chooses the project (its name turns black), a tap on the picture or
+     on a name opens it */
+  const sl=$('#islider');
+  sl.innerHTML=IX.map((p,i)=>`<a class="slide" href="${p.base}" data-i="${i}" aria-label="${esc(p.title||'')}"></a>`).join('');
+  const slides=[...sl.children];
+  const fill=i=>{const s=slides[i];if(!s||s._f||!IX[i].thumb)return;s._f=1;const el=mediaEl(IX[i].thumb,900,true);if(el.tagName==='VIDEO')io.unobserve(el);s.appendChild(el);};
+  const lightRows=i=>{
+    rows.classList.add('hovering');
+    rows.querySelectorAll('a.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
+  };
+  const slideOn=i=>{
+    [i,i+1,i-1,i+2].forEach(fill);
+    slides.forEach((s,k)=>{const v=s.querySelector('video');if(v){if(k===i&&state.view==='projects')v.play().catch(()=>{});else v.pause();}});
+  };
+  const step=()=>slides.length>1?slides[1].offsetLeft-slides[0].offsetLeft:1;
+  sl.addEventListener('scroll',()=>{
+    const i=Math.max(0,Math.min(IX.length-1,Math.round(sl.scrollLeft/step())));
+    if(i!==curI){curI=i;lightRows(i);slideOn(i);}
+  },{passive:true});
+  addEventListener('hashchange',()=>setTimeout(()=>{if(state.view!=='projects')slides.forEach(s=>s.querySelector('video')?.pause());},0));
+  const focus=i=>{
+    if(i===curI||!IX[i])return;curI=i;
+    lightRows(i);
+    if(!canHover()){slideOn(i);sl.scrollTo({left:i*step(),behavior:'instant'});return;}
+    const m=IX[i].thumb;clearPrev();if(!m)return;
+    const el=mediaEl(m,1200,true);prev.appendChild(el);if(el.tagName==='VIDEO'){io.unobserve(el);el.play().catch(()=>{});}
+  };
+  const unfocus=()=>{rows.classList.remove('hovering');curI=-1;clearPrev();};
+  rows.addEventListener('pointerover',e=>{const a=e.target.closest('a.line');if(a&&canHover())focus(+a.dataset.i);});
+  rows.addEventListener('pointerleave',()=>{if(canHover())unfocus();});
+  PL={focus,unfocus};
+  /* on a phone the thumbnail takes what's left under the list (from 200px to
+     half the screen); a longer list scrolls up past it */
+  const roomFor=()=>{if(canHover())return;const b=rows.getBoundingClientRect().bottom+scrollY,m=16;
+    const ph=Math.round(Math.min(innerHeight*.6,Math.max(200,innerHeight-b-24-m)));document.documentElement.style.setProperty('--ph',ph+'px');};
+  addEventListener('resize',roomFor);setTimeout(roomFor,0);PL.room=roomFor;
+
+  buildInfos();
+}
+
+function buildInfos(){
+  /* the projects' list, holding the CV: same four columns, same steps,
+     a grey heading over each table */
+  const d=ABOUT||{};const off=k=>!!d[k];
+  const link=(u,t)=>`<a class="hl" href="${esc(u)}" target="_blank" rel="noopener">${T(t)}</a>`;
+  let h='';
+  const name=String(d.name||'Thomas Ding').replace(/\s*[—–-]\s*/,' ');
+  h+=line4('Profile','Services','','Location','head prof');
+  h+=line4(T(name),off('hideServices')?NONE:T(or(plus(d.services))),'',off('hideLocation')?NONE:T(or(d.location)),'prof');
+  if(!off('hideCurrent')&&(d.currentText||d.currentPlace))
+    h+=line4('Currently',`${T((d.currentText||'').replace(/^currently\s*/i,''))} ${d.currentUrl?link(d.currentUrl,d.currentPlace):T(d.currentPlace||'')}`,'','');
+  const xp=off('hideExperiences')?[]:(d.experiences||[]).filter(x=>x&&(x.company||x.role));
+  if(xp.length){
+    h+='<div class="gapline"></div>'+line4('Experience','Role','','Years','head');
+    xp.forEach(x=>{h+=line4(x.url?link(x.url,x.company):T(or(x.company)),T(or(x.role)),'',T(or([x.from,x.to].filter(Boolean).join(' — '))));});
+  }
+  const cl=String(d.clients||'').split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
+  /* the clients: a grey heading, then the names one after the other across
+     the page, from the first column — those the CMS links anywhere are links */
+  if(cl.length&&!off('hideClients')){h+='<div class="gapline"></div>'+line4('Clients','','','','head');
+    h+=`<div class="line l4"><span class="wrap cl">${cl.map(n=>{const u=PEOPLE.get(pkey(n));return u?link(u,n):T(n);}).join(' + ')}</span></div>`;}
+  h+='<div class="gapline"></div>';
+  const ig=(d.instagram||'').replace(/^@/,'');
+  h+=line4('Contact','','','','head');
+  h+=line4(d.email&&!off('hideEmail')?`<button class="hl lc" id="mail" data-email="${esc(d.email)}">${esc(d.email)}</button>`:NONE,
+       ig&&!off('hideInstagram')?`<a class="hl" href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">Instagram</a>`:NONE,'','');
+  $('#cv').innerHTML=h;
+  const mail=$('#mail');
+  if(mail)mail.addEventListener('click',()=>{navigator.clipboard?.writeText(mail.dataset.email);if(mail._busy)return;mail._busy=true;
+    const t=mail.textContent,put=x=>setTimeout(()=>{unwipe([mail]);mail.textContent=x;wipe([mail],1);},wipe([mail],0));
+    put('Copied');setTimeout(()=>{put(t);mail._busy=false;},1500);});
+}
+
+/* ── GALLERY — every piece of every project (not the thumbnails, which are
+   the list's; nor the films, which have their own page) — the Archive's
+   loose pictures among them — sorted by their dominant colour: round the wheel from
+   red through yellow, green, blue and violet, then the whites, greys and
+   blacks, and red again — a wall that never ends, up or down, and that you
+   enter somewhere new at every visit. Five columns on a computer, their
+   colours in step; on a phone one column, a picture at a time, held in the
+   middle. A click enlarges a piece (a tap, on a phone, opens its project);
+   hovering lights its project, empty space relights all */
+/* ── GALLERY, SECOND VERSION (?g=2) — the same wall, travelled on the
+   diagonal: scrolling down carries you down and to the right at once, the
+   columns going on without end both ways, each one set a step higher than
+   the one before, so the colours lie in slanting bands you cross head on.
+   The pictures alone, on white; the motion eased a little behind the
+   scroll. The first version stays as it is, the default */
+const V2=new URLSearchParams(location.search).get('g')==='2';
+document.documentElement.classList.toggle('g2',V2);
+const G={items:[],cols:[],H:[],ph:[],cache:new Map(),els:new Map(),V:0,BIG:3e6,ready:false,pos:null,hov:null};
+const GP={isGal:true,stills:[]};
+const ovGrid=$('#ovGrid');
+/* the small viewport's height, which doesn't move with Safari's bars */
+const svh=()=>{const d=document.createElement('div');d.style.cssText='position:fixed;height:100svh;visibility:hidden';document.body.appendChild(d);const h=d.offsetHeight||innerHeight;d.remove();return h;};
+function geo(){const W=innerWidth,phone=W<=760,u=W/1920;
+  if(V2)return phone?{n:3,gap:14,cw:Math.round(W*.46),x0:0,maxH:Math.round(svh()*.42),v2:true,tap:true}:{n:5,gap:125*u,cw:284*u,x0:0,v2:true};
+  return phone?{n:1,gap:28,cw:W,x0:0,maxH:Math.round(svh()*.66),phone:true}:{n:5,gap:125*u,cw:284*u,x0:0};}
+const hOf=(it,g)=>Math.min(g.cw/(it.m.ar||1.5),g.maxH||1e9);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function galDeal(){
+  const g=geo();G.g=g;G.W=innerWidth;G.cols=[...Array(g.n)].map(()=>[]);const h=new Array(g.n).fill(0);
+  G.items.forEach((it,i)=>{const k=h.indexOf(Math.min(...h));G.cols[k].push(i);h[k]+=hOf(it,g)+g.gap;});
+  /* every column comes round in the same height (the shorter ones a little
+     airier), so the colours stay level across the wall */
+  const P0=Math.max(...h);G.H=h.map(()=>P0);G.air=h.map((x,k)=>(P0-x)/Math.max(1,G.cols[k].length));
+  const ph=Math.random()*P0;G.ph=h.map(()=>ph);G.cache.clear();
+  G.els.forEach(el=>dropTile(el));G.els.clear();
+  ovGrid.style.height=G.BIG+'px';
+  if(V2){$('#gallery').style.height=G.BIG+'px';G.Q=null;}
+}
+function cycle(k){
+  if(G.cache.has(k))return G.cache.get(k);
+  let y=0;const out=G.cols[k].map(i=>{const h=hOf(G.items[i],G.g),e={i,y,h};y+=h+G.g.gap+G.air[k];return e;});
+  G.cache.set(k,out);return out;
+}
+/* ── COLOUR — an image's dominant colour comes from the CMS; a video's is
+   read from a frame (and remembered) */
+const COL=recall('w3-col'),tinting=new Map();
+function tint(url){
+  if(COL[url])return Promise.resolve(COL[url]);
+  if(tinting.has(url))return tinting.get(url);
+  const pr=new Promise(res=>{
+    const v=document.createElement('video');let done=false;
+    const end=c=>{if(done)return;done=true;if(c){COL[url]=c;store('w3-col',COL);}v.removeAttribute('src');v.load();res(c||null);};
+    Object.assign(v,{crossOrigin:'anonymous',muted:true,playsInline:true,preload:'auto'});
+    v.onloadeddata=()=>{try{v.currentTime=Math.min(1.5,(v.duration||4)*.3);}catch(e){end(null);}};
+    v.onseeked=()=>{try{const c=document.createElement('canvas');c.width=c.height=20;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,20,20);end(dominant(x.getImageData(0,0,20,20).data));}catch(e){end(null);}};
+    v.onerror=()=>end(null);setTimeout(()=>end(null),12000);
+    v.src=url;
+  });
+  tinting.set(url,pr);return pr;
+}
+/* the most common of 64 coarse colours, averaged */
+function dominant(d){const b=new Map();for(let i=0;i<d.length;i+=4){const k=(d[i]>>6)<<4|(d[i+1]>>6)<<2|d[i+2]>>6;const e=b.get(k)||[0,0,0,0];e[0]+=d[i];e[1]+=d[i+1];e[2]+=d[i+2];e[3]++;b.set(k,e);}
+  const e=[...b.values()].sort((a,c)=>c[3]-a[3])[0];return'#'+e.slice(0,3).map(v=>Math.round(v/e[3]).toString(16).padStart(2,'0')).join('');}
+/* where a colour sits on the wall: hues 0–2 (from crimson round to violet),
+   then the neutrals 2–3, light to dark */
+function hueKey(m){
+  const hex=m.c||COL[m.url];if(!hex)return 2.5;
+  const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn,l=(mx+mn)/2;
+  if(c<.09)return 2+(1-l);
+  let h=mx===r?((g-b)/c+6)%6:mx===g?(b-r)/c+2:(r-g)/c+4;h*=60;
+  return((h-335+360)%360)/180;
+}
+function dropTile(el){unload(el);el.remove();}
+function galTile(e){
+  const it=G.items[e.i],t=document.createElement('div');t.className='tile';t._it=it;t.dataset.i=e.i;
+  if(G.g.phone)t.style.left=0;
+  t.dataset.slug=it.p.slug;t.tabIndex=0;
+  t.style.width=G.g.cw+'px';t.style.height=e.h+'px';
+  t.appendChild(mediaEl(it.m,700));
+  if(G.hov&&t.dataset.slug===G.hov)t.classList.add('lit');
+  return t;
+}
+function galRender(){
+  if(!G.ready||state.view!=='gallery'||LB)return;
+  if(G.g.v2)return galRender2();
+  const g=G.g,y0=scrollY-innerHeight*.6,y1=scrollY+innerHeight*1.6,need=new Set();
+  for(let k=0;k<g.n;k++){
+    const H=G.H[k];if(!H)continue;const off=G.ph[k]-G.V;
+    for(let c=Math.floor((y0-off)/H)-1;c<=Math.floor((y1-off)/H);c++)for(const e of cycle(k)){
+      const y=c*H+off+e.y;if(y+e.h<y0||y>y1)continue;
+      const key=k+':'+c+':'+e.i;need.add(key);
+      let el=G.els.get(key);if(!el){el=galTile(e);G.els.set(key,el);ovGrid.appendChild(el);}
+      /* on a phone the tiles are placed by top, so they can be snapped to */
+      if(g.phone){el.style.top=y+'px';el._c=y+e.h/2;}else el.style.transform=`translate(${g.x0+k*(g.cw+g.gap)}px,${y}px)`;
+    }
+  }
+  G.els.forEach((el,key)=>{if(!need.has(key)){dropTile(el);G.els.delete(key);}});
+  galMid();
+}
+function galRender2(){
+  const g=G.g,t=scrollY+G.V;if(G.Q==null)G.Q=t;
+  const Q=G.Q,step=g.cw+g.gap,A=Q*DIAG,y0=Q-innerHeight*.5,y1=Q+innerHeight*1.5,need=new Set();
+  for(let J=Math.floor(A/step)-1;J<=Math.floor((A+innerWidth)/step)+1;J++){
+    const k=((J%g.n)+g.n)%g.n,H=G.H[k];if(!H)continue;
+    const off=G.ph[k]-J*step*SLANT,x=Math.round(J*step-A);
+    for(let c=Math.floor((y0-off)/H)-1;c<=Math.floor((y1-off)/H);c++)for(const e of cycle(k)){
+      const y=c*H+off+e.y;if(y+e.h<y0||y>y1)continue;
+      const key=J+':'+c+':'+e.i;need.add(key);
+      let el=G.els.get(key);if(!el){el=galTile(e);G.els.set(key,el);ovGrid.appendChild(el);}
+      el.style.transform=`translate3d(${x}px,${Math.round((y-Q)*10)/10}px,0)`;
+    }
+  }
+  G.els.forEach((el,key)=>{if(!need.has(key)){dropTile(el);G.els.delete(key);}});
+}
+/* the travel: as far right as down; each column a step above the last */
+const DIAG=1,SLANT=1;
+/* the wall follows the scroll a little behind, eased */
+let qRaf=0;
+function galTick(){
+  qRaf=0;if(state.view!=='gallery'||LB)return;const t=scrollY+G.V;
+  if(G.Q==null||document.hidden)G.Q=t;else{G.Q+=(t-G.Q)*.12;if(Math.abs(t-G.Q)<.4)G.Q=t;}
+  galRender2();if(G.Q!==t)qRaf=requestAnimationFrame(galTick);
+}
+/* on a phone the picture held in the middle is the one lit */
+function galMid(){
+  if(!G.g?.phone)return;const c=scrollY+innerHeight/2;let best=null,bd=1e9;
+  G.els.forEach(el=>{const d=Math.abs(el._c-c);if(d<bd){bd=d;best=el;}});
+  G.els.forEach(el=>el.classList.toggle('mid',el===best));
+}
+/* the page is three million pixels tall; should anyone get near an end,
+   the wall is moved back to the middle under them without a jump */
+function galScroll(){
+  if(state.view!=='gallery'||LB)return;
+  if(scrollY<G.BIG*.2||scrollY>G.BIG*.8-innerHeight){const d=Math.round(G.BIG/2-scrollY);G.V-=d;scrollTo(0,scrollY+d);}
+  if(G.g?.v2){if(document.hidden)galTick();else if(!qRaf)qRaf=requestAnimationFrame(galTick);return;}
+  galRender();
+}
+addEventListener('scroll',galScroll,{passive:true});
+async function buildGallery(){
+  const all=P.flatMap(p=>p.media);
+  /* lengths and proportions first (remembered after the first visit), so
+     films stay out and every piece takes its true height */
+  await Promise.race([Promise.all(all.filter(m=>m.video).map(async m=>{await probe(m.url);if(!m.ar&&AR[m.url])m.ar=AR[m.url];})),new Promise(r=>setTimeout(r,6000))]);
+  /* the videos' colours, four at a time (those not read in time wait among
+     the greys, and are in their place at the next visit) */
+  const q=all.filter(m=>m.video&&!isFilm(m)&&!COL[m.url]);
+  await Promise.race([Promise.all([0,1,2,3].map(async()=>{while(q.length)await tint(q.shift().url);})),new Promise(r=>setTimeout(r,5000))]);
+  G.items=shuffle(P.flatMap(p=>p.media.filter(m=>!isFilm(m)).map(m=>({p,m}))))
+    .map(x=>(x.k=hueKey(x.m),x)).sort((a,b)=>a.k-b.k);
+  GP.stills=G.items.map(x=>x.m);
+  galDeal();G.ready=true;
+  if(state.view==='gallery'){scrollTo(0,G.BIG/2);galRender();}
+}
+/* (a phone's bars coming and going don't re-deal the wall: only a new width does) */
+addEventListener('resize',()=>{if(!G.ready||((G.g?.phone||G.g?.tap)&&innerWidth===G.W))return;clearTimeout(G.rt);G.rt=setTimeout(()=>{galDeal();galRender();},150);});
+function hoverSay(p){
+  const line=hoverLabel.firstElementChild;if(!p&&!line._said)return;
+  say(line,p?()=>{fillP(line,p,true);hoverLabel.classList.add('on');}:null);
+  if(!p)setTimeout(()=>{if(!line._said)hoverLabel.classList.remove('on');},100);
+}
+function galLight(t){
+  const slug=t?t.dataset.slug:null;if(slug===G.hov)return;G.hov=slug;
+  ovGrid.classList.toggle('hovering',!!slug);
+  G.els.forEach(el=>el.classList.toggle('lit',el.dataset.slug===slug));
+  const p=t?._it.p;
+  hoverSay(p);
+}
+ovGrid.addEventListener('pointerover',e=>{if(!canHover())return;galLight(e.target.closest('.tile'));});
+ovGrid.addEventListener('pointerleave',()=>galLight(null));
+$('#gallery').addEventListener('pointerover',e=>{if(!e.target.closest('.tile'))galLight(null);});
+function galOpen(t){
+  const i=+t.dataset.i;
+  const find=j=>{if(+t.dataset.i===j&&t.isConnected)return t;
+    return [...ovGrid.querySelectorAll(`.tile[data-i="${j}"]`)].find(x=>{const r=x.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;})||null;};
+  galLight(null);
+  lbOpen(GP,null,i,'#gallery',find);
+}
+ovGrid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;
+  if(G.g?.phone||G.g?.tap){from='#gallery';go(t._it.p.base);}else galOpen(t);});
+ovGrid.addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&e.key==='Enter')galOpen(t);});
+
+/* ── PROJECT ── */
+let cur=null,mode='grid',sound=true,from='#gallery';
+const stage=$('#stage'),pctl=$('#pctl'),ptext=$('#ptext');
+function renderProject(p,m){
+  cur=p;mode=m;sound=false;
+  $('#project').classList.remove('texting');
+  fillP($('#plabel .line'),p);
+  unload(stage);stage.querySelectorAll('.mason').forEach(g=>grids.delete(g));stage.innerHTML='';
+  if(mode==='film'){
+    const box=document.createElement('div');box.className='film';
+    const v=mediaEl(p.film,0,true);sound=loud(p.film);v.muted=!sound;
+    const pl=document.createElement('div');pl.appendChild(v);box.appendChild(pl);stage.appendChild(box);
+    if(player(v,pl))v.addEventListener('click',()=>toggle(v));else v.addEventListener('click',()=>setSound(!sound));
+  }else{
+    const g=document.createElement('div');g.className='mason';stage.appendChild(g);
+    /* a film's stills three across, wide; a project's pictures five across */
+    mason(g,p.stills.map(m=>({m})),p.film?3:5,(t,it,i)=>{t.tabIndex=0;t.addEventListener('click',()=>go(`${p.base}/${i+1}`));
+      t.addEventListener('keydown',e=>{if(e.key==='Enter')go(`${p.base}/${i+1}`);});});
+    const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}
+  }
+  let h='';
+  if(p.desc.length)h+=`<div class="para">${p.desc.map(r=>`<p>${r.map(x=>x.href?`<a class="hl" href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)).join('')}</p>`).join('')}</div>`;
+  /* a credit with a link (their portfolio) has its name as one, like the
+     other links of the text; in a line of several ('A + B') each name that
+     has a link somewhere in the CMS gets its own */
+  const a=(u,t)=>`<a class="hl" href="${esc(u)}" target="_blank" rel="noopener">${T(t)}</a>`;
+  if(p.credits.length)h+=`<div class="credits">${p.credits.map(c=>{
+    const name=or(c.name),parts=name.split(/\s+\+\s+/),own=href(c.url);
+    const who=own&&parts.length<2?a(own,name):parts.map(n=>{const u=PEOPLE.get(pkey(n))||(own&&parts.length<2?own:null);return u?a(u,n):T(n);}).join(' + ');
+    return lineHTML(T(or(c.role)),who,'');}).join('')}</div>`;
+  if(p.link)h+=`<a class="visit hl cap" href="${esc(p.link)}" target="_blank" rel="noopener">Visit The Project ↗</a>`;
+  ptext.innerHTML=h;
+  ctl();
+  document.title=`${p.title} — D-NG.XYZ`;
+}
+const nextOf=p=>IX[(IX.indexOf(p)+1)%IX.length];
+const prevOf=p=>{const i=IX.indexOf(p);return IX[(i<1?IX.length:i)-1];};
+const infoText=()=>ptext.querySelectorAll('.para p,.credits .line>span,.visit');
+function texting(on){$('#project').classList.toggle('texting',on);ctl();wipe(infoText(),on);}
+/* the controls, always in this order: Infos · Sound · Film/Stills · Back · Next */
+function ctl(){
+  const p=cur,open=$('#project').classList.contains('texting');let h='';
+  if(p.desc.length||p.credits.length||p.link)h+=`<button class="hl cap" id="tTxt">${open?'[−]':'[+]'} Infos</button>`;
+  if(stageSolo())h+=`<button class="hl cap" id="tSnd">Sound ${sound?'On':'Off'}</button>`;
+  if(p.film)h+=mode==='film'?(p.stills.length?`<a class="hl cap" href="${p.base}/stills">[+] Stills</a>`:''):`<a class="hl cap" href="${p.base}">[+] Film</a>`;
+  /* while the infos are open, Back and Next give way to the year — they
+     keep their room, so nothing else moves, and the year takes Next's place */
+  const gone=open?' gone" tabindex="-1':'';
+  h+=`<a class="hl cap back${gone}" href="${from}">Back</a>`;
+  if(IX.length>1)h+=`<a class="hl cap${gone}" href="${nextOf(p).base}">Next</a>`;   /* Next always rightmost */
+  if(open)h+=`<span class="cap yr">${esc(or(p.year))}</span>`;
+  redraw(pctl,h);
+  $('#tTxt')?.addEventListener('click',()=>texting(!open));
+  $('#tSnd')?.addEventListener('click',()=>setSound(!sound));
+}
+
+/* ── ENLARGED ── */
+const lb=$('#lb');let LB=null;   // {p, list, i, grid, back}
+function lbRect(m){
+  const W=innerWidth,H=innerHeight,phone=W<=760,u=W/1920;
+  const mw=phone?W:W-2*125*u,mh=H-2*(phone?100:Math.max(70,153*u));
+  const ar=m.ar||1.5;let w=mw,h=w/ar;if(h>mh){h=mh;w=h*ar;}
+  return{x:(W-w)/2,y:(H-h)/2,w,h};
+}
+const tileOf=i=>LB?.find?LB.find(i):(LB?.grid?._tiles||[])[i]||null;
+const unaway=()=>document.querySelectorAll('.tile.away').forEach(t=>t.classList.remove('away'));
+function place(fig,r){Object.assign(fig.style,{width:r.w+'px',height:r.h+'px',transform:`translate(${r.x}px,${r.y}px)`});}
+function lbFill(){
+  const {list,i,p}=LB,m=list[i];
+  const line=$('#lbline .line');
+  const gp=p.isGal?G.items[i].p:null;
+  const who=gp||p,first=!LB.up;LB.up=true;
+  if(first){clearTimeout(line._t);line._said=null;}
+  if(first||line._p!==who){line._p=who;say(line,()=>fillP(line,who),{delay:first?160:0});}
+  /* only what the picture can't do itself: sound, the way to its project
+     (it closes with a click round it or Esc, steps with its halves) */
+  let h='';
+  if(m.video)h+=`<button class="hl cap" id="lSnd">Sound ${sound?'On':'Off'}</button>`;
+  if(gp)h+=`<a class="hl cap" href="${gp.base}">View Project</a>`;
+  if(first)$('#lbctl').innerHTML='';
+  redraw($('#lbctl'),h,{delay:first?160:0});
+  $('#lSnd')?.addEventListener('click',()=>setSound(!sound));
+}
+function figFor(m,thumbImg){
+  const fig=document.createElement('div');fig.className='fig';
+  /* the thumbnail's picture first (already loaded), the full one over it */
+  if(thumbImg&&thumbImg.tagName==='IMG'){const lo=new Image();lo.src=thumbImg.currentSrc||thumbImg.src;fig.appendChild(lo);}
+  const hi=mediaEl(m,2400,true);hi.classList.add('hi');
+  if(hi.tagName==='VIDEO'){io.unobserve(hi);sound=loud(m);hi.muted=!sound;hi.play().catch(()=>{if(sound)blocked(hi);});}
+  fig.appendChild(hi);
+  const long=hi.tagName==='VIDEO'&&player(hi,fig);
+  if(LB.list.length<2)fig.classList.add('solo');
+  /* the picture's left half goes back, its right half on */
+  const side=e=>{const r=fig.getBoundingClientRect();return e.clientX<r.left+r.width/2?-1:1;};
+  fig.addEventListener('pointermove',e=>fig.classList.toggle('back',side(e)<0));
+  fig.addEventListener('click',e=>{if(!LB)return;if(long){toggle(hi);return;}LB.list.length>1?lbStep(side(e)):go(LB.back);});
+  return fig;
+}
+function lbOpen(p,grid,i,back,find){
+  const list=p.stills;i=Math.max(0,Math.min(i,list.length-1));const m=list[i];if(!m)return;
+  if(LB&&LB.p===p){
+    /* come from the project before or after (lbCross): already up, its page has just been drawn under it */
+    if(LB.wait){LB.wait=false;tileOf(LB.i)?.classList.add('away');
+      const v=[...lb.querySelectorAll('.fig video')].pop();sound=!!v&&!v.muted;lbFill();return;}
+    if(LB.i!==i){LB.i=i;lbShow();}return;}
+  if(LB)lbClose(true);
+  LB={p,list,i,grid,back,find};
+  document.querySelectorAll('.view.on video').forEach(v=>v.pause());
+  const t=tileOf(i),r1=lbRect(m);
+  const fig=figFor(m,t?.querySelector('img'));lb.appendChild(fig);place(fig,r1);
+  const r0=t?.getBoundingClientRect();
+  if(r0&&r0.bottom>0&&r0.top<innerHeight){
+    fig.style.transition='none';
+    fig.style.transform=`translate(${r0.left}px,${r0.top}px) scale(${r0.width/r1.w},${r0.height/r1.h})`;
+    t.classList.add('away');
+  }else{fig.style.transition='none';fig.style.opacity=0;}
+  fig.getBoundingClientRect();
+  lbFill();lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.documentElement.classList.add('locked');
+  requestAnimationFrame(()=>{fig.style.transition='transform .8s var(--ease),opacity .45s ease';place(fig,r1);fig.style.opacity=1;});
+}
+/* past a project's last picture comes the next project's first; before its
+   first, the last of the project before (the gallery goes round on itself) */
+function lbStep(d,axis='x'){
+  if(!LB)return;const n=LB.list.length,i=LB.i+d;
+  if(!LB.p.isGal&&(i<0||i>=n)){const q=d>0?nextOf(LB.p):prevOf(LB.p);if(q&&q!==LB.p){lbCross(q,d,axis);return;}}
+  if(n<2)return;LB.i=(i%n+n)%n;if(!LB.p.isGal)history.replaceState(null,'',`${LB.p.base}/${LB.i+1}`);lbShow(d,axis);
+}
+async function lbCross(q,d,axis){
+  const at=LB;if(!q.filmKnown){await ensureFilm(q);if(LB!==at)return;}
+  if(!q.stills.length){go(q.base);return;}   /* a film alone: its page is the film */
+  const i=d>0?0:q.stills.length-1;
+  LB={p:q,list:q.stills,i,grid:null,wait:true,back:q.film?`${q.base}/stills`:q.base,
+    up:true,find:k=>cur===q?(stage.querySelector('.mason')?._tiles||[])[k]:null};
+  history.replaceState(null,'',`${q.base}/${i+1}`);
+  lbShow(d,axis);route();
+}
+function lbShow(d=0,axis='x'){
+  const old=[...lb.querySelectorAll('.fig')];const m=LB.list[LB.i];
+  unaway();tileOf(LB.i)?.classList.add('away');
+  const r=lbRect(m),fig=figFor(m,tileOf(LB.i)?.querySelector('img'));place(fig,r);
+  const k=Math.min(innerWidth,innerHeight)*.06*d,dx=axis==='x'?k:0,dy=axis==='y'?k:0;
+  fig.style.opacity=0;fig.style.transform=`translate(${r.x+dx}px,${r.y+dy}px)`;lb.appendChild(fig);fig.getBoundingClientRect();
+  fig.style.transition='opacity .45s var(--ease),transform .6s var(--ease)';
+  requestAnimationFrame(()=>{fig.style.opacity=1;fig.style.transform=`translate(${r.x}px,${r.y}px)`;});
+  old.forEach(o=>{const ox=parseFloat(o.style.transform.match(/translate\(([-\d.]+)px/)?.[1]||0),oy=parseFloat(o.style.transform.match(/,\s*([-\d.]+)px\)/)?.[1]||0);
+    o.style.transition='opacity .3s ease,transform .5s var(--ease)';o.style.opacity=0;o.style.transform=`translate(${ox-dx}px,${oy-dy}px)`;setTimeout(()=>{unload(o);o.remove();},520);});
+  lbFill();
+  const nx=LB.list[LB.i+1]||(LB.p.isGal?LB.list[0]:nextOf(LB.p)?.stills[0]);if(nx&&!nx.video){const im=new Image();im.src=sized(nx.url,2400);}
+}
+function lbClose(now){
+  if(!LB)return;
+  const figs=[...lb.querySelectorAll('.fig')],fig=figs[figs.length-1],t=tileOf(LB.i);LB=null;
+  wipe([...$('#lbline .line').children,...$('#lbctl').children],0);
+  lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.classList.remove('locked');
+  const done=()=>{figs.forEach(f=>{unload(f);f.remove();});unaway();
+    const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur)ctl();galRender();};
+  if(now||!fig){done();return;}
+  const r0=t?.getBoundingClientRect(),w=parseFloat(fig.style.width),h=parseFloat(fig.style.height);
+  fig.style.transition='transform .65s var(--ease),opacity .45s ease';
+  if(r0&&r0.bottom>0&&r0.top<innerHeight)fig.style.transform=`translate(${r0.left}px,${r0.top}px) scale(${r0.width/w},${r0.height/h})`;
+  else fig.style.opacity=0;
+  setTimeout(done,660);
+}
+/* a click in the empty space round the picture closes it */
+lb.querySelector('.veil').addEventListener('click',()=>{if(LB)go(LB.back);});
+/* a swipe steps: left or up for the next, right or down for the one before */
+let sx=null,sy=null;
+lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+lb.addEventListener('touchend',e=>{if(sx===null||!LB)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=sy=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;
+  if(Math.abs(dy)>Math.abs(dx))lbStep(dy<0?1:-1,'y');else lbStep(dx<0?1:-1,'x');},{passive:true});
+/* scrolling or swiping on a trackpad steps too, one picture per gesture: the
+   glide a flick leaves behind counts once, but a new flick — after a pause,
+   or pushing again while the last one still glides — is a new step, however
+   fast they come */
+let wAcc=0,wLock=false,wT=0,wLast=0,wPrev=0,wStep=0;
+lb.addEventListener('wheel',e=>{
+  if(!LB)return;e.preventDefault();
+  const d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX,a=Math.abs(d),now=performance.now();
+  if(wLock&&(now-wPrev>110||(now-wStep>120&&a>6&&a>wLast*1.5)))wLock=false,wAcc=0;
+  wPrev=now;wLast=a;
+  clearTimeout(wT);wT=setTimeout(()=>{wLock=false;wAcc=0;},160);
+  if(wLock)return;
+  if(d*wAcc<0)wAcc=0;
+  wAcc+=d;
+  if(Math.abs(wAcc)>24){lbStep(wAcc>0?1:-1,Math.abs(e.deltaY)>=Math.abs(e.deltaX)?'y':'x');wLock=true;wStep=now;wAcc=0;}
+},{passive:false});
+/* and with a mouse, a picture can be dragged aside like a finger would */
+let mx=null,my=null,dragged=false;
+lb.addEventListener('dragstart',e=>e.preventDefault());
+lb.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){mx=e.clientX;my=e.clientY;}});
+addEventListener('pointerup',e=>{if(mx===null||!LB){mx=null;return;}const dx=e.clientX-mx,dy=e.clientY-my;mx=my=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;dragged=true;setTimeout(()=>dragged=false,0);
+  if(Math.abs(dy)>Math.abs(dx))lbStep(dy<0?1:-1,'y');else lbStep(dx<0?1:-1,'x');});
+lb.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false;}},true);
+
+/* ── ROUTES ── #gallery · #projects · #about · #p/slug[/stills|/n]
+   (#overview, #index and #infos, the old names, still lead to the first three)
+   Views cross-fade (out .2s, in .5s); an enlarged piece opens over its grid
+   without the grid moving, once the grid is there */
+let state={view:null,key:null},routeN=0,leaveT=0,afterShow=null;
+
+/* the pages made of text: erased, then written — no fade; the pages of
+   pictures fade, their lines erased and written with them */
+const TEXT={projects:1,infos:1};
+const wordsOf=v=>v.id!=='project'?v.querySelectorAll('.line>span')
+  :[...$('#plabel .line').children,...pctl.children,...(v.classList.contains('texting')?infoText():[])];
+function go(h){if(location.hash===h)route();else location.hash=h;}
+function show(id,key,here,render,after){
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.to===here));
+  if(state.view===id&&state.key===key){after?.();return;}
+  if(state.view==='gallery')G.pos=scrollY;
+  state={view:id,key};
+  document.body.dataset.view=id;
+  hoverSay(null);
+  document.querySelectorAll('.hovering').forEach(g=>g.classList.remove('hovering'));G.hov=null;
+  const pv=$('#preview');unload(pv);pv.replaceChildren();
+  const now=document.querySelector('.view.on'),next=$('#'+id);
+  clearTimeout(leaveT);afterShow=after||null;
+  const lively=now&&!CALM.matches&&!loading();
+  /* back to a page of text before it was gone: written again from where it is */
+  if(lively&&now===next&&TEXT[id]){afterShow=null;wipe(wordsOf(next),1);return;}
+  const enter=()=>{
+    if(now)unwipe(wordsOf(now));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on','shown','leaving'));
+    render?.();
+    const text=lively&&TEXT[id];
+    next.classList.add('on');if(text)next.classList.add('shown','still');
+    window.scrollTo(0,id==='gallery'&&G.ready?(G.pos??G.BIG/2):0);
+    if(id==='gallery'){G.Q=null;galRender();}
+    if(text){
+      afterShow=null;if(id==='projects'&&!canHover()&&PL){PL.unfocus();PL.room();PL.focus(0);}
+      wipe(wordsOf(next),1);next.getBoundingClientRect();next.classList.remove('still');return;
+    }
+    if(lively&&id==='project'&&!next.classList.contains('intro'))wipe(wordsOf(next),1,{delay:60});
+    next.getBoundingClientRect();
+    requestAnimationFrame(()=>{next.classList.add('shown');replayVisible();const a=afterShow;afterShow=null;a?.();});
+  };
+  if(!now){enter();return;}
+  const ms=lively?wipe(wordsOf(now),0):0,text=lively&&TEXT[now.id];
+  if(!text)now.classList.add('leaving');
+  leaveT=setTimeout(enter,text?ms:200);
+}
+/* ── A PROJECT'S INTRO (not over the loader, nor when a link opens a piece
+   enlarged, nor between a project's film and its stills) ── */
+const pintro=$('#pintro');let introT=[];
+function introEnd(){introT.forEach(clearTimeout);introT=[];pintro.className='';$('#project').classList.remove('intro');}
+function introLeave(){
+  introT.forEach(clearTimeout);introT=[];if(!pintro.classList.contains('on'))return;
+  const a=pintro.firstElementChild.getBoundingClientRect(),b=$('#plabel .line').getBoundingClientRect();
+  pintro.style.setProperty('--dy',(b.top-a.top)+'px');pintro.classList.add('go');
+  wipe([pintro.firstElementChild.lastElementChild],0);wipe(pctl.children,1,{delay:260});
+  introT.push(setTimeout(()=>{$('#project').classList.remove('intro');introT.push(setTimeout(introEnd,60));},620));
+}
+function intro(p){
+  introEnd();if(loading())return;
+  const words=pintro.firstElementChild.children;unwipe(words);fillP(pintro.firstElementChild,p,true);
+  $('#project').classList.add('intro');pintro.className='on';pintro.getBoundingClientRect();
+  pintro.classList.add('in');   /* not on a frame: a background tab must still get there */
+  wipe(words,1,{delay:100,ms:300});
+  introT.push(setTimeout(introLeave,850));
+}
+pintro.addEventListener('click',introLeave);
+async function route(){
+  const n=++routeN;
+  const h0=decodeURIComponent(location.hash.slice(1))||'gallery',h={overview:'gallery',index:'projects',infos:'about'}[h0]||h0;
+  const pm=h.match(/^p\/([^/]+)(?:\/(.+))?$/);
+  if(pm){
+    const p=ALL.find(x=>x.slug===pm[1]);if(!p){go('#gallery');return;}
+    if(!p.filmKnown){await ensureFilm(p);if(n!==routeN)return;}
+    const sub=pm[2],num=+sub;
+    const m=p.film&&!sub?'film':'grid';
+    if(!(num>0))lbClose();
+    const fresh=state.view!=='project'||!String(state.key).startsWith(p.slug+'|');
+    /* from a page of text, the intro waits for it to be erased */
+    const say=fresh&&!(num>0),late=say&&TEXT[state.view];
+    if(say&&!late)intro(p);else if(fresh)introEnd();
+    show('project',p.slug+'|'+m,from.slice(1),()=>{if(late)intro(p);renderProject(p,m);},
+      num>0?()=>lbOpen(p,stage.querySelector('.mason'),num-1,p.film?`${p.base}/stills`:p.base):null);
+    return;
+  }
+  lbClose();
+  const v=['gallery','projects','about'].includes(h)?h:'gallery',id=v==='about'?'infos':v;
+  from='#'+v;
+  document.title=(v==='gallery'?'':v[0].toUpperCase()+v.slice(1)+' — ')+'D-NG.XYZ';
+  introEnd();
+  show(id,v,v,null,v==='projects'&&!canHover()&&PL?()=>{PL.unfocus();PL.room();setTimeout(()=>state.view==='projects'&&PL.focus(0),500);}:null);
+}
+addEventListener('hashchange',route);
+/* Projects or About clicked again while on it: back to the gallery */
+$('#nav').addEventListener('click',e=>{
+  const a=e.target.closest('a[data-to]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  if(state.view===(a.dataset.to==='about'?'infos':a.dataset.to)){e.preventDefault();go('#gallery');}
+});
+addEventListener('keydown',e=>{
+  if(LB){
+    if(e.key==='Escape')go(LB.back);
+    if(e.key==='ArrowRight')lbStep(1);
+    if(e.key==='ArrowLeft')lbStep(-1);
+    return;
+  }
+  if(state.view==='project'&&cur&&IX.length>1&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&!(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)){
+    e.preventDefault();go((e.key==='ArrowRight'?nextOf(cur):prevOf(cur)).base);return;}
+  if(state.view==='project'&&e.key==='Escape'){
+    const pr=$('#project');
+    if(pr.classList.contains('texting'))texting(false);else go(from);
+  }
+});
+stage.addEventListener('click',e=>{
+  const pr=$('#project');
+  if(pr.classList.contains('texting')&&!e.target.closest('#ptext')){texting(false);e.stopPropagation();}
+},true);
+load();
+/* the loading Siri: three seconds, then it dissolves — and the white lifts
+   off the site while it is still going, the words written as the white thins */
+(()=>{
+  const l=$('#loader');
+  /* the white starts to lift while the orb is still dissolving */
+  setTimeout(()=>l.classList.add('bye'),2400);
+  setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),1550);
+    /* and the site's words are written as it lifts */
+    const v=document.querySelector('.view.on');
+    wipe([$('#logo'),...$('#nav').children,...(LB?[...$('#lbline .line').children,...$('#lbctl').children]:v?wordsOf(v):[])],1,{delay:320,ms:520});
+  },2550);
+})();
+</script>
+<script src="closed/orb.js?v=2"></script>
+</body>
+</html>
