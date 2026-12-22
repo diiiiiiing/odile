@@ -15,42 +15,40 @@
 <link rel="preconnect" href="https://cdn.sanity.io" crossorigin>
 <link rel="preconnect" href="https://zgrgr7sj.api.sanity.io" crossorigin>
 <style>
-  /* work6 (a new version, from work3) — PORTFOLIO-CLEAN › COMMERCIAL V2 (Figma 201:308), drawn at 1920×1081.
-     Everything is that frame scaled to the window (1 Figma px = 1/1920 of the
-     width), type included, so the page keeps its proportions on any screen.
+  /* work6 — a new version, from work3. Home is the Index.
 
-     ONE SYSTEM
-     · white ground, black type; grey only for what steps back (the fade under
-       the pointer, the place you're in)
-     · Lexend Zetta for the name, Lexend Giga for everything else (−10%,
-       capitalised words)
-     · two measures: the margin (20) and the gap (125)
-     · every line of text on the four columns below
-     · image grids: columns one cell wide (284), a gap apart, edge to edge —
-       five across; three across for film stills. Every picture takes its
-       column's full width at its own proportions: never cropped, never
-       narrower than its neighbours
-     · four columns: the margin · one cell in (284) · the centre · the right
-       edge. Lists (projects, infos) hang from y=153; a project's line, an
-       enlarged picture's and the gallery's hover line sit at the bottom,
-       controls taking the fourth column; rows step by 40
-     · nothing scrolls but a grid too long to be drawn into the window */
+     ONE GRID, on every page — read off the mockups (2000 wide: a margin of
+     14, five columns of 328, 83 apart, which comes to 1986 exactly) and
+     scaled to the window:
+       c1       the margin column: a project's title, Index, Previous
+       c2 – c4  the frame's width: a project's pictures three across, its
+                film, the Index's columns, the card, an enlarged picture
+       c5       the right edge: the year, Next, infos
+     and ONE FRAME HIGH: from --top (26% of the window) to the window less
+     --top. What's longer than the frame scrolls from its top line; what's
+     shorter sits in its middle; the Index's Gallery stands on its bottom line.
+     The grid modulates: the gallery takes all five columns; fewer pictures
+     than columns sit centred, half a step over.
+
+     LINES — a project's line at the top (title c1 · client c2 · discipline
+     to c4's right edge · year to the margin); the controls at the bottom on
+     the same columns; Previous · Next half-way down. White ground, black
+     type (white in difference where pictures pass under); grey only for
+     what steps back. Every text is written and erased (WIPE). */
   :root{
     --u:calc(100vw / 1920);
     --fs:clamp(8.5px,calc(12 * var(--u)),13px);
-    --fl:clamp(9.5px,calc(14 * var(--u)),15px);
-    --m:max(12px,calc(20 * var(--u)));
-    --gap:calc(125 * var(--u));
-    --cell:calc(284 * var(--u));
-    --c2:var(--cell);
-    --mid:50vw;
-    --list:calc(100vw * 2 / 3);   /* the Index's and the CV's width */
-    --top:calc(285 * var(--u));
-    --label:calc(153 * var(--u));
-    --step:max(22px,calc(40 * var(--u)));
-    --sp:calc(50 * var(--u));
+    --m:max(12px,calc(13.5 * var(--u)));
+    --gap:calc(80 * var(--u));
+    --col:calc((100vw - 2 * var(--m) - 4 * var(--gap)) / 5);
+    --step:calc(var(--col) + var(--gap));
+    --c2:calc(var(--m) + var(--step));                 /* the second column's left edge */
+    --fw:calc(3 * var(--col) + 2 * var(--gap));        /* the frame: c2 to c4 */
+    --top:26vh;
+    --fh:calc(100vh - 2 * var(--top));
+    --row:2.2em;
     --fade:.12;
-    --dim:.7;          /* pictures stepping back under the pointer: barely veiled */
+    --dim:.7;
     --mute:.42;
     --ease:cubic-bezier(.22,1,.36,1);
   }
@@ -70,33 +68,18 @@
   .hl{transition:opacity .3s var(--ease);}
   @media (hover:hover){.hl:hover{opacity:var(--mute);}}
 
-  /* ── HEADER ── the name (home) on the left; the three places on the right,
-     always the same in the same spot, the one you're in greyed */
-  #logo{position:fixed;left:var(--m);top:var(--m);z-index:60;
-    font-family:'Lexend Zetta',system-ui,sans-serif;font-size:var(--fl);letter-spacing:0;text-transform:uppercase;line-height:1;}
-  #nav{position:fixed;right:var(--m);top:var(--m);z-index:60;display:flex;gap:var(--sp);line-height:1;}
-  #nav a[aria-current]{opacity:var(--mute);}
   /* NEGATIVE — words a picture can pass under are white in difference: black
-     on the white page, the negative of the picture over one — the same ink as
-     work8's info. What they stand on must be painted in the same layer, hence
-     the project's own white; the Index is inverted whole, over its thumbnail */
-  #logo,#nav,#hoverlabel,#plabel,#pctl,#lbline,#lbctl,#pintro .line{color:#fff;mix-blend-mode:difference;}
+     on the white page, the negative of the picture over one */
+  #home,.tline,.bar,.side,#pintro .line{color:#fff;mix-blend-mode:difference;}
   #project{background:#fff;}
-  @media (min-width:761px){
-    #ptext{color:#fff;mix-blend-mode:difference;}
-    #projects{position:relative;z-index:59;color:#fff;mix-blend-mode:difference;}
-  }
-  /* while a picture is enlarged the page under it holds still */
-  html.locked{overflow:hidden;}
+  @media (min-width:761px){#ptext{color:#fff;mix-blend-mode:difference;}}
+  /* while a picture is enlarged, or the card is out, the page holds still */
+  html.locked,html.carded{overflow:hidden;}
 
-  /* ── LOADING — the Siri (work2's, the closed page's orb) on white for
-     three seconds, then the site shows through ── */
+  /* ── LOADING — the Siri on white for three seconds, then the site shows through ── */
   #loader{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:#fff;
     transition:opacity 1.4s cubic-bezier(.45,0,.2,1);}
   #loader.out{opacity:0;pointer-events:none;}
-  /* after Apple's Siri, plainly: the orb fades in, its colours turning
-     slowly in the glass, and fades out — nothing swells, nothing breathes
-     (the ball's and its light's own growing, from Figma, held still) */
   #loader .orb-stage{position:relative;width:150px;height:150px;}
   #loader .orb{position:absolute;inset:0;animation:siri-in .9s ease both;}
   #loader.bye .orb{animation:siri-out 1.1s cubic-bezier(.45,0,.25,1) both;}
@@ -113,10 +96,7 @@
 
   @property --w{syntax:'<number>';inherits:false;initial-value:1;}
 
-  /* ── VIEWS ── only the open one is on the page; it rises in as the last
-     one fades out */
-  /* (only the content rises, not the view: a moved view would carry its
-     fixed lines along with it; nothing it moves can make the page scroll) */
+  /* ── VIEWS ── only the open one is on the page; it rises in as the last one fades out */
   .view{display:none;overflow:clip;}
   .view.on{display:block;opacity:0;transition:opacity .5s var(--ease);}
   .view.on.shown{opacity:1;}
@@ -127,149 +107,125 @@
   .wipe{--a:calc(var(--tx) + var(--w) * (var(--tw) + 3em) - 3em);
     mask:linear-gradient(90deg,#000 var(--a),transparent calc(var(--a) + 3em)) 0 0/calc(100% + .3em) 100% no-repeat;
     mask-repeat:no-repeat repeat;mask-clip:no-clip;}
-  .cap.wipe:not(.visit){padding-block:.35em;margin-block:-.35em;}   /* room for the j and the p, in the same place */
+  .cap.wipe:not(.visit){padding-block:.35em;margin-block:-.35em;}
   .view.still,.view.still *{transition:none!important;}
 
-  /* ── THE LINE — title · client · disciplines on the shared columns ── */
-  .line{display:grid;grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,1fr) auto;
-    width:var(--mid);padding-left:var(--m);align-items:baseline;line-height:1;}
-  .line>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    padding:.35em 0;margin:-.35em 0;}   /* the trim cuts at the baseline: room for g, p, é */
-  .line>span:nth-child(2){padding-right:1.5em;}
-  /* the lists' row: four columns across the page */
-  .line.l4{width:100%;padding:0 var(--m);grid-template-columns:calc(var(--c2) - var(--m)) calc(var(--mid) - var(--c2)) minmax(0,1fr) 7.6em;}   /* the last column a fixed width: the years start on one line */
-  .line.l4>span:nth-child(3){padding-right:1.5em;}
-  .hoverlabel{position:fixed;left:0;right:0;bottom:var(--m);z-index:40;opacity:0;pointer-events:none;}
-  .hoverlabel.on{opacity:1;}
+  /* ── THE LINES ── */
+  .line{display:grid;align-items:baseline;line-height:1;}
+  .line>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.35em 0;margin:-.35em 0;}
+  /* a project's line: title c1 · client c2 · discipline to c4's right edge · year to the margin */
+  .line.pl{grid-template-columns:var(--step) minmax(0,1fr) auto var(--step);padding:0 var(--m);}
+  .line.pl>span:nth-child(2){padding-right:1.5em;}
+  .line.pl>span:nth-child(n+3){text-align:right;}
+  /* the Index's rows: on the frame, by half steps (project c2 · client c2½ ·
+     discipline c3½), the year to c4's right edge */
+  .line.ix{grid-template-columns:calc(var(--step) / 2) var(--step) minmax(0,1fr) auto;width:var(--fw);margin-left:var(--c2);
+    height:var(--row);align-items:center;}
+  .line.ix>span{padding-right:1.5em;}
+  .line.ix>span:last-child{padding-right:0;text-align:right;}
+  /* a credit: the role in c1, the name in c2 */
+  .line.cr{grid-template-columns:var(--step) minmax(0,1fr);padding-left:var(--m);}
+  /* the top line, the bottom bar, the sides */
+  .tline{position:fixed;left:0;right:0;top:var(--m);z-index:40;pointer-events:none;}
+  #hoverlabel{opacity:0;}
+  #hoverlabel.on{opacity:1;}
+  .bar{position:fixed;left:0;right:0;bottom:var(--m);z-index:30;padding:0 var(--m);display:grid;
+    grid-template-columns:var(--step) minmax(0,1fr) auto minmax(0,1fr) var(--step);align-items:baseline;line-height:1;pointer-events:none;}
+  .bar>*{pointer-events:auto;white-space:nowrap;grid-row:1;}
+  .bar .s1{grid-column:1;justify-self:start;}
+  .bar .s2{grid-column:2;justify-self:start;}
+  .bar .s3{grid-column:3;justify-self:center;}
+  .bar .s4{grid-column:4;justify-self:end;}
+  .bar .s5{grid-column:5;justify-self:end;}
+  .bar .gone{visibility:hidden;pointer-events:none;}
+  .side{position:fixed;left:0;right:0;top:50%;z-index:30;padding:0 var(--m);display:flex;justify-content:space-between;
+    line-height:1;pointer-events:none;translate:0 -50%;}
+  .side>*{pointer-events:auto;}
+  #project.texting #pnav>*{pointer-events:none;}
 
-  /* ── GRIDS — columns of equal width, pictures at their own proportions ── */
-  .mason{display:grid;grid-template-columns:repeat(var(--n,5),var(--cell));gap:var(--gap);align-items:start;width:100%;}
-  /* fewer columns than the grid's own (a film's stills, or a project's
-     pictures given way to four, three…): larger, justified edge to edge */
-  .mason.wide,.mason.fit{grid-template-columns:repeat(var(--n,3),calc((100vw - (var(--n,3) - 1) * var(--gap)) / var(--n,3)));}
-  /* drawn in to hold in the window (deal): smaller, still from edge to edge */
-  .mason.held{grid-template-columns:repeat(var(--n),var(--tile));justify-content:space-between;row-gap:var(--rg);}
+  /* ── INDEX (home) — the name at the top; the rows in the frame's middle;
+     Gallery on its bottom line ── */
+  #home{position:relative;z-index:59;}
+  #name{position:absolute;left:0;right:0;top:var(--m);text-align:center;line-height:1;}
+  #home .frame{min-height:100vh;padding:var(--top) 0;display:flex;flex-direction:column;}
+  #home .mid{flex:1;display:flex;flex-direction:column;justify-content:center;}
+  #galk{align-self:flex-start;margin-left:var(--c2);line-height:1;translate:0 -50%;}
+  #rows .head{opacity:var(--mute);margin-bottom:1.4em;}
+  #rows a.line>span{pointer-events:none;}
+  #rows .line{transition:opacity .45s var(--ease);}
+  #rows.hovering .line:not(.head){opacity:var(--fade);}
+  #rows.hovering .line.near{opacity:var(--mute);}
+  #rows.hovering .line.lit{opacity:1;}
+  /* the project under the pointer: its thumbnail in the frame, under the rows */
+  #preview{position:fixed;left:var(--c2);top:var(--top);width:var(--fw);height:var(--fh);z-index:58;pointer-events:none;}
+  #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .45s var(--ease);}
+  #preview>.in{opacity:1;}
+  #preview>.out{opacity:0!important;}
+
+  /* ── GRIDS — columns of the grid's width, a gap apart, centred: a project's
+     three (c2–c4), the gallery's five. Every picture takes its column's full
+     width at its own proportions, rows hung from their top line ── */
+  .mason{display:grid;grid-template-columns:repeat(var(--n,3),var(--col));gap:var(--gap);justify-content:center;align-items:start;}
   .tile{position:relative;width:100%;cursor:pointer;background:#f4f4f4;
     transition:opacity .6s var(--ease),background-color .6s ease;}
   .tile.ready{background-color:transparent;}
   .tile img,.tile video{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .6s var(--ease);}
   .tile .in{opacity:1;}
-  .tile.away{visibility:hidden;}          /* its picture is out, enlarged */
+  .tile.away{visibility:hidden;}
 
-  /* ── GALLERY — endless both ways: the page is very tall and you land in
-     its middle; only the pieces near the window are on the page ── */
-  #ovGrid{position:relative;width:100%;}
-  #ovGrid .tile{position:absolute;left:0;top:0;}
+  /* ── GALLERY — every picture, by project, then by colour ── */
+  #gallery .rise{padding:var(--top) 0;}
   #ovGrid.hovering .tile{opacity:var(--dim);}
   #ovGrid.hovering .tile.lit{opacity:1;}
-  /* the second version: the wall held in the window, the page's height only
-     there to be scrolled */
-  html.g2 #ovGrid{position:fixed;left:0;top:0;width:100vw;height:100vh!important;overflow:hidden;}
-  /* ── PROJECTS · INFOS — lists from y=153 on the grid, one window high */
-  #projects,#infos{padding:var(--label) 0 var(--m);}
-  .head{opacity:var(--mute);}
 
-  /* ── PROJECTS ── */
-  #projects .rows{display:flex;flex-direction:column;}
-  /* Main · Commercial: the one shown black, the other grey */
-  #projects .line{height:var(--step);align-items:start;transition:opacity .45s var(--ease);}
-  /* a row answers to the pointer within its own height only: its words'
-     overhang (room for g, p, é) doesn't reach into the next one */
-  #projects a.line>span{pointer-events:none;}
-  #projects .rows.hovering .line{opacity:var(--fade);}
-  #projects .rows.hovering .line.near{opacity:var(--mute);}
-  #projects .rows.hovering .line.lit{opacity:1;}
-  /* the project under the pointer: in the third the list leaves on the
-     right, hanging from the list's top line, flush left — never over a row */
-  #preview{position:fixed;right:0;bottom:0;width:calc(100vw * 2 / 3);height:calc(100vh * 2 / 3);z-index:58;pointer-events:none;}   /* flush to the corner, free to pass under the list */
-  #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right bottom;
-    opacity:0;transition:opacity .45s var(--ease);}
-  #preview>.in{opacity:1;}
-  #islider{display:none;}
-  #preview>.out{opacity:0!important;}
-
-  /* ── INFOS ── the projects' rows, holding the CV */
-  #infos .line{min-height:var(--step);align-items:start;}
-  #infos .line>span{white-space:normal;}
-  #infos .line .wrap{grid-column:2 / span 3;line-height:1.5;}
-  #infos .line .wrap.cl{grid-column:1 / -1;text-align:left;}
-  #infos .gapline{height:var(--step);}
-  #infos .lc{text-transform:none;}
-  /* quiet: on a computer the CV and the Index keep to two thirds of the
-     page, on the columns of every other line (one cell in, the centre), their
-     rows close together, a line's breath between the CV's tables */
-  @media (min-width:761px){
-    #cv,#rows{width:var(--list);}
-    /* client and discipline share the room equally; the years in their own column */
-    #infos .line.l4,#projects .line.l4{grid-template-columns:calc(var(--c2) - var(--m)) minmax(0,.8fr) minmax(0,1.2fr) 7.6em;}
-    #projects .line.l4.head{margin-bottom:1.4em;}   /* air between the headings and the projects */
-    #infos .line.prof>span:nth-child(2){grid-column:2 / 4;}   /* the services run across; the location sits on the years */
-    #infos .line.prof>span:nth-child(3){display:none;}
-    #infos .line.prof>span:nth-child(4){white-space:nowrap;}
-    #infos .line,#projects .line{min-height:0;height:auto;padding-top:.75em;padding-bottom:.75em;}
-    #infos .line>span,#projects .line>span{line-height:1.45;}
-    #infos .gapline{height:calc(2.2 * var(--fs));}
-  }
-
-  /* ── PROJECT ── a film alone in the middle, or the project's grid */
-  #project .stage{min-height:100svh;display:flex;align-items:center;justify-content:center;
-    padding:var(--label) 0 calc(2 * var(--m) + var(--fs) + var(--step));transition:opacity .5s var(--ease),transform .7s var(--ease);}
+  /* ── PROJECT — a film alone in the frame, or the project's pictures ── */
+  #project .stage{min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:var(--top) 0;transition:opacity .5s var(--ease),transform .7s var(--ease);}
   #project.texting .stage{opacity:var(--fade);}
   .film{display:flex;align-items:center;justify-content:center;width:100%;}
-  /* ── PLAYER — a video of 30 s or more: a bare line under its bottom edge
-     fills from left to right as it plays; a click pauses, another plays on ── */
   .pl{position:relative;line-height:0;}
   .pbar{position:absolute;left:0;top:100%;width:100%;height:2px;background:#000;transform:scaleX(var(--f,0)) scaleY(var(--k,1));transform-origin:0 0;
     transition:transform .25s var(--ease);pointer-events:none;}
-  /* the line can be taken and slid to any moment: it answers a little round
-     itself, and thickens while held */
   .pzone{position:absolute;left:0;right:0;top:calc(100% - 10px);height:26px;cursor:ew-resize;touch-action:none;z-index:2;}
   .pl.scrub .pbar,.pzone:hover+.pbar{--k:2;}
   .pl.scrub .pbar{transition:none;}
   #lb .fig.pl,#lb .fig.pl.back{cursor:pointer;}
-  .film video{max-width:calc(682 * var(--u));max-height:calc(511 * var(--u));width:auto;height:auto;cursor:pointer;
+  .film video{max-width:var(--fw);max-height:var(--fh);width:auto;height:auto;cursor:pointer;
     opacity:0;transition:opacity .6s var(--ease);}
   .film .in{opacity:1;}
-  .barline{position:fixed;left:0;right:0;bottom:var(--m);z-index:30;pointer-events:none;}
-  .barline a,.barline button{pointer-events:auto;}
-  .ctl{position:fixed;right:var(--m);bottom:var(--m);z-index:30;display:flex;gap:var(--sp);line-height:1;}
-  .ctl .gone{visibility:hidden;pointer-events:none;}
-  .ctl .yr{position:absolute;right:0;top:0;}
-  #ptext{position:fixed;left:0;bottom:calc(var(--m) + var(--step));z-index:29;width:var(--mid);
-    max-height:calc(100vh - 2 * var(--top));overflow:auto;scrollbar-width:none;
+  /* the infos: hung from the frame's top line, the text from c2, the credits on c1 · c2 */
+  #ptext{position:fixed;left:0;top:var(--top);z-index:29;width:calc(var(--c2) + 2 * var(--col) + var(--gap));
+    max-height:var(--fh);overflow:auto;scrollbar-width:none;
     opacity:0;visibility:hidden;transform:translateY(calc(10 * var(--u)));
     transition:opacity .35s var(--ease),transform .5s var(--ease),visibility 0s .35s;}
   #ptext::-webkit-scrollbar{display:none;}
   #project.texting #ptext{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease),transform .6s var(--ease);}
-  @media (min-width:761px){   /* its text is written and erased (WIPE); on a phone it is a sheet that slides */
+  @media (min-width:761px){
     #ptext{opacity:1;transform:none;transition:visibility 0s .2s;}
     #project.texting #ptext{transition:none;}
   }
   #ptext .para{margin-left:var(--c2);text-transform:none;}
   #ptext .para p+p{margin-top:1.5em;}
   #ptext .credits{margin-top:2em;}
-  #ptext .credits .line{height:calc(var(--step) * .6);}
+  #ptext .credits .line{height:2em;}
   #ptext .visit{display:inline-block;margin:2em 0 0 var(--c2);}
 
-  /* ── ENLARGED — a picture grows out of its place in the grid to the
-     middle of the page as the page whitens behind it; ← →, a swipe or a
-     click on either half steps through; Esc or a click round it sends it
-     back into its place ── */
-  #lb{position:fixed;inset:0;z-index:50;pointer-events:none;}
-  /* ── A PROJECT'S INTRO — on white, its line (the list's row: title ·
-     client · discipline · year, on the same columns) is written in the middle of
-     the screen, holds, then goes down to its place at the bottom of the page
-     as the white lifts off the project. A click skips it ── */
-  /* (no box of its own: its line inverts over the page, not within itself) */
+  /* ── A PROJECT'S INTRO — on white, its line is written in the middle of the
+     screen, holds, then goes up to its place as the white lifts ── */
   #pintro{display:none;cursor:pointer;}
   #pintro.on{display:contents;}
   #pintro::before{content:"";position:fixed;inset:0;z-index:57;background:#fff;opacity:0;transition:opacity .3s var(--ease);}
   #pintro.in::before{opacity:1;}
-  #pintro .line{position:fixed;z-index:57;left:0;top:calc(50% - var(--fs) / 2);}
+  #pintro .line{position:fixed;z-index:57;left:0;right:0;top:calc(50% - var(--fs) / 2);}
   #pintro.go{pointer-events:none;}
   #pintro.go::before{opacity:0;transition:opacity .5s cubic-bezier(.5,0,.2,1) .08s;}
   #pintro.go .line{transform:translateY(var(--dy,0));transition:transform .6s cubic-bezier(.85,0,.15,1);}
   #project.intro:not(.leaving) #plabel{opacity:0;transition:none;}
+
+  /* ── ENLARGED — a picture grows out of its place to the frame as the page
+     whitens behind it ── */
+  #lb{position:fixed;inset:0;z-index:50;pointer-events:none;}
+  #lb:not(.open) *{pointer-events:none!important;}
   #lb .veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s var(--ease);cursor:zoom-out;}
   #lb.open{pointer-events:auto;touch-action:none;}
   #lb.open .veil{opacity:1;}
@@ -279,111 +235,60 @@
   #lb .fig img,#lb .fig video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
   #lb .fig .hi{opacity:0;transition:opacity .5s ease;}
   #lb .fig .hi.in{opacity:1;}
-  #lb .barline,#lb .ctl{opacity:0;transition:opacity .35s var(--ease);z-index:2;}
-  #lb.open .barline,#lb.open .ctl{opacity:1;transition:none;}
+  #lb .tline,#lb .bar,#lb .side{opacity:0;transition:opacity .35s var(--ease);z-index:2;}
+  #lb.open .tline,#lb.open .bar,#lb.open .side{opacity:1;transition:none;}
 
-  /* ── PHONE — the same system on two columns, with the manners of an
-     iPhone: bars of frosted glass over what scrolls, room for the notch and
-     the home bar, lists as cells over hairlines (the secondary line grey),
-     the project's text as a sheet rising from the bottom, the enlarged
-     picture edge to edge. No hovering: the list's thumbnails come round by
-     themselves, or under a finger ── */
+  /* ── THE CARD — in place of About: a card left in the Index's corner. Taken
+     out, it comes to the middle as the page blurs behind it, and leans a
+     little towards the pointer. Moved by springs, transform only ── */
+  #veil{position:fixed;inset:0;z-index:70;background:rgba(255,255,255,.5);
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+    opacity:0;visibility:hidden;transition:opacity .9s var(--ease),visibility 0s .9s;}
+  html.carded #veil{opacity:1;visibility:visible;transition:opacity .9s var(--ease);}
+  #card{position:fixed;left:0;top:0;z-index:71;cursor:pointer;transform-origin:50% 50%;will-change:transform;visibility:hidden;}
+  #card img{position:relative;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;}
+  #card .sh{position:absolute;inset:5% 4%;background:#000;filter:blur(24px);opacity:.07;will-change:transform,opacity;}
+  html.carded #card{cursor:default;}
+
+  /* ── PHONE — the same grid on one column: pictures edge to edge within the
+     margins (two across in the gallery), a project's line its title and
+     year, Previous · Next just over the bar ── */
   @media (max-width:760px){
+    :root{--fs:10px;--m:16px;--gap:12px;--top:88px;--fh:calc(100svh - 176px);--fw:calc(100vw - 32px);--c2:var(--m);}
     html{-webkit-tap-highlight-color:transparent;}
     .hl:active{opacity:var(--mute);transition:none;}
-    /* fingers need more than the letters: every control answers 12px round it */
-    #nav a,.ctl>a,.ctl>button{position:relative;}
-    #nav a::after,.ctl>a::after,.ctl>button::after,#logo::after{content:"";position:absolute;inset:-14px -9px;}
-    #logo{top:calc(var(--m) + env(safe-area-inset-top));left:calc(var(--m) + env(safe-area-inset-left));}
-    #nav{top:calc(var(--m) + env(safe-area-inset-top));right:calc(var(--m) + env(safe-area-inset-right));}
-    .ctl{bottom:calc(var(--m) + env(safe-area-inset-bottom));white-space:nowrap;}
-    /* lists: no rules between the rows; the Index's names close together */
-    #projects .line,#infos .line{height:auto;min-height:0;padding-top:14px;padding-bottom:14px;}
-    #projects .line{padding-top:5px;padding-bottom:5px;}
-    #projects .line>span:nth-child(2),#projects .line>span:nth-child(3){color:rgba(0,0,0,.45);}
-    #projects .rows.hovering .line{opacity:var(--mute);}
-    #infos .gapline{height:18px;}
-    #infos .line{padding-top:10px;padding-bottom:10px;}
-    /* the CV: a grey heading over each table; in a row the name and the
-       time or years on top, what's long beneath, full width — nothing wraps
-       beside something else */
-    #infos .line.l4.head{display:grid;background:none;padding-bottom:4px;}
-    #infos .line.l4.head>span:nth-child(2),#infos .line.l4.head>span:nth-child(3){display:none;}
-    #infos .line.l4>span:nth-child(2),#infos .line.l4>span:nth-child(3){grid-column:1 / -1;text-align:left;}
-    #infos .line.l4>span:nth-child(3){grid-row:3;}
-    #infos .line.l4>span:empty{display:none;}
-    /* the thumbnail sits in the room the list leaves below it, never over a row */
-    #preview{left:0;right:0;top:auto;bottom:0;width:auto;height:var(--ph,40svh);}
-    /* the Index: the projects' names, nothing else */
-    #projects .line.l4.head{display:none;}
-    #projects .line.l4>span:not(:first-child){display:none;}
-    #projects .line.l4{grid-template-columns:minmax(0,1fr);}
-    #projects{padding-bottom:calc(var(--ph,40svh) + 2 * var(--m) + env(safe-area-inset-bottom));}
+    .bar>a,.bar>button,.side>a,.side>button{position:relative;}
+    .bar>a::after,.bar>button::after,.side>a::after,.side>button::after{content:"";position:absolute;inset:-14px -9px;}
+    .tline,#name{top:calc(var(--m) + env(safe-area-inset-top));}
+    .bar{display:flex;justify-content:space-between;gap:14px;bottom:calc(var(--m) + env(safe-area-inset-bottom));}
+    .side{top:auto;translate:none;bottom:calc(var(--m) + 30px + env(safe-area-inset-bottom));}
+    .line.pl{grid-template-columns:minmax(0,1fr) auto;}
+    .line.pl>span:nth-child(2),.line.pl>span:nth-child(3){display:none;}
+    .line.ix{grid-template-columns:minmax(0,1fr) auto;width:auto;margin:0 var(--m);height:auto;padding:7px 0;}
+    .line.ix>span:nth-child(2),.line.ix>span:nth-child(3){display:none;}
+    .line.cr{grid-template-columns:minmax(0,1fr);row-gap:6px;padding-left:0;}
+    .mason{grid-template-columns:repeat(var(--pn,1),minmax(0,1fr));padding:0 var(--m);}
+    #ovGrid{--pn:2;}
+    #home .frame,#project .stage{min-height:100svh;}
+    #project .stage{padding:var(--top) 0 120px;}
+    .film video{max-width:100vw;max-height:60svh;}
     #preview{display:none;}
-    /* the Index's thumbnails: a strip that follows the finger, one picture
-       at a time, the next one showing at the edge */
-    #islider{display:flex;position:fixed;left:0;right:0;bottom:0;height:var(--ph,40svh);z-index:58;gap:6px;
-      overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
-      transition:opacity .4s var(--ease),visibility 0s;}
-    #islider::-webkit-scrollbar{display:none;}
-    #islider .slide{flex:0 0 calc(100% - 40px);height:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always;}
-    #islider .slide>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:left bottom;opacity:0;transition:opacity .4s var(--ease);}
-    #islider .slide>.in{opacity:1;}
-    body:not([data-view=projects]) #islider{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s var(--ease),visibility 0s .3s;}
+    #pintro .line{padding-right:var(--m);}
     /* the project's text: a sheet of frosted glass rising from the bottom */
-    #ptext{left:0;right:0;bottom:0;width:auto;max-height:74svh;padding:30px var(--m) calc(64px + env(safe-area-inset-bottom));
+    #ptext{left:0;right:0;top:auto;bottom:0;width:auto;max-height:74svh;padding:30px var(--m) calc(64px + env(safe-area-inset-bottom));
       background:rgba(255,255,255,.84);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
       border-radius:16px 16px 0 0;box-shadow:0 -.5px 0 rgba(0,0,0,.08);opacity:1;transform:translateY(100%);
       transition:transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s;}
     #project.texting #ptext{transform:none;transition:transform .5s cubic-bezier(.32,.72,0,1);}
     #ptext::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(0,0,0,.16);margin:-16px auto 22px;}
     #project.texting .stage{opacity:.5;}
-    :root{--fs:10px;--fl:11px;--m:16px;--cell:calc((100vw - 3 * 16px) / 2);--gap:16px;--top:92px;--label:60px;--step:58px;--sp:18px;}
-    /* every picture edge to edge: one column, full width */
-    .mason,.mason.wide,.mason.fit{grid-template-columns:minmax(0,1fr);}
-    .line{width:100%;padding-right:var(--m);grid-template-columns:minmax(0,1fr) auto;row-gap:9px;column-gap:16px;align-content:start;}
-    .line>span:nth-child(2){grid-column:1;grid-row:2;padding-left:0;padding-right:0;}
-    .line>span:nth-child(3){grid-column:2;grid-row:1;}
-    #infos .line .wrap{grid-column:1 / span 2;}
-    #infos .line .wrap.cl{grid-column:1 / -1;grid-row:1;}
-    .line.l4{grid-template-columns:minmax(0,1fr) auto;}
-    .line>span:last-child{text-align:right;}   /* on a phone the right-hand words hang from the edge */
-    .line.l4>span:nth-child(1){grid-column:1;grid-row:1;}
-    .line.l4>span:nth-child(4){grid-column:2;grid-row:1;}
-    .line.l4>span:nth-child(2){grid-column:1;grid-row:2;}
-    .line.l4>span:nth-child(3){grid-column:2;grid-row:2;padding-left:0;padding-right:0;text-align:right;}
-    .line.l4.head{display:none;}
-    #projects,#infos{padding-top:92px;}
-    .hoverlabel{display:none;}
-    .film video{max-width:100vw;max-height:55vh;}
-    .barline{bottom:calc(var(--m) + env(safe-area-inset-bottom));}
     #ptext .para,#ptext .visit{margin-left:0;}
-    #ptext .credits .line{padding-left:0;}
-    #project .stage{padding:76px 0 74px;}
-    /* the gallery: one column, every picture full width (portraits up to two
-       thirds of the screen), magnetic — a swipe brings the next one to the
-       middle, and only the next; the others rest a little back */
-    html:not(.g2):has(body[data-view=gallery]){scroll-snap-type:y mandatory;}
-    #ovGrid .tile{width:100%;scroll-snap-align:center;scroll-snap-stop:always;opacity:.32;transition:opacity .5s var(--ease);}
-    #ovGrid .tile.mid{opacity:1;}
-    html.g2 #ovGrid .tile{opacity:1;scroll-snap-align:none;}
-    /* the least UI: no bars over the gallery, the logo and the menu
-       inverting over the pictures; on a project one line at the bottom —
-       its title, then the controls (Back is the phone's own gesture) */
-    #plabel .line>span:not(:first-child),#lbline .line>span:not(:first-child),#pintro .line>span:not(:first-child){display:none;}
-    #plabel .line,#lbline .line,#pintro .line{padding-right:52%;}
-    .ctl .back{display:none;}
+    #ptext .credits .line{height:auto;padding:4px 0;}
   }
   @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;}}
 </style>
 </head>
 <body>
-
-<a id="logo" class="cap hl" href="#gallery">D-ng.xyz</a>
-<nav id="nav" class="tc">
-  <a class="cap hl" href="#projects" data-to="projects">Projects</a>
-  <a class="cap hl" href="#about" data-to="about">About</a>
-</nav>
 
 <div id="loader"><div class="orb-stage"><div class="orb">
   <div class="orb-shadow" aria-hidden="true" style="left:50%;top:50%;translate:-50% -50%;"><img src="closed/orb-shadow.svg" alt=""></div>
@@ -478,27 +383,40 @@
     </svg>
   </div>
   </div></div></div>
-<div id="pintro" aria-hidden="true"><div class="line l4 tc"><span></span><span></span><span></span><span></span></div></div>
-<div class="hoverlabel tc" id="hoverlabel"><div class="line l4"><span></span><span></span><span></span><span></span></div></div>
+<div id="pintro" aria-hidden="true"><div class="line pl tc"><span></span><span></span><span></span><span></span></div></div>
+<div class="tline" id="hoverlabel"><div class="line pl tc"><span></span><span></span><span></span><span></span></div></div>
 
 <main>
-  <section class="view" id="gallery" aria-label="Gallery"><div class="rise" id="ovGrid"></div></section>
-  <section class="view" id="projects" aria-label="Projects"><div class="rows tc rise" id="rows"></div></section>
-  <section class="view" id="infos" aria-label="About"><div class="tc rise" id="cv"></div></section>
+  <section class="view" id="home" aria-label="Index">
+    <p id="name" class="w cap">Thomas Ding</p>
+    <div class="frame rise">
+      <div class="mid"><div class="rows tc" id="rows"></div></div>
+      <a id="galk" class="w cap hl" href="#gallery">Gallery</a>
+    </div>
+  </section>
+  <section class="view" id="gallery" aria-label="Gallery">
+    <div class="rise"><div class="mason" id="ovGrid"></div></div>
+    <div class="bar" id="gbar"><a class="w cap hl s1" href="#">Index</a></div>
+  </section>
   <section class="view" id="project" aria-label="Project">
     <div class="stage rise" id="stage"></div>
     <div id="ptext" class="tc"></div>
-    <div class="barline tc" id="plabel"><div class="line l4"><span></span><span></span><span></span><span></span></div></div>
-    <div class="ctl tc" id="pctl"></div>
+    <div class="tline" id="plabel"><div class="line pl tc"><span></span><span></span><span></span><span></span></div></div>
+    <div class="side" id="pnav"></div>
+    <div class="bar" id="pctl"></div>
   </section>
 </main>
 <div id="preview" aria-hidden="true"></div>
-<div id="islider" aria-label="Projects"></div>
+
+<!-- the card: a placeholder (the brown card) for the business card to come, in place of About -->
+<div id="veil" aria-hidden="true"></div>
+<div id="card" role="button" tabindex="0" aria-label="About" aria-expanded="false"><i class="sh"></i><img src="card-placeholder.webp" alt="" draggable="false"></div>
 
 <div id="lb" aria-hidden="true">
   <div class="veil"></div>
-  <div class="barline tc" id="lbline"><div class="line l4"><span></span><span></span><span></span><span></span></div></div>
-  <div class="ctl tc" id="lbctl"></div>
+  <div class="tline" id="lbline"><div class="line pl tc"><span></span><span></span><span></span><span></span></div></div>
+  <div class="side" id="lbnav"></div>
+  <div class="bar" id="lbctl"></div>
 </div>
 
 <script>
@@ -524,11 +442,8 @@ const isVid=u=>/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u||'');
 const sized=(u,w)=>/cdn\.sanity\.io\/images\//.test(u)?`${u}?w=${w}&auto=format&q=82`:u;
 const plus=s=>String(s||'').replace(/\s+[-–—&]\s+|\s*,\s*/g,' + ');
 const word=s=>{s=String(s||'');return s===s.toUpperCase()?s.toLowerCase():s;};
-/* a field left empty says so */
 const NONE='-',or=s=>String(s??'').trim()||NONE;
-/* escaped text for a capitalised line: 'x' and elided articles keep their case */
 const T=s=>esc(s).replace(/(^|[\s(+])(x|×|[a-zà-ÿ]['’][^\s]*)(?=$|[\s)+,])/g,'$1<i class="nc">$2</i>');
-/* a link as it can be followed: 'www.x.com' becomes https://www.x.com; anything but the web or mail, nothing */
 const href=u=>{u=String(u||'').trim();if(!u)return null;if(/^(https?:|mailto:)/i.test(u))return u;if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u))return'https://'+u;return null;};
 const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project';
 const HOVER=matchMedia('(hover:hover) and (min-width:761px)'),PHONE=matchMedia('(max-width:760px)');
@@ -536,9 +451,13 @@ const canHover=()=>HOVER.matches;
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return{};}};
 let P=[],IX=[],ALL=[],MODE='main',ABOUT=null,PL=null;
-/* everyone the CMS links somewhere — a credit of one name with its link, a
-   linked name in a project's text, a company in the CV — so a name has its
-   link wherever it's credited */
+/* the grid, in pixels (the same as the CSS's) */
+function GRID(){
+  const W=innerWidth,H=innerHeight,phone=W<=760,u=W/1920,m=phone?16:Math.max(12,13.5*u),gap=phone?12:80*u,
+    col=(W-2*m-4*gap)/5,top=phone?88:H*.26;
+  return{W,H,phone,m,gap,col,top,c2:m+col+gap,fw:phone?W-2*m:3*col+2*gap,fh:H-2*top};
+}
+/* everyone the CMS links somewhere, so a name has its link wherever it's credited */
 const PEOPLE=new Map(),pkey=s=>String(s||'').replace(/[\uFE0F®©™]/g,'').trim().toLowerCase();
 function people(){
   PEOPLE.clear();const put=(n,u)=>{u=href(u);if(n&&u&&!PEOPLE.has(pkey(n)))PEOPLE.set(pkey(n),u);};
@@ -546,7 +465,6 @@ function people(){
   ALL.forEach(p=>p.desc.forEach(r=>r.forEach(x=>{if(x.href)put(x.t,x.href);})));
   (ABOUT?.experiences||[]).forEach(x=>put(x.company,x.url));
 }
-/* the proportions of videos, once read, are remembered (images bring theirs) */
 const AR=recall('w3-ar');
 
 function shape(p){
@@ -562,15 +480,13 @@ function shape(p){
     }).filter(r=>r.some(x=>x.t.trim())),
     credits:(p.credits||[]).filter(c=>c&&(c.role||c.name)),
     link:p.link||'',apart:!!p.apart,fav:!!p.fav,mode:p.mode||'main',
-    /* the thumbnail: its video if it has one, else its picture — none set, none shown */
     thumb:p.thumbV?{url:p.thumbV,ar:AR[p.thumbV]||null,video:true}:p.thumb?.url?{url:p.thumb.url,ar:p.thumb.ar,video:false}:null,
     media:shown,film:null,stills:shown,filmKnown:!shown.some(m=>m.video),
   };
 }
 
-/* ── FILMS — a project opens on one film alone in the middle only when it
-   has a video longer than 40 seconds (its longest); everything else is a
-   still. Lengths are read from the videos' headers and remembered ── */
+/* ── FILMS — a project opens on one film alone in the frame only when it has
+   a video longer than 40 seconds (its longest); everything else is a still ── */
 const FILM_MIN=40,DUR=recall('w3-dur'),probing=new Map();
 function probe(url){
   if(url in DUR)return Promise.resolve(DUR[url]);
@@ -615,8 +531,7 @@ function kind(p){
   return 3;
 }
 const CODE=()=>String(ABOUT?.commercialCode||'').trim().toLowerCase();
-/* the commercial projects show only to whoever comes by the link carrying
-   the code (?c=CODE), for as long as that link is the address */
+/* the commercial projects show only to whoever comes by the link carrying the code (?c=CODE) */
 function modeNow(){
   const code=CODE(),q=new URLSearchParams(location.search).get('c');
   return code&&q&&q.trim().toLowerCase()===code?'commercial':'main';
@@ -626,21 +541,16 @@ async function load(){
     const r=await fetch(`https://${PID}.api.sanity.io/v2021-10-21/data/query/${DS}?query=${encodeURIComponent(Q)}`);
     const {result}=await r.json();
     ALL=(result.projects||[]).map(shape);
-    /* the Index — and Next, page after page — goes by kind, one sliding into
-       the next: films, clips, videos, images, books with images, books,
-       graphic design; within a kind the favourite first, then the newest.
-       A project set apart (the Archive, the loose pictures) comes last */
+    /* the Index — and Next — go by kind: films, clips, videos, images, books
+       with images, books, graphic design; within a kind the favourite first,
+       then the newest. A project set apart comes last */
     ALL.forEach((p,i)=>{p._o=i;p.rank=kind(p);});
     ALL.sort((a,b)=>(a.apart-b.apart)||(a.rank-b.rank)||(b.fav-a.fav)||String(b.year).localeCompare(String(a.year))||(a._o-b._o));
     const seen=new Set();ALL.forEach(p=>{let s=slug(p.title),b=s,n=2;while(seen.has(s))s=b+'-'+n++;seen.add(s);p.slug=s;p.base='#p/'+s;});
     ABOUT=result.about||null;people();
-    /* the modes: Main for everyone; the link with the code adds the
-       commercial projects; hidden projects are nowhere — only their own
-       address leads to them */
     MODE=modeNow();
     P=ALL.filter(p=>p.mode==='main'||(MODE==='commercial'&&p.mode==='commercial'));
-    /* the Index — and Next — leave out a project set apart (Random things,
-       the loose pictures): it lives in the gallery only */
+    /* a project set apart (Random things) lives in the gallery only */
     IX=P.filter(p=>!p.apart);
   }catch(e){console.warn('CMS unreachable',e);}
   build();route();
@@ -650,12 +560,12 @@ async function load(){
 
 /* ── MEDIA ── */
 const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&v.closest('.view.on')&&!LB&&!v._held)v.play().catch(()=>{if(!v.muted)blocked(v);});else v.pause();}),{threshold:.1});
+/* the gallery's videos load only as they come near the window */
+const lazyIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const v=e.target;lazyIO.unobserve(v);if(v.dataset.src){v.src=v.dataset.src;delete v.dataset.src;io.observe(v);}}),{rootMargin:'100% 0px'});
 
-/* ── SOUND — a video alone on its page (a film, the one video among a
-   project's pictures, an enlarged one) plays with its sound on, if it
-   lasts 30 seconds or more. A browser
-   that won't let sound start before the visitor has touched the page gets
-   it muted, and the sound comes on with their first click ── */
+/* ── SOUND — a video alone on its page plays with its sound on, if it lasts
+   30 seconds or more; a browser that won't let sound start before a touch
+   gets it muted, and the sound comes on with the first click ── */
 let armed=null,armedAt=0;
 const stageSolo=()=>{const vs=stage.querySelectorAll('video');return vs.length===1?vs[0]:null;};
 const soundTarget=()=>LB?[...lb.querySelectorAll('.fig video')].pop()||null:state.view==='project'?stageSolo():null;
@@ -667,21 +577,19 @@ function blocked(v){
     const t=soundTarget();if(t){sound=true;t.muted=false;t.play().catch(()=>{});refreshSound();}};
   addEventListener('pointerdown',armed,{once:true,capture:true});
 }
-/* …but a video under 30 seconds always starts muted */
 const LOUD_MIN=30,loud=m=>!!m&&(DUR[m.url]||0)>=LOUD_MIN;
 function setSound(on){sound=on;const v=soundTarget();if(v){v.muted=!on;if(on)v.play().catch(()=>blocked(v));}refreshSound();}
-/* videos taken off the page stop loading and are no longer watched */
-function unload(root){(root.tagName==='VIDEO'?[root]:root.querySelectorAll('video')).forEach(v=>{io.unobserve(v);v.pause();v.removeAttribute('src');v.load();});}
-function replayVisible(){document.querySelectorAll('.view.on video').forEach(v=>{io.unobserve(v);io.observe(v);});}
-function mediaEl(m,w,eager){
+function unload(root){(root.tagName==='VIDEO'?[root]:root.querySelectorAll('video')).forEach(v=>{io.unobserve(v);lazyIO.unobserve(v);v.pause();v.removeAttribute('src');v.load();});}
+function replayVisible(){document.querySelectorAll('.view.on video').forEach(v=>{if(v.dataset.src)return;io.unobserve(v);io.observe(v);});}
+function mediaEl(m,w,eager,lazy){
   let el;
   if(m.video){
     el=document.createElement('video');el._m=m;
     Object.assign(el,{muted:true,loop:true,playsInline:true,preload:'metadata'});
-    el.setAttribute('muted','');el.setAttribute('playsinline','');el.src=m.url;
+    el.setAttribute('muted','');el.setAttribute('playsinline','');
     el.addEventListener('loadedmetadata',()=>{if(!m.ar&&el.videoWidth){m.ar=el.videoWidth/el.videoHeight;AR[m.url]=m.ar;store('w3-ar',AR);relayout();}},{once:true});
     el.addEventListener('loadeddata',()=>{el.classList.add('in');el.parentNode?.classList.add('ready');},{once:true});
-    io.observe(el);
+    if(lazy){el.dataset.src=m.url;lazyIO.observe(el);}else{el.src=m.url;io.observe(el);}
   }else{
     el=new Image();el.decoding='async';el.loading=eager?'eager':'lazy';el.alt='';el.src=sized(m.url,w);
     const on=()=>{el.classList.add('in');el.parentNode?.classList.add('ready');};
@@ -690,6 +598,8 @@ function mediaEl(m,w,eager){
   return el;
 }
 
+/* ── PLAYER — a video of 30 s or more: a bare line under its bottom edge
+   fills as it plays, and can be slid to any moment ── */
 function player(v,host){
   if(!loud(v._m))return false;
   const zone=document.createElement('i');zone.className='pzone';
@@ -698,60 +608,32 @@ function player(v,host){
   const set=f=>bar.style.setProperty('--f',Math.max(0,Math.min(1,f)));
   const draw=()=>{if(!held)set(v.duration?v.currentTime/v.duration:0);};
   const loop=()=>{draw();if(!v.paused&&bar.isConnected)requestAnimationFrame(loop);};
-  /* sliding: the line follows the pointer at once, the film follows it */
   const at=e=>{const r=host.getBoundingClientRect();return(e.clientX-r.left)/r.width;};
   const seek=e=>{const f=Math.max(0,Math.min(1,at(e)));set(f);if(v.duration)v.currentTime=f*v.duration;};
   zone.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();held=true;host.classList.add('scrub');zone.setPointerCapture(e.pointerId);seek(e);});
   zone.addEventListener('pointermove',e=>{if(held)seek(e);});
   const drop=e=>{if(!held)return;held=false;host.classList.remove('scrub');draw();};
   zone.addEventListener('pointerup',drop);zone.addEventListener('pointercancel',drop);
-  /* nothing else hears it: no pause, no step, no closing, no swipe */
   ['click','touchstart','touchend','touchmove','wheel'].forEach(t=>zone.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
   v.addEventListener('play',()=>requestAnimationFrame(loop));
   v.addEventListener('timeupdate',draw);v.addEventListener('seeked',draw);
   return true;
 }
-/* (the click that has just brought the sound on doesn't also pause) */
 function toggle(v){if(Date.now()-armedAt<500)return;if(v.paused){v._held=false;v.play().catch(()=>{});}else{v._held=true;v.pause();}}
 
-/* ── GRIDS — rows on the columns of the line: each row starts on one line,
-   its pieces at full column width and their own proportions, hung from the
-   row's top line whatever their format; read in order, left to right ── */
+/* ── GRIDS — columns of the grid's width, centred: never more columns than
+   pieces (one picture sits on c3, two half a step over), so a short grid
+   always stands in the middle ── */
 const grids=new Set();
-function mason(el,items,cols,make){
+function mason(el,items,cols,make,lazy){
   el._cols=cols;
   el._tiles=items.map((it,i)=>{const t=document.createElement('div');t.className='tile';t._it=it;t.dataset.i=i;
-    t.appendChild(mediaEl(it.m,cols===3?1000:700));make?.(t,it,i);return t;});
+    t.appendChild(mediaEl(it.m,cols===3?1000:700,false,lazy));make?.(t,it,i);return t;});
   grids.add(el);deal(el);
-}
-/* a grid a little too tall for the window is drawn in to hold in it, no
-   scroll: on the count of columns that keeps its pieces the largest (never
-   one alone on the last row), smaller if need be. One or two rows always
-   hold; a longer grid only while its pieces stay a good size — else it scrolls */
-function hold(el,n0){
-  const cs=getComputedStyle(el.parentElement),px=v=>parseFloat(v)||0,W=document.documentElement.clientWidth;   /* the page may not be shown yet */
-  const room=innerHeight-px(cs.paddingTop)-px(cs.paddingBottom),gap=W*125/1920,cell=W*284/1920;
-  const N=el._tiles.length,ar=el._tiles.map(t=>t._it.m.ar||1.5);
-  const at=(n,w)=>{let sum=0,rows=0;for(let i=0;i<N;i+=n){sum+=w/Math.min(...ar.slice(i,i+n));rows++;}return{rows,h:sum+(rows-1)*gap};};
-  const wide=n=>(W-(n-1)*gap)/n,w0=el._cols===3||(N>el._cols&&n0<el._cols)?wide(n0):cell,now=at(n0,w0);
-  if(now.h<=room+1)return null;
-  let best=null;
-  for(let n=2;n<=8;n++){
-    if(n!==n0&&(n>N||N%n===1))continue;
-    const w=n===n0?w0:wide(n),k=Math.min(1,room/at(n,w).h);
-    if(!best||w*k>best.w+1)best={n,w:Math.floor(w*k*10)/10,rg:Math.floor(gap*k*10)/10};
-  }
-  return best&&best.w>=cell*(now.rows<=2?.25:.6)?best:null;
 }
 function deal(el){
   if(!el.isConnected){grids.delete(el);return;}
-  /* never a row holding one piece alone: the count of columns gives way
-     (five → four → three…; a film's stills three → four → two) */
-  const N=el._tiles.length,tries=el._cols===3?[3,4,2,5]:[5,4,3,2];
-  let n=PHONE.matches?1:N<=el._cols?el._cols:(tries.find(k=>N%k!==1)??el._cols);
-  const h=PHONE.matches?null:hold(el,n);if(h){n=h.n;el.style.setProperty('--tile',h.w+'px');el.style.setProperty('--rg',h.rg+'px');}
-  el.classList.toggle('held',!!h);
-  el.classList.toggle('wide',el._cols===3);el.classList.toggle('fit',n>1&&n<el._cols);el.style.setProperty('--n',n);
+  el.style.setProperty('--n',Math.max(1,Math.min(el._cols,el._tiles.length)));
   el._tiles.forEach(t=>{t.style.aspectRatio=t._it.m.ar||1.5;});
   if(el.children.length!==el._tiles.length||[...el.children].some((c,k)=>c!==el._tiles[k]))el.replaceChildren(...el._tiles);
 }
@@ -761,9 +643,7 @@ addEventListener('resize',relayout);
 
 /* ── WIPE ── how every text of the site comes and goes: erased from its end,
    written from its beginning, by a soft edge running along the line; several
-   lines go together, a touch later down the page. On the text itself, so it
-   keeps its place, its links and its ink; caught midway, it turns back from
-   where it is. Returns how long it takes. */
+   lines go together, a touch later down the page. Returns how long it takes. */
 const CALM=matchMedia('(prefers-reduced-motion:reduce)'),loading=()=>!!$('#loader:not(.out)');
 const W_OUT=130,W_IN=240,W_DOWN=60;
 const wRange=document.createRange();
@@ -788,7 +668,6 @@ function wipe(els,on,{ms=on?W_IN:W_OUT,delay=0}={}){
   }
   return end;
 }
-/* a line that says something else: erased, then written anew (set fills it; null leaves it empty) */
 function say(line,set,o){
   clearTimeout(line._t);
   const then=()=>{unwipe(line.children);if(set){set();wipe(line.children,1,o);}else line._said=null;};
@@ -802,50 +681,25 @@ function redraw(box,html,o){
   box.innerHTML=html;wipe([...box.children].filter(e=>!e.classList.contains('gone')&&!had.has(e.textContent)),1,o);
 }
 
-/* ── THE LINE ── */
-/* every line is the project list's row: title · client · discipline ·
-   year — where a page has its controls on the right, they take the year's place */
+/* ── THE LINE — title · client · discipline · year ── */
 function fill(lineEl,a,b,c,d=''){const s=lineEl.children;s[0].innerHTML=T(a);s[1].innerHTML=T(b);s[2].innerHTML=T(c);if(s[3])s[3].innerHTML=T(d);}
-/* a project set apart (the Archive) is its name alone */
-const fillP=(lineEl,p,year)=>p.apart?fill(lineEl,or(p.title),'','',''):fill(lineEl,or(p.title),or(p.client),or(p.what),year?or(p.year):'');
-function lineHTML(a,b,c){return `<div class="line"><span>${a}</span><span>${b}</span><span>${c}</span></div>`;}
-const line4=(a,b,c,d,k='')=>`<div class="line l4 ${k}"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></div>`;
+const fillP=(lineEl,p)=>p.apart?fill(lineEl,or(p.title),'','',''):fill(lineEl,or(p.title),or(p.client),or(p.what),or(p.year));
+const credit=(a,b)=>`<div class="line cr"><span>${a}</span><span>${b}</span></div>`;
 const hoverLabel=$('#hoverlabel');
 
-/* ── BUILD ── */
+/* ── INDEX — the row under the pointer stays black, its neighbours grey, the
+   rest step back; its thumbnail comes up in the frame, under the rows ── */
 function build(){
-  /* PROJECTS — the row under the pointer stays black, its neighbours grey,
-     the rest step back; its thumbnail comes up in the middle, over the list */
-  const rows=$('#rows');rows.innerHTML=line4('Project','Client','Discipline','Year','head');
-  IX.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line l4';a.dataset.i=i;
+  const rows=$('#rows');
+  rows.innerHTML=`<div class="line ix head"><span>Project</span><span>Client</span><span>Discipline</span><span>Year</span></div>`;
+  IX.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line ix';a.dataset.i=i;
     a.innerHTML=`<span>${T(or(p.title))}</span><span>${T(or(p.client))}</span><span>${T(or(p.what))}</span><span>${T(or(p.year))}</span>`;rows.appendChild(a);});
   const prev=$('#preview');let curI=-1;
   const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>{unload(c);c.remove();},500);});
-  /* on a phone the thumbnails are a strip under the names: sliding it
-     chooses the project (its name turns black), a tap on the picture or
-     on a name opens it */
-  const sl=$('#islider');
-  sl.innerHTML=IX.map((p,i)=>`<a class="slide" href="${p.base}" data-i="${i}" aria-label="${esc(p.title||'')}"></a>`).join('');
-  const slides=[...sl.children];
-  const fill=i=>{const s=slides[i];if(!s||s._f||!IX[i].thumb)return;s._f=1;const el=mediaEl(IX[i].thumb,900,true);if(el.tagName==='VIDEO')io.unobserve(el);s.appendChild(el);};
-  const lightRows=i=>{
-    rows.classList.add('hovering');
-    rows.querySelectorAll('a.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
-  };
-  const slideOn=i=>{
-    [i,i+1,i-1,i+2].forEach(fill);
-    slides.forEach((s,k)=>{const v=s.querySelector('video');if(v){if(k===i&&state.view==='projects')v.play().catch(()=>{});else v.pause();}});
-  };
-  const step=()=>slides.length>1?slides[1].offsetLeft-slides[0].offsetLeft:1;
-  sl.addEventListener('scroll',()=>{
-    const i=Math.max(0,Math.min(IX.length-1,Math.round(sl.scrollLeft/step())));
-    if(i!==curI){curI=i;lightRows(i);slideOn(i);}
-  },{passive:true});
-  addEventListener('hashchange',()=>setTimeout(()=>{if(state.view!=='projects')slides.forEach(s=>s.querySelector('video')?.pause());},0));
   const focus=i=>{
     if(i===curI||!IX[i])return;curI=i;
-    lightRows(i);
-    if(!canHover()){slideOn(i);sl.scrollTo({left:i*step(),behavior:'instant'});return;}
+    rows.classList.add('hovering');
+    rows.querySelectorAll('a.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
     const m=IX[i].thumb;clearPrev();if(!m)return;
     const el=mediaEl(m,1200,true);prev.appendChild(el);if(el.tagName==='VIDEO'){io.unobserve(el);el.play().catch(()=>{});}
   };
@@ -853,93 +707,18 @@ function build(){
   rows.addEventListener('pointerover',e=>{const a=e.target.closest('a.line');if(a&&canHover())focus(+a.dataset.i);});
   rows.addEventListener('pointerleave',()=>{if(canHover())unfocus();});
   PL={focus,unfocus};
-  /* on a phone the thumbnail takes what's left under the list (from 200px to
-     half the screen); a longer list scrolls up past it */
-  const roomFor=()=>{if(canHover())return;const b=rows.getBoundingClientRect().bottom+scrollY,m=16;
-    const ph=Math.round(Math.min(innerHeight*.6,Math.max(200,innerHeight-b-24-m)));document.documentElement.style.setProperty('--ph',ph+'px');};
-  addEventListener('resize',roomFor);setTimeout(roomFor,0);PL.room=roomFor;
-
-  buildInfos();
 }
 
-function buildInfos(){
-  /* the projects' list, holding the CV: same four columns, same steps,
-     a grey heading over each table */
-  const d=ABOUT||{};const off=k=>!!d[k];
-  const link=(u,t)=>`<a class="hl" href="${esc(u)}" target="_blank" rel="noopener">${T(t)}</a>`;
-  let h='';
-  const name=String(d.name||'Thomas Ding').replace(/\s*[—–-]\s*/,' ');
-  h+=line4('Profile','Services','','Location','head prof');
-  h+=line4(T(name),off('hideServices')?NONE:T(or(plus(d.services))),'',off('hideLocation')?NONE:T(or(d.location)),'prof');
-  if(!off('hideCurrent')&&(d.currentText||d.currentPlace))
-    h+=line4('Currently',`${T((d.currentText||'').replace(/^currently\s*/i,''))} ${d.currentUrl?link(d.currentUrl,d.currentPlace):T(d.currentPlace||'')}`,'','');
-  const xp=off('hideExperiences')?[]:(d.experiences||[]).filter(x=>x&&(x.company||x.role));
-  if(xp.length){
-    h+='<div class="gapline"></div>'+line4('Experience','Role','','Years','head');
-    xp.forEach(x=>{h+=line4(x.url?link(x.url,x.company):T(or(x.company)),T(or(x.role)),'',T(or([x.from,x.to].filter(Boolean).join(' — '))));});
-  }
-  const cl=String(d.clients||'').split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
-  /* the clients: a grey heading, then the names one after the other across
-     the page, from the first column — those the CMS links anywhere are links */
-  if(cl.length&&!off('hideClients')){h+='<div class="gapline"></div>'+line4('Clients','','','','head');
-    h+=`<div class="line l4"><span class="wrap cl">${cl.map(n=>{const u=PEOPLE.get(pkey(n));return u?link(u,n):T(n);}).join(' + ')}</span></div>`;}
-  h+='<div class="gapline"></div>';
-  const ig=(d.instagram||'').replace(/^@/,'');
-  h+=line4('Contact','','','','head');
-  h+=line4(d.email&&!off('hideEmail')?`<button class="hl lc" id="mail" data-email="${esc(d.email)}">${esc(d.email)}</button>`:NONE,
-       ig&&!off('hideInstagram')?`<a class="hl" href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">Instagram</a>`:NONE,'','');
-  $('#cv').innerHTML=h;
-  const mail=$('#mail');
-  if(mail)mail.addEventListener('click',()=>{navigator.clipboard?.writeText(mail.dataset.email);if(mail._busy)return;mail._busy=true;
-    const t=mail.textContent,put=x=>setTimeout(()=>{unwipe([mail]);mail.textContent=x;wipe([mail],1);},wipe([mail],0));
-    put('Copied');setTimeout(()=>{put(t);mail._busy=false;},1500);});
-}
-
-/* ── GALLERY — every piece of every project (not the thumbnails, which are
-   the list's; nor the films, which have their own page) — the Archive's
-   loose pictures among them — sorted by their dominant colour: round the wheel from
-   red through yellow, green, blue and violet, then the whites, greys and
-   blacks, and red again — a wall that never ends, up or down, and that you
-   enter somewhere new at every visit. Five columns on a computer, their
-   colours in step; on a phone one column, a picture at a time, held in the
-   middle. A click enlarges a piece (a tap, on a phone, opens its project);
-   hovering lights its project, empty space relights all */
-/* ── GALLERY, SECOND VERSION (?g=2) — the same wall, travelled on the
-   diagonal: scrolling down carries you down and to the right at once, the
-   columns going on without end both ways, each one set a step higher than
-   the one before, so the colours lie in slanting bands you cross head on.
-   The pictures alone, on white; the motion eased a little behind the
-   scroll. The first version stays as it is, the default */
-const V2=new URLSearchParams(location.search).get('g')==='2';
-document.documentElement.classList.toggle('g2',V2);
-const G={items:[],cols:[],H:[],ph:[],cache:new Map(),els:new Map(),V:0,BIG:3e6,ready:false,pos:null,hov:null};
+/* ── GALLERY — every picture of every project (not the thumbnails, nor the
+   films, which have their own page), project after project in the Index's
+   order (the ones set apart last), and within a project by colour: round
+   the wheel from red through yellow, green, blue and violet, then the
+   whites, greys and blacks. Five columns, the whole grid. Hovering lights
+   a project and writes its line at the top; a click enlarges a piece (a
+   tap, on a phone, opens its project) ── */
+const G={items:[],ready:false,pos:0,hov:null};
 const GP={isGal:true,stills:[]};
 const ovGrid=$('#ovGrid');
-/* the small viewport's height, which doesn't move with Safari's bars */
-const svh=()=>{const d=document.createElement('div');d.style.cssText='position:fixed;height:100svh;visibility:hidden';document.body.appendChild(d);const h=d.offsetHeight||innerHeight;d.remove();return h;};
-function geo(){const W=innerWidth,phone=W<=760,u=W/1920;
-  if(V2)return phone?{n:3,gap:14,cw:Math.round(W*.46),x0:0,maxH:Math.round(svh()*.42),v2:true,tap:true}:{n:5,gap:125*u,cw:284*u,x0:0,v2:true};
-  return phone?{n:1,gap:28,cw:W,x0:0,maxH:Math.round(svh()*.66),phone:true}:{n:5,gap:125*u,cw:284*u,x0:0};}
-const hOf=(it,g)=>Math.min(g.cw/(it.m.ar||1.5),g.maxH||1e9);
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function galDeal(){
-  const g=geo();G.g=g;G.W=innerWidth;G.cols=[...Array(g.n)].map(()=>[]);const h=new Array(g.n).fill(0);
-  G.items.forEach((it,i)=>{const k=h.indexOf(Math.min(...h));G.cols[k].push(i);h[k]+=hOf(it,g)+g.gap;});
-  /* every column comes round in the same height (the shorter ones a little
-     airier), so the colours stay level across the wall */
-  const P0=Math.max(...h);G.H=h.map(()=>P0);G.air=h.map((x,k)=>(P0-x)/Math.max(1,G.cols[k].length));
-  const ph=Math.random()*P0;G.ph=h.map(()=>ph);G.cache.clear();
-  G.els.forEach(el=>dropTile(el));G.els.clear();
-  ovGrid.style.height=G.BIG+'px';
-  if(V2){$('#gallery').style.height=G.BIG+'px';G.Q=null;}
-}
-function cycle(k){
-  if(G.cache.has(k))return G.cache.get(k);
-  let y=0;const out=G.cols[k].map(i=>{const h=hOf(G.items[i],G.g),e={i,y,h};y+=h+G.g.gap+G.air[k];return e;});
-  G.cache.set(k,out);return out;
-}
-/* ── COLOUR — an image's dominant colour comes from the CMS; a video's is
-   read from a frame (and remembered) */
 const COL=recall('w3-col'),tinting=new Map();
 function tint(url){
   if(COL[url])return Promise.resolve(COL[url]);
@@ -955,11 +734,9 @@ function tint(url){
   });
   tinting.set(url,pr);return pr;
 }
-/* the most common of 64 coarse colours, averaged */
 function dominant(d){const b=new Map();for(let i=0;i<d.length;i+=4){const k=(d[i]>>6)<<4|(d[i+1]>>6)<<2|d[i+2]>>6;const e=b.get(k)||[0,0,0,0];e[0]+=d[i];e[1]+=d[i+1];e[2]+=d[i+2];e[3]++;b.set(k,e);}
   const e=[...b.values()].sort((a,c)=>c[3]-a[3])[0];return'#'+e.slice(0,3).map(v=>Math.round(v/e[3]).toString(16).padStart(2,'0')).join('');}
-/* where a colour sits on the wall: hues 0–2 (from crimson round to violet),
-   then the neutrals 2–3, light to dark */
+/* where a colour sits: hues 0–2 (from crimson round to violet), then the neutrals 2–3, light to dark */
 function hueKey(m){
   const hex=m.c||COL[m.url];if(!hex)return 2.5;
   const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn,l=(mx+mn)/2;
@@ -967,118 +744,41 @@ function hueKey(m){
   let h=mx===r?((g-b)/c+6)%6:mx===g?(b-r)/c+2:(r-g)/c+4;h*=60;
   return((h-335+360)%360)/180;
 }
-function dropTile(el){unload(el);el.remove();}
-function galTile(e){
-  const it=G.items[e.i],t=document.createElement('div');t.className='tile';t._it=it;t.dataset.i=e.i;
-  if(G.g.phone)t.style.left=0;
-  t.dataset.slug=it.p.slug;t.tabIndex=0;
-  t.style.width=G.g.cw+'px';t.style.height=e.h+'px';
-  t.appendChild(mediaEl(it.m,700));
-  if(G.hov&&t.dataset.slug===G.hov)t.classList.add('lit');
-  return t;
-}
-function galRender(){
-  if(!G.ready||state.view!=='gallery'||LB)return;
-  if(G.g.v2)return galRender2();
-  const g=G.g,y0=scrollY-innerHeight*.6,y1=scrollY+innerHeight*1.6,need=new Set();
-  for(let k=0;k<g.n;k++){
-    const H=G.H[k];if(!H)continue;const off=G.ph[k]-G.V;
-    for(let c=Math.floor((y0-off)/H)-1;c<=Math.floor((y1-off)/H);c++)for(const e of cycle(k)){
-      const y=c*H+off+e.y;if(y+e.h<y0||y>y1)continue;
-      const key=k+':'+c+':'+e.i;need.add(key);
-      let el=G.els.get(key);if(!el){el=galTile(e);G.els.set(key,el);ovGrid.appendChild(el);}
-      /* on a phone the tiles are placed by top, so they can be snapped to */
-      if(g.phone){el.style.top=y+'px';el._c=y+e.h/2;}else el.style.transform=`translate(${g.x0+k*(g.cw+g.gap)}px,${y}px)`;
-    }
-  }
-  G.els.forEach((el,key)=>{if(!need.has(key)){dropTile(el);G.els.delete(key);}});
-  galMid();
-}
-function galRender2(){
-  const g=G.g,t=scrollY+G.V;if(G.Q==null)G.Q=t;
-  const Q=G.Q,step=g.cw+g.gap,A=Q*DIAG,y0=Q-innerHeight*.5,y1=Q+innerHeight*1.5,need=new Set();
-  for(let J=Math.floor(A/step)-1;J<=Math.floor((A+innerWidth)/step)+1;J++){
-    const k=((J%g.n)+g.n)%g.n,H=G.H[k];if(!H)continue;
-    const off=G.ph[k]-J*step*SLANT,x=Math.round(J*step-A);
-    for(let c=Math.floor((y0-off)/H)-1;c<=Math.floor((y1-off)/H);c++)for(const e of cycle(k)){
-      const y=c*H+off+e.y;if(y+e.h<y0||y>y1)continue;
-      const key=J+':'+c+':'+e.i;need.add(key);
-      let el=G.els.get(key);if(!el){el=galTile(e);G.els.set(key,el);ovGrid.appendChild(el);}
-      el.style.transform=`translate3d(${x}px,${Math.round((y-Q)*10)/10}px,0)`;
-    }
-  }
-  G.els.forEach((el,key)=>{if(!need.has(key)){dropTile(el);G.els.delete(key);}});
-}
-/* the travel: as far right as down; each column a step above the last */
-const DIAG=1,SLANT=1;
-/* the wall follows the scroll a little behind, eased */
-let qRaf=0;
-function galTick(){
-  qRaf=0;if(state.view!=='gallery'||LB)return;const t=scrollY+G.V;
-  if(G.Q==null||document.hidden)G.Q=t;else{G.Q+=(t-G.Q)*.12;if(Math.abs(t-G.Q)<.4)G.Q=t;}
-  galRender2();if(G.Q!==t)qRaf=requestAnimationFrame(galTick);
-}
-/* on a phone the picture held in the middle is the one lit */
-function galMid(){
-  if(!G.g?.phone)return;const c=scrollY+innerHeight/2;let best=null,bd=1e9;
-  G.els.forEach(el=>{const d=Math.abs(el._c-c);if(d<bd){bd=d;best=el;}});
-  G.els.forEach(el=>el.classList.toggle('mid',el===best));
-}
-/* the page is three million pixels tall; should anyone get near an end,
-   the wall is moved back to the middle under them without a jump */
-function galScroll(){
-  if(state.view!=='gallery'||LB)return;
-  if(scrollY<G.BIG*.2||scrollY>G.BIG*.8-innerHeight){const d=Math.round(G.BIG/2-scrollY);G.V-=d;scrollTo(0,scrollY+d);}
-  if(G.g?.v2){if(document.hidden)galTick();else if(!qRaf)qRaf=requestAnimationFrame(galTick);return;}
-  galRender();
-}
-addEventListener('scroll',galScroll,{passive:true});
 async function buildGallery(){
   const all=P.flatMap(p=>p.media);
-  /* lengths and proportions first (remembered after the first visit), so
-     films stay out and every piece takes its true height */
+  /* lengths and proportions first (remembered after the first visit), so films stay out */
   await Promise.race([Promise.all(all.filter(m=>m.video).map(async m=>{await probe(m.url);if(!m.ar&&AR[m.url])m.ar=AR[m.url];})),new Promise(r=>setTimeout(r,6000))]);
-  /* the videos' colours, four at a time (those not read in time wait among
-     the greys, and are in their place at the next visit) */
+  /* the videos' colours, four at a time (those not read in time wait among the greys) */
   const q=all.filter(m=>m.video&&!isFilm(m)&&!COL[m.url]);
   await Promise.race([Promise.all([0,1,2,3].map(async()=>{while(q.length)await tint(q.shift().url);})),new Promise(r=>setTimeout(r,5000))]);
-  G.items=shuffle(P.flatMap(p=>p.media.filter(m=>!isFilm(m)).map(m=>({p,m}))))
-    .map(x=>(x.k=hueKey(x.m),x)).sort((a,b)=>a.k-b.k);
+  const order=[...IX,...P.filter(p=>p.apart)];
+  G.items=order.flatMap(p=>p.media.filter(m=>!isFilm(m)).map(m=>({p,m,k:hueKey(m)})).sort((a,b)=>a.k-b.k));
   GP.stills=G.items.map(x=>x.m);
-  galDeal();G.ready=true;
-  if(state.view==='gallery'){scrollTo(0,G.BIG/2);galRender();}
+  mason(ovGrid,G.items,5,(t,it)=>{t.dataset.slug=it.p.slug;t.tabIndex=0;},true);
+  G.ready=true;
 }
-/* (a phone's bars coming and going don't re-deal the wall: only a new width does) */
-addEventListener('resize',()=>{if(!G.ready||((G.g?.phone||G.g?.tap)&&innerWidth===G.W))return;clearTimeout(G.rt);G.rt=setTimeout(()=>{galDeal();galRender();},150);});
 function hoverSay(p){
   const line=hoverLabel.firstElementChild;if(!p&&!line._said)return;
-  say(line,p?()=>{fillP(line,p,true);hoverLabel.classList.add('on');}:null);
+  say(line,p?()=>{fillP(line,p);hoverLabel.classList.add('on');}:null);
   if(!p)setTimeout(()=>{if(!line._said)hoverLabel.classList.remove('on');},100);
 }
 function galLight(t){
-  const slug=t?t.dataset.slug:null;if(slug===G.hov)return;G.hov=slug;
-  ovGrid.classList.toggle('hovering',!!slug);
-  G.els.forEach(el=>el.classList.toggle('lit',el.dataset.slug===slug));
-  const p=t?._it.p;
-  hoverSay(p);
+  const s=t?t.dataset.slug:null;if(s===G.hov)return;G.hov=s;
+  ovGrid.classList.toggle('hovering',!!s);
+  (ovGrid._tiles||[]).forEach(el=>el.classList.toggle('lit',el.dataset.slug===s));
+  hoverSay(t?._it.p);
 }
 ovGrid.addEventListener('pointerover',e=>{if(!canHover())return;galLight(e.target.closest('.tile'));});
 ovGrid.addEventListener('pointerleave',()=>galLight(null));
 $('#gallery').addEventListener('pointerover',e=>{if(!e.target.closest('.tile'))galLight(null);});
-function galOpen(t){
-  const i=+t.dataset.i;
-  const find=j=>{if(+t.dataset.i===j&&t.isConnected)return t;
-    return [...ovGrid.querySelectorAll(`.tile[data-i="${j}"]`)].find(x=>{const r=x.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;})||null;};
-  galLight(null);
-  lbOpen(GP,null,i,'#gallery',find);
-}
+function galOpen(t){galLight(null);lbOpen(GP,ovGrid,+t.dataset.i,'#gallery');}
 ovGrid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;
-  if(G.g?.phone||G.g?.tap){from='#gallery';go(t._it.p.base);}else galOpen(t);});
+  if(PHONE.matches){from='#gallery';go(t._it.p.base);}else galOpen(t);});
 ovGrid.addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&e.key==='Enter')galOpen(t);});
 
 /* ── PROJECT ── */
-let cur=null,mode='grid',sound=true,from='#gallery';
-const stage=$('#stage'),pctl=$('#pctl'),ptext=$('#ptext');
+let cur=null,mode='grid',sound=true,from='#';
+const stage=$('#stage'),pctl=$('#pctl'),ptext=$('#ptext'),pnav=$('#pnav');
 function renderProject(p,m){
   cur=p;mode=m;sound=false;
   $('#project').classList.remove('texting');
@@ -1090,55 +790,54 @@ function renderProject(p,m){
     const pl=document.createElement('div');pl.appendChild(v);box.appendChild(pl);stage.appendChild(box);
     if(player(v,pl))v.addEventListener('click',()=>toggle(v));else v.addEventListener('click',()=>setSound(!sound));
   }else{
+    /* every project's pictures three across, on c2–c4 */
     const g=document.createElement('div');g.className='mason';stage.appendChild(g);
-    /* a film's stills three across, wide; a project's pictures five across */
-    mason(g,p.stills.map(m=>({m})),p.film?3:5,(t,it,i)=>{t.tabIndex=0;t.addEventListener('click',()=>go(`${p.base}/${i+1}`));
+    mason(g,p.stills.map(m=>({m})),3,(t,it,i)=>{t.tabIndex=0;t.addEventListener('click',()=>go(`${p.base}/${i+1}`));
       t.addEventListener('keydown',e=>{if(e.key==='Enter')go(`${p.base}/${i+1}`);});});
     const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}
   }
   let h='';
   if(p.desc.length)h+=`<div class="para">${p.desc.map(r=>`<p>${r.map(x=>x.href?`<a class="hl" href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)).join('')}</p>`).join('')}</div>`;
-  /* a credit with a link (their portfolio) has its name as one, like the
-     other links of the text; in a line of several ('A + B') each name that
-     has a link somewhere in the CMS gets its own */
   const a=(u,t)=>`<a class="hl" href="${esc(u)}" target="_blank" rel="noopener">${T(t)}</a>`;
   if(p.credits.length)h+=`<div class="credits">${p.credits.map(c=>{
     const name=or(c.name),parts=name.split(/\s+\+\s+/),own=href(c.url);
     const who=own&&parts.length<2?a(own,name):parts.map(n=>{const u=PEOPLE.get(pkey(n))||(own&&parts.length<2?own:null);return u?a(u,n):T(n);}).join(' + ');
-    return lineHTML(T(or(c.role)),who,'');}).join('')}</div>`;
+    return credit(T(or(c.role)),who);}).join('')}</div>`;
   if(p.link)h+=`<a class="visit hl cap" href="${esc(p.link)}" target="_blank" rel="noopener">Visit The Project ↗</a>`;
   ptext.innerHTML=h;
   ctl();
+  /* Previous · Next, half-way down the margins */
+  unwipe(pnav.children);
+  redraw(pnav,IX.length>1?`<a class="hl cap" href="${prevOf(p).base}">Previous</a><a class="hl cap" href="${nextOf(p).base}">Next</a>`:'');
   document.title=`${p.title} — D-NG.XYZ`;
 }
 const nextOf=p=>IX[(IX.indexOf(p)+1)%IX.length];
 const prevOf=p=>{const i=IX.indexOf(p);return IX[(i<1?IX.length:i)-1];};
 const infoText=()=>ptext.querySelectorAll('.para p,.credits .line>span,.visit');
-function texting(on){$('#project').classList.toggle('texting',on);ctl();wipe(infoText(),on);}
-/* the controls, always in this order: Infos · Sound · Film/Stills · Back · Next */
+/* the infos open over the faded page; Previous and Next step out of the way */
+function texting(on){$('#project').classList.toggle('texting',on);ctl();wipe(infoText(),on);wipe([...pnav.children],!on);}
+/* the bar, on the grid: Index (c1) · Sound (c2) · Full Screen (the middle) · Stills or Film (c4's right edge) · infos (the margin) */
 function ctl(){
-  const p=cur,open=$('#project').classList.contains('texting');let h='';
-  if(p.desc.length||p.credits.length||p.link)h+=`<button class="hl cap" id="tTxt">${open?'[−]':'[+]'} Infos</button>`;
-  if(stageSolo())h+=`<button class="hl cap" id="tSnd">Sound ${sound?'On':'Off'}</button>`;
-  if(p.film)h+=mode==='film'?(p.stills.length?`<a class="hl cap" href="${p.base}/stills">[+] Stills</a>`:''):`<a class="hl cap" href="${p.base}">[+] Film</a>`;
-  /* while the infos are open, Back and Next give way to the year — they
-     keep their room, so nothing else moves, and the year takes Next's place */
-  const gone=open?' gone" tabindex="-1':'';
-  h+=`<a class="hl cap back${gone}" href="${from}">Back</a>`;
-  if(IX.length>1)h+=`<a class="hl cap${gone}" href="${nextOf(p).base}">Next</a>`;   /* Next always rightmost */
-  if(open)h+=`<span class="cap yr">${esc(or(p.year))}</span>`;
+  const p=cur,open=$('#project').classList.contains('texting');
+  let h=`<a class="hl cap s1" href="#">Index</a>`;
+  if(stageSolo())h+=`<button class="hl cap s2" id="tSnd">Sound ${sound?'On':'Off'}</button>`;
+  if(mode==='film')h+=`<button class="hl cap s3" id="tFs">Full Screen</button>`;
+  if(p.film)h+=mode==='film'?(p.stills.length?`<a class="hl cap s4" href="${p.base}/stills">Stills</a>`:''):`<a class="hl cap s4" href="${p.base}">Film</a>`;
+  if(p.desc.length||p.credits.length||p.link)h+=`<button class="hl cap s5" id="tTxt">${open?'[−]':'[+]'} infos</button>`;
   redraw(pctl,h);
   $('#tTxt')?.addEventListener('click',()=>texting(!open));
   $('#tSnd')?.addEventListener('click',()=>setSound(!sound));
+  $('#tFs')?.addEventListener('click',()=>{const v=stage.querySelector('.film video');if(!v)return;
+    if(v.requestFullscreen)v.requestFullscreen().catch(()=>{});else v.webkitEnterFullscreen?.();});
 }
 
 /* ── ENLARGED ── */
 const lb=$('#lb');let LB=null;   // {p, list, i, grid, back}
+/* an enlarged picture fills the frame, as a film does */
 function lbRect(m){
-  const W=innerWidth,H=innerHeight,phone=W<=760,u=W/1920;
-  const mw=phone?W:W-2*125*u,mh=H-2*(phone?100:Math.max(70,153*u));
+  const g=GRID(),mw=g.phone?g.W:g.fw,mh=g.fh;
   const ar=m.ar||1.5;let w=mw,h=w/ar;if(h>mh){h=mh;w=h*ar;}
-  return{x:(W-w)/2,y:(H-h)/2,w,h};
+  return{x:(g.W-w)/2,y:(g.H-h)/2,w,h};
 }
 const tileOf=i=>LB?.find?LB.find(i):(LB?.grid?._tiles||[])[i]||null;
 const unaway=()=>document.querySelectorAll('.tile.away').forEach(t=>t.classList.remove('away'));
@@ -1150,25 +849,26 @@ function lbFill(){
   const who=gp||p,first=!LB.up;LB.up=true;
   if(first){clearTimeout(line._t);line._said=null;}
   if(first||line._p!==who){line._p=who;say(line,()=>fillP(line,who),{delay:first?160:0});}
-  /* only what the picture can't do itself: sound, the way to its project
-     (it closes with a click round it or Esc, steps with its halves) */
-  let h='';
-  if(m.video)h+=`<button class="hl cap" id="lSnd">Sound ${sound?'On':'Off'}</button>`;
-  if(gp)h+=`<a class="hl cap" href="${gp.base}">View Project</a>`;
-  if(first)$('#lbctl').innerHTML='';
+  /* the bar on the same columns: Close · Sound · View Project */
+  let h=`<button class="hl cap s1" id="lClose">Close</button>`;
+  if(m.video)h+=`<button class="hl cap s2" id="lSnd">Sound ${sound?'On':'Off'}</button>`;
+  if(gp)h+=`<a class="hl cap s4" href="${gp.base}">View Project</a>`;
+  if(first){$('#lbctl').innerHTML='';$('#lbnav').innerHTML='';}
   redraw($('#lbctl'),h,{delay:first?160:0});
+  redraw($('#lbnav'),list.length>1||!p.isGal?`<button class="hl cap" id="lPrev">Previous</button><button class="hl cap" id="lNext">Next</button>`:'',{delay:first?160:0});
+  $('#lClose').addEventListener('click',()=>{if(LB)go(LB.back);});
   $('#lSnd')?.addEventListener('click',()=>setSound(!sound));
+  $('#lPrev')?.addEventListener('click',()=>lbStep(-1));
+  $('#lNext')?.addEventListener('click',()=>lbStep(1));
 }
 function figFor(m,thumbImg){
   const fig=document.createElement('div');fig.className='fig';
-  /* the thumbnail's picture first (already loaded), the full one over it */
   if(thumbImg&&thumbImg.tagName==='IMG'){const lo=new Image();lo.src=thumbImg.currentSrc||thumbImg.src;fig.appendChild(lo);}
   const hi=mediaEl(m,2400,true);hi.classList.add('hi');
   if(hi.tagName==='VIDEO'){io.unobserve(hi);sound=loud(m);hi.muted=!sound;hi.play().catch(()=>{if(sound)blocked(hi);});}
   fig.appendChild(hi);
   const long=hi.tagName==='VIDEO'&&player(hi,fig);
   if(LB.list.length<2)fig.classList.add('solo');
-  /* the picture's left half goes back, its right half on */
   const side=e=>{const r=fig.getBoundingClientRect();return e.clientX<r.left+r.width/2?-1:1;};
   fig.addEventListener('pointermove',e=>fig.classList.toggle('back',side(e)<0));
   fig.addEventListener('click',e=>{if(!LB)return;if(long){toggle(hi);return;}LB.list.length>1?lbStep(side(e)):go(LB.back);});
@@ -1177,7 +877,6 @@ function figFor(m,thumbImg){
 function lbOpen(p,grid,i,back,find){
   const list=p.stills;i=Math.max(0,Math.min(i,list.length-1));const m=list[i];if(!m)return;
   if(LB&&LB.p===p){
-    /* come from the project before or after (lbCross): already up, its page has just been drawn under it */
     if(LB.wait){LB.wait=false;tileOf(LB.i)?.classList.add('away');
       const v=[...lb.querySelectorAll('.fig video')].pop();sound=!!v&&!v.muted;lbFill();return;}
     if(LB.i!==i){LB.i=i;lbShow();}return;}
@@ -1196,8 +895,7 @@ function lbOpen(p,grid,i,back,find){
   lbFill();lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.documentElement.classList.add('locked');
   requestAnimationFrame(()=>{fig.style.transition='transform .8s var(--ease),opacity .45s ease';place(fig,r1);fig.style.opacity=1;});
 }
-/* past a project's last picture comes the next project's first; before its
-   first, the last of the project before (the gallery goes round on itself) */
+/* past a project's last picture comes the next project's first (the gallery goes round on itself) */
 function lbStep(d,axis='x'){
   if(!LB)return;const n=LB.list.length,i=LB.i+d;
   if(!LB.p.isGal&&(i<0||i>=n)){const q=d>0?nextOf(LB.p):prevOf(LB.p);if(q&&q!==LB.p){lbCross(q,d,axis);return;}}
@@ -1205,7 +903,7 @@ function lbStep(d,axis='x'){
 }
 async function lbCross(q,d,axis){
   const at=LB;if(!q.filmKnown){await ensureFilm(q);if(LB!==at)return;}
-  if(!q.stills.length){go(q.base);return;}   /* a film alone: its page is the film */
+  if(!q.stills.length){go(q.base);return;}
   const i=d>0?0:q.stills.length-1;
   LB={p:q,list:q.stills,i,grid:null,wait:true,back:q.film?`${q.base}/stills`:q.base,
     up:true,find:k=>cur===q?(stage.querySelector('.mason')?._tiles||[])[k]:null};
@@ -1228,10 +926,10 @@ function lbShow(d=0,axis='x'){
 function lbClose(now){
   if(!LB)return;
   const figs=[...lb.querySelectorAll('.fig')],fig=figs[figs.length-1],t=tileOf(LB.i);LB=null;
-  wipe([...$('#lbline .line').children,...$('#lbctl').children],0);
+  wipe([...$('#lbline .line').children,...$('#lbctl').children,...$('#lbnav').children],0);
   lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.classList.remove('locked');
   const done=()=>{figs.forEach(f=>{unload(f);f.remove();});unaway();
-    const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur)ctl();galRender();};
+    const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur)ctl();};
   if(now||!fig){done();return;}
   const r0=t?.getBoundingClientRect(),w=parseFloat(fig.style.width),h=parseFloat(fig.style.height);
   fig.style.transition='transform .65s var(--ease),opacity .45s ease';
@@ -1239,18 +937,12 @@ function lbClose(now){
   else fig.style.opacity=0;
   setTimeout(done,660);
 }
-/* a click in the empty space round the picture closes it */
 lb.querySelector('.veil').addEventListener('click',()=>{if(LB)go(LB.back);});
-/* a swipe steps: left or up for the next, right or down for the one before */
 let sx=null,sy=null;
 lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
 lb.addEventListener('touchend',e=>{if(sx===null||!LB)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=sy=null;
   if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;
   if(Math.abs(dy)>Math.abs(dx))lbStep(dy<0?1:-1,'y');else lbStep(dx<0?1:-1,'x');},{passive:true});
-/* scrolling or swiping on a trackpad steps too, one picture per gesture: the
-   glide a flick leaves behind counts once, but a new flick — after a pause,
-   or pushing again while the last one still glides — is a new step, however
-   fast they come */
 let wAcc=0,wLock=false,wT=0,wLast=0,wPrev=0,wStep=0;
 lb.addEventListener('wheel',e=>{
   if(!LB)return;e.preventDefault();
@@ -1263,7 +955,6 @@ lb.addEventListener('wheel',e=>{
   wAcc+=d;
   if(Math.abs(wAcc)>24){lbStep(wAcc>0?1:-1,Math.abs(e.deltaY)>=Math.abs(e.deltaX)?'y':'x');wLock=true;wStep=now;wAcc=0;}
 },{passive:false});
-/* and with a mouse, a picture can be dragged aside like a finger would */
 let mx=null,my=null,dragged=false;
 lb.addEventListener('dragstart',e=>e.preventDefault());
 lb.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){mx=e.clientX;my=e.clientY;}});
@@ -1272,31 +963,110 @@ addEventListener('pointerup',e=>{if(mx===null||!LB){mx=null;return;}const dx=e.c
   if(Math.abs(dy)>Math.abs(dx))lbStep(dy<0?1:-1,'y');else lbStep(dx<0?1:-1,'x');});
 lb.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false;}},true);
 
-/* ── ROUTES ── #gallery · #projects · #about · #p/slug[/stills|/n]
-   (#overview, #index and #infos, the old names, still lead to the first three)
-   Views cross-fade (out .2s, in .5s); an enlarged piece opens over its grid
-   without the grid moving, once the grid is there */
-let state={view:null,key:null},routeN=0,leaveT=0,afterShow=null;
+/* ── THE CARD — a card left in the Index's corner, its top edge showing.
+   Under the pointer it lifts a little; taken (#about), it is drawn out to
+   the middle of the frame as the page blurs behind it — springs on every
+   axis, the height a little quicker than the width so it travels on a
+   curve, leaning with its speed, lifted towards you while it moves, and
+   settling with a last small sway. Out, it leans a little towards the
+   pointer. Put back (a click round it, Esc), it slides home the same way.
+   Transform and opacity only ── */
+const CARD=(()=>{
+  const el=$('#card'),sh=el.querySelector('.sh'),root=document.documentElement,RATIO=1080/759;
+  const S={x:0,y:0,r:0,s:1,rx:0,ry:0},V={x:0,y:0,r:0,s:0,rx:0,ry:0},T={x:0,y:0,r:0,s:1,rx:0,ry:0};
+  /* a guide eases towards where the card is going (critically damped, the
+     height quicker than the width: a curve, rising before it slides over);
+     the card follows the guide on looser springs (stiffness, damping ratio) */
+  const L={x:0,y:0,r:0},LV={x:0,y:0,r:0},LK={x:30,y:52,r:34};
+  const K={x:[150,.82],y:[190,.8],r:[90,.62],s:[200,.75],rx:[80,.55],ry:[80,.55]};
+  let g=null,want='away',hov=false,ptr=null,raf=0,t0=0,pend=null;
+  const lim=(v,a)=>Math.max(-a,Math.min(a,v));
+  function geo(){
+    const G=GRID(),W=G.W,H=G.H;
+    /* out: as high as the frame (a hair less, for its tilt), never wider than c2–c4 */
+    let h=G.phone?W*.86/RATIO:Math.min(G.fh*.955,G.fw/RATIO);
+    h=Math.max(h,Math.min(H*.42,W*.5/RATIO));
+    const w=h*RATIO;
+    /* the centre that puts the card's top-right corner at (cx,cy), turned by deg */
+    const at=(cx,cy,deg)=>{const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return{x:cx-(w/2*c+h/2*s),y:cy-(w/2*s-h/2*c),r:deg};};
+    /* in its corner: turned back 8°, its top-right corner just short of c2, a fifth of it showing */
+    const peek=at(G.phone?W*.6:G.m+G.col+G.gap*.58,H-h*.22,-8);
+    return{w,h,W,H,open:{x:W/2,y:H/2,r:4},peek,away:{x:peek.x-w*.12,y:peek.y+h*.95,r:-13}};
+  }
+  function size(){g=geo();el.style.width=g.w+'px';el.style.height=g.h+'px';}
+  function target(){
+    const p=g[want];Object.assign(T,{x:p.x,y:p.y,r:p.r,s:1,rx:0,ry:0});
+    if(want==='peek'&&hov){T.y-=g.h*.045;T.r+=1.4;}
+    if(want==='open'&&ptr){const dx=(ptr.x-g.W/2)/g.W,dy=(ptr.y-g.H/2)/g.H;
+      T.x+=dx*g.W*.022;T.y+=dy*g.H*.022;T.r+=dx*1.6;T.ry=dx*9;T.rx=-dy*9;}
+  }
+  function apply(){
+    const lift=Math.max(0,Math.min(1,(S.s-1)/.035));
+    el.style.transform=`translate3d(${(S.x-g.w/2).toFixed(2)}px,${(S.y-g.h/2).toFixed(2)}px,0) perspective(${Math.round(g.w*2.4)}px) rotateX(${S.rx.toFixed(2)}deg) rotateY(${S.ry.toFixed(2)}deg) rotate(${S.r.toFixed(2)}deg) scale(${S.s.toFixed(4)})`;
+    sh.style.opacity=(.07+.2*lift).toFixed(3);sh.style.transform=`translate3d(0,${(3+20*lift).toFixed(1)}px,0)`;
+  }
+  const jump=()=>{Object.assign(S,T);for(const k in V)V[k]=0;for(const k in LK){L[k]=T[k];LV[k]=0;}apply();settle();};
+  const settle=()=>{if(want==='away')el.style.visibility='hidden';};
+  function frame(now){
+    raf=0;const dt=Math.min(.05,Math.max(.001,(now-t0)/1000));t0=now;
+    if(document.hidden){jump();return;}
+    const n=Math.ceil(dt/.004),h=dt/n;
+    for(let i=0;i<n;i++){
+      for(const k in LK){const kk=LK[k];LV[k]+=(kk*(T[k]-L[k])-2*Math.sqrt(kk)*LV[k])*h;L[k]+=LV[k]*h;}
+      const sp=Math.hypot(V.x,V.y);
+      /* it leans with its speed, tips a little in depth, and lifts while it travels */
+      const tg={x:L.x,y:L.y,r:L.r+lim(V.x*.0022,4.5),s:T.s+Math.min(.035,sp/36000),rx:T.rx-lim(V.y*.0032,6),ry:T.ry+lim(V.x*.0032,6)};
+      for(const k in K){const [kk,z]=K[k];V[k]+=(kk*(tg[k]-S[k])-2*z*Math.sqrt(kk)*V[k])*h;S[k]+=V[k]*h;}
+    }
+    apply();
+    if(Object.keys(K).every(k=>Math.abs(T[k]-S[k])<.02&&Math.abs(V[k])<.05)&&Object.keys(LK).every(k=>Math.abs(T[k]-L[k])<.02)){jump();return;}
+    kick();
+  }
+  function kick(){if(CALM.matches||document.hidden){jump();return;}if(!raf){t0=performance.now();raf=requestAnimationFrame(frame);}}
+  function set(w){
+    if(loading()){pend=w;return;}
+    if(w===want)return;
+    const was=want;want=w;
+    root.classList.toggle('carded',w==='open');
+    el.setAttribute('aria-expanded',String(w==='open'));
+    if(w!=='away')el.style.visibility='visible';
+    if(w==='open'){PL?.unfocus();ptr=null;}
+    /* taken from its corner: a small pluck — up, a turn, a lift */
+    if(w==='open'&&was==='peek'){V.y-=120;V.r-=6;V.s+=.25;}
+    if(w==='peek'&&was==='open'){V.s+=.2;}
+    target();kick();
+  }
+  size();Object.assign(S,g.away);Object.assign(L,{x:g.away.x,y:g.away.y,r:g.away.r});apply();
+  el.addEventListener('click',()=>{if(want==='peek')go('#about');});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&want==='peek')go('#about');});
+  el.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;hov=true;if(want==='peek'){target();kick();}});
+  el.addEventListener('pointerleave',()=>{hov=false;if(want==='peek'){target();kick();}});
+  addEventListener('pointermove',e=>{if(want!=='open'||e.pointerType!=='mouse')return;ptr={x:e.clientX,y:e.clientY};target();kick();},{passive:true});
+  addEventListener('resize',()=>{size();target();kick();});
+  $('#veil').addEventListener('click',()=>go('#'));
+  return{set,open:()=>want==='open',flush:()=>{if(pend){const w=pend;pend=null;set(w);}}};
+})();
 
-/* the pages made of text: erased, then written — no fade; the pages of
-   pictures fade, their lines erased and written with them */
-const TEXT={projects:1,infos:1};
-const wordsOf=v=>v.id!=='project'?v.querySelectorAll('.line>span')
-  :[...$('#plabel .line').children,...pctl.children,...(v.classList.contains('texting')?infoText():[])];
-function go(h){if(location.hash===h)route();else location.hash=h;}
-function show(id,key,here,render,after){
-  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.to===here));
+/* ── ROUTES ── # (the Index) · #about (the card out) · #gallery · #p/slug[/stills|/n]
+   (#projects, #index, #overview, #infos — the old names — still lead somewhere)
+   Views cross-fade (out .2s, in .5s); an enlarged piece opens over its grid */
+let state={view:null,key:null},routeN=0,leaveT=0,afterShow=null;
+/* the pages made of text: erased, then written — no fade */
+const TEXT={home:1};
+const wordsOf=v=>v.id!=='project'?v.querySelectorAll('.line>span,.w')
+  :[...$('#plabel .line').children,...pctl.children,...pnav.children,...(v.classList.contains('texting')?infoText():[])];
+function go(h){if((location.hash||'#')===h)route();else location.hash=h;}
+function show(id,key,render,after){
   if(state.view===id&&state.key===key){after?.();return;}
   if(state.view==='gallery')G.pos=scrollY;
   state={view:id,key};
   document.body.dataset.view=id;
-  hoverSay(null);
+  hoverSay(null);PL?.unfocus();
   document.querySelectorAll('.hovering').forEach(g=>g.classList.remove('hovering'));G.hov=null;
   const pv=$('#preview');unload(pv);pv.replaceChildren();
   const now=document.querySelector('.view.on'),next=$('#'+id);
   clearTimeout(leaveT);afterShow=after||null;
   const lively=now&&!CALM.matches&&!loading();
-  /* back to a page of text before it was gone: written again from where it is */
   if(lively&&now===next&&TEXT[id]){afterShow=null;wipe(wordsOf(next),1);return;}
   const enter=()=>{
     if(now)unwipe(wordsOf(now));
@@ -1304,13 +1074,13 @@ function show(id,key,here,render,after){
     render?.();
     const text=lively&&TEXT[id];
     next.classList.add('on');if(text)next.classList.add('shown','still');
-    window.scrollTo(0,id==='gallery'&&G.ready?(G.pos??G.BIG/2):0);
-    if(id==='gallery'){G.Q=null;galRender();}
+    window.scrollTo(0,id==='gallery'?G.pos||0:0);
     if(text){
-      afterShow=null;if(id==='projects'&&!canHover()&&PL){PL.unfocus();PL.room();PL.focus(0);}
+      afterShow=null;
       wipe(wordsOf(next),1);next.getBoundingClientRect();next.classList.remove('still');return;
     }
     if(lively&&id==='project'&&!next.classList.contains('intro'))wipe(wordsOf(next),1,{delay:60});
+    else if(lively)wipe(wordsOf(next),1,{delay:60});
     next.getBoundingClientRect();
     requestAnimationFrame(()=>{next.classList.add('shown');replayVisible();const a=afterShow;afterShow=null;a?.();});
   };
@@ -1327,49 +1097,45 @@ function introLeave(){
   introT.forEach(clearTimeout);introT=[];if(!pintro.classList.contains('on'))return;
   const a=pintro.firstElementChild.getBoundingClientRect(),b=$('#plabel .line').getBoundingClientRect();
   pintro.style.setProperty('--dy',(b.top-a.top)+'px');pintro.classList.add('go');
-  wipe([pintro.firstElementChild.lastElementChild],0);wipe(pctl.children,1,{delay:260});
+  wipe([...pctl.children,...pnav.children],1,{delay:260});
   introT.push(setTimeout(()=>{$('#project').classList.remove('intro');introT.push(setTimeout(introEnd,60));},620));
 }
 function intro(p){
   introEnd();if(loading())return;
-  const words=pintro.firstElementChild.children;unwipe(words);fillP(pintro.firstElementChild,p,true);
+  const words=pintro.firstElementChild.children;unwipe(words);fillP(pintro.firstElementChild,p);
   $('#project').classList.add('intro');pintro.className='on';pintro.getBoundingClientRect();
-  pintro.classList.add('in');   /* not on a frame: a background tab must still get there */
+  pintro.classList.add('in');
   wipe(words,1,{delay:100,ms:300});
   introT.push(setTimeout(introLeave,850));
 }
 pintro.addEventListener('click',introLeave);
 async function route(){
   const n=++routeN;
-  const h0=decodeURIComponent(location.hash.slice(1))||'gallery',h={overview:'gallery',index:'projects',infos:'about'}[h0]||h0;
+  const h0=decodeURIComponent(location.hash.slice(1)),h={'':'index',projects:'index',overview:'gallery',infos:'about'}[h0]??h0;
   const pm=h.match(/^p\/([^/]+)(?:\/(.+))?$/);
   if(pm){
-    const p=ALL.find(x=>x.slug===pm[1]);if(!p){go('#gallery');return;}
+    const p=ALL.find(x=>x.slug===pm[1]);if(!p){go('#');return;}
+    CARD.set('away');
     if(!p.filmKnown){await ensureFilm(p);if(n!==routeN)return;}
     const sub=pm[2],num=+sub;
     const m=p.film&&!sub?'film':'grid';
     if(!(num>0))lbClose();
     const fresh=state.view!=='project'||!String(state.key).startsWith(p.slug+'|');
-    /* from a page of text, the intro waits for it to be erased */
     const say=fresh&&!(num>0),late=say&&TEXT[state.view];
     if(say&&!late)intro(p);else if(fresh)introEnd();
-    show('project',p.slug+'|'+m,from.slice(1),()=>{if(late)intro(p);renderProject(p,m);},
+    show('project',p.slug+'|'+m,()=>{if(late)intro(p);renderProject(p,m);},
       num>0?()=>lbOpen(p,stage.querySelector('.mason'),num-1,p.film?`${p.base}/stills`:p.base):null);
     return;
   }
   lbClose();
-  const v=['gallery','projects','about'].includes(h)?h:'gallery',id=v==='about'?'infos':v;
-  from='#'+v;
-  document.title=(v==='gallery'?'':v[0].toUpperCase()+v.slice(1)+' — ')+'D-NG.XYZ';
+  const v=h==='gallery'?'gallery':'index';
+  from=v==='gallery'?'#gallery':'#';
+  document.title=(v==='gallery'?'Gallery — ':'')+'D-NG.XYZ';
   introEnd();
-  show(id,v,v,null,v==='projects'&&!canHover()&&PL?()=>{PL.unfocus();PL.room();setTimeout(()=>state.view==='projects'&&PL.focus(0),500);}:null);
+  CARD.set(v==='index'?(h==='about'?'open':'peek'):'away');
+  show(v==='gallery'?'gallery':'home',v);
 }
 addEventListener('hashchange',route);
-/* Projects or About clicked again while on it: back to the gallery */
-$('#nav').addEventListener('click',e=>{
-  const a=e.target.closest('a[data-to]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-  if(state.view===(a.dataset.to==='about'?'infos':a.dataset.to)){e.preventDefault();go('#gallery');}
-});
 addEventListener('keydown',e=>{
   if(LB){
     if(e.key==='Escape')go(LB.back);
@@ -1377,6 +1143,7 @@ addEventListener('keydown',e=>{
     if(e.key==='ArrowLeft')lbStep(-1);
     return;
   }
+  if(CARD.open()&&e.key==='Escape'){go('#');return;}
   if(state.view==='project'&&cur&&IX.length>1&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&!(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)){
     e.preventDefault();go((e.key==='ArrowRight'?nextOf(cur):prevOf(cur)).base);return;}
   if(state.view==='project'&&e.key==='Escape'){
@@ -1389,16 +1156,16 @@ stage.addEventListener('click',e=>{
   if(pr.classList.contains('texting')&&!e.target.closest('#ptext')){texting(false);e.stopPropagation();}
 },true);
 load();
-/* the loading Siri: three seconds, then it dissolves — and the white lifts
-   off the site while it is still going, the words written as the white thins */
+/* the loading Siri: three seconds, then it dissolves — the white lifts off
+   the site while it is still going, the words written as the white thins,
+   and the card comes up into its corner */
 (()=>{
   const l=$('#loader');
-  /* the white starts to lift while the orb is still dissolving */
   setTimeout(()=>l.classList.add('bye'),2400);
   setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),1550);
-    /* and the site's words are written as it lifts */
     const v=document.querySelector('.view.on');
-    wipe([$('#logo'),...$('#nav').children,...(LB?[...$('#lbline .line').children,...$('#lbctl').children]:v?wordsOf(v):[])],1,{delay:320,ms:520});
+    wipe(LB?[...$('#lbline .line').children,...$('#lbctl').children,...$('#lbnav').children]:v?wordsOf(v):[],1,{delay:320,ms:520});
+    setTimeout(()=>CARD.flush(),420);
   },2550);
 })();
 </script>
