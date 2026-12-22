@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend+Giga&family=Lexend+Zetta&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Giga&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="closed/motion.css">
 <link rel="stylesheet" href="closed/orb.css?v=2">
 <link rel="preconnect" href="https://cdn.sanity.io" crossorigin>
@@ -20,13 +20,13 @@
      ONE GRID, on every page — read off the mockups (2000 wide: a margin of
      14, five columns of 328, 83 apart, which comes to 1986 exactly) and
      scaled to the window:
-       c1       the margin column: a project's title, Index, Previous
+       c1       the margin column: a project's title, Previous, Projects
        c2 – c4  the frame's width: a project's pictures three across, its
                 film, the Index's columns, the card, an enlarged picture
        c5       the right edge: the year, Next, infos
      and ONE FRAME HIGH: from --top (26% of the window) to the window less
      --top. What's longer than the frame scrolls from its top line; what's
-     shorter sits in its middle; the Index's Gallery stands on its bottom line.
+     shorter sits in its middle.
      The grid modulates: the gallery takes all five columns; fewer pictures
      than columns sit centred, half a step over.
 
@@ -139,14 +139,13 @@
   .bar .s3{grid-column:3;justify-self:center;}
   .bar .s4{grid-column:4;justify-self:end;}
   .bar .s5{grid-column:5;justify-self:end;}
-  .bar .gone{visibility:hidden;pointer-events:none;}
   .side{position:fixed;left:0;right:0;top:50%;z-index:30;padding:0 var(--m);display:flex;justify-content:space-between;
     line-height:1;pointer-events:none;translate:0 -50%;}
   .side>*{pointer-events:auto;}
   #project.texting #pnav>*{pointer-events:none;}
 
-  /* ── INDEX (home) — the name at the top; the rows in the frame's middle;
-     Gallery on its bottom line ── */
+  /* ── INDEX (home) — the rows in the frame's middle (the name on its top line
+     and Gallery on its bottom one, both put away for now) ── */
   #home{position:relative;z-index:59;}
   /* the name and the year on the frame's top line, on the rows' columns */
   #name{position:absolute;left:0;top:var(--top);translate:0 -50%;}
@@ -165,9 +164,9 @@
   #preview>.in{opacity:1;}
   #preview>.out{opacity:0!important;}
 
-  /* ── GRIDS — columns of the grid's width, a gap apart, centred: a project's
-     three (c2–c4), the gallery's five. Every picture takes its column's full
-     width at its own proportions, rows hung from their top line ── */
+  /* ── A PROJECT'S GRID — three columns (c2–c4), a gap apart, centred. Every
+     picture takes its column's full width at its own proportions, rows hung
+     from their top line ── */
   .mason{display:grid;grid-template-columns:repeat(var(--n,3),var(--col));gap:var(--gap);justify-content:center;align-items:start;}
   .tile{position:relative;width:100%;cursor:pointer;background:#f4f4f4;
     transition:opacity .6s var(--ease),background-color .6s ease;}
@@ -178,7 +177,7 @@
 
   /* ── GALLERY — every picture, by project, then by colour ── */
   /* no padding: the wall runs from edge to edge of the window, up and down without end */
-  #ovGrid{position:relative;overflow-anchor:none;}
+  #ovGrid{position:relative;}
   #ovGrid .tile{position:absolute;left:0;top:0;}
   body{overflow-anchor:none;}
   #ovGrid.hovering .tile{opacity:var(--dim);}
@@ -255,15 +254,14 @@
     -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
     opacity:0;visibility:hidden;transition:opacity .9s var(--ease),visibility 0s .9s;}
   html.carded #veil{opacity:1;visibility:visible;transition:opacity .9s var(--ease);}
-  #card{position:fixed;left:0;top:0;z-index:71;cursor:pointer;transform-origin:50% 50%;will-change:transform;visibility:hidden;}
-  #card{transform-style:preserve-3d;}
+  #card{position:fixed;left:0;top:0;z-index:71;cursor:pointer;transform-origin:50% 50%;transform-style:preserve-3d;will-change:transform;visibility:hidden;}
+  html.carded #card{cursor:default;}
+  html.carded #card.atcorner{cursor:pointer;}
   #card .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
   #card .face img{width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;}
   #card .verso{transform:rotateY(180deg);background:#b39b7a;}
   #card .verso img{transform:scaleX(-1);opacity:.16;mix-blend-mode:multiply;}
-  html.carded #card.atcorner{cursor:pointer;}
   #card .sh{position:absolute;inset:5% 4%;background:#000;filter:blur(24px);opacity:.07;will-change:transform,opacity;}
-  html.carded #card{cursor:default;}
 
   /* ── PHONE — the same grid on one column: pictures edge to edge within the
      margins (two across in the gallery), a project's line its title and
@@ -283,8 +281,7 @@
     .line.ix{grid-template-columns:minmax(0,1fr) auto;width:auto;margin:0 var(--m);height:auto;padding:7px 0;}
     .line.ix>span:nth-child(2),.line.ix>span:nth-child(3){display:none;}
     .line.cr{grid-template-columns:minmax(0,1fr);row-gap:6px;padding-left:0;}
-    .mason{grid-template-columns:repeat(var(--pn,1),minmax(0,1fr));padding:0 var(--m);}
-    #ovGrid{--pn:2;}
+    .mason{grid-template-columns:minmax(0,1fr);padding:0 var(--m);}
     #home .frame,#project .stage{min-height:100svh;}
     #project .stage{padding:var(--top) 0 120px;}
     .film video{max-width:100vw;max-height:60svh;}
@@ -406,13 +403,14 @@
     <!-- put away for now, the name with its year and the way to the gallery (#gallery still opens it): take "hidden" off to bring them back -->
     <div id="name" class="line ix" hidden><span>Thomas Ding</span><span></span><span></span><span id="yr"></span></div>
     <div class="frame rise">
-      <div class="mid"><div class="rows tc" id="rows"></div></div>
+      <div class="mid"><div class="tc" id="rows"></div></div>
       <a id="galk" class="w cap hl" href="#gallery" hidden>Gallery</a>
     </div>
   </section>
-  <section class="view" id="gallery" aria-label="Gallery">
+  <!-- not id="gallery": the browser would scroll to it when the address becomes #gallery -->
+  <section class="view" id="wall" aria-label="Gallery">
     <div class="rise"><div id="ovGrid"></div></div>
-    <div class="bar" id="gbar"><a class="w cap hl s1" href="#">Projects</a></div>
+    <div class="bar"><a class="w cap hl s1" href="#">Projects</a></div>
   </section>
   <section class="view" id="project" aria-label="Project">
     <div class="stage rise" id="stage"></div>
@@ -446,7 +444,7 @@
 const PID='zgrgr7sj',DS='production';
 const Q=`{
   "projects":*[_type=="project"]|order(year desc){
-    _id,title,subtitle,client,displayTitle,"year":string(year),description,link,"apart":apart==true,"fav":favorite==true,"mode":coalesce(mode,"main"),"credits":credits[]{role,name,url},
+    title,subtitle,client,displayTitle,"year":string(year),description,link,"apart":apart==true,"fav":favorite==true,"mode":coalesce(mode,"main"),"credits":credits[]{role,name,url},
     "tags":tags[]->title,
     "thumb":thumbnail.asset->{url,"ar":metadata.dimensions.aspectRatio},
     "thumbV":thumbnailVideo.asset->url,
@@ -456,7 +454,7 @@ const Q=`{
       _type=="mediaImage"=>{"url":image.asset->url,"ar":image.asset->metadata.dimensions.aspectRatio,"c":image.asset->metadata.palette.dominant.background},
       _type=="mediaVideo"=>{"url":video.asset->url}}
   },
-  "about":*[_id=="about"][0]
+  "about":*[_id=="about"][0]{commercialCode,experiences[]{company,url}}
 }`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -576,8 +574,10 @@ async function load(){
     IX=P.filter(p=>!p.apart);
   }catch(e){console.warn('CMS unreachable',e);}
   build();route();
-  buildGallery();
-  (async()=>{for(const p of P)await ensureFilm(p);})();
+  for(const p of P)await ensureFilm(p);
+  /* the page at rest: what may be asked for next */
+  if(!$('#galk').hidden)buildGallery();
+  if(canHover())for(const p of IX)if(p.thumb&&!p.thumb.video)await new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src=sized(p.thumb.url,THUMB_W);});
 }
 
 /* ── MEDIA ── */
@@ -643,19 +643,18 @@ function player(v,host){
 }
 function toggle(v){if(Date.now()-armedAt<500)return;if(v.paused){v._held=false;v.play().catch(()=>{});}else{v._held=true;v.pause();}}
 
-/* ── GRIDS — columns of the grid's width, centred: never more columns than
+/* ── A PROJECT'S GRID — three columns, centred: never more columns than
    pieces (one picture sits on c3, two half a step over), so a short grid
    always stands in the middle ── */
-const grids=new Set();
-function mason(el,items,cols,make,lazy){
-  el._cols=cols;
+const COLS=3,grids=new Set();
+function mason(el,items,make){
   el._tiles=items.map((it,i)=>{const t=document.createElement('div');t.className='tile';t._it=it;t.dataset.i=i;
-    t.appendChild(mediaEl(it.m,cols===3?1000:700,false,lazy));make?.(t,it,i);return t;});
+    t.appendChild(mediaEl(it.m,1000));make(t,it,i);return t;});
   grids.add(el);deal(el);
 }
 function deal(el){
   if(!el.isConnected){grids.delete(el);return;}
-  el.style.setProperty('--n',Math.max(1,Math.min(el._cols,el._tiles.length)));
+  el.style.setProperty('--n',Math.max(1,Math.min(COLS,el._tiles.length)));
   el._tiles.forEach(t=>{t.style.aspectRatio=t._it.m.ar||1.5;});
   if(el.children.length!==el._tiles.length||[...el.children].some((c,k)=>c!==el._tiles[k]))el.replaceChildren(...el._tiles);
 }
@@ -699,8 +698,8 @@ function say(line,set,o){
 }
 /* buttons drawn again: only the ones that were not there are written */
 function redraw(box,html,o){
-  const had=new Set([...box.children].filter(e=>!e.classList.contains('gone')).map(e=>e.textContent));
-  box.innerHTML=html;wipe([...box.children].filter(e=>!e.classList.contains('gone')&&!had.has(e.textContent)),1,o);
+  const had=new Set([...box.children].map(e=>e.textContent));
+  box.innerHTML=html;wipe([...box.children].filter(e=>!had.has(e.textContent)),1,o);
 }
 
 /* ── THE LINE — title · client · discipline · year ── */
@@ -713,6 +712,7 @@ $('#yr').textContent=new Date().getFullYear();
 
 /* ── INDEX — the row under the pointer stays black, its neighbours grey, the
    rest step back; its thumbnail comes up in the frame, under the rows ── */
+const THUMB_W=1200;
 function build(){
   const rows=$('#rows');
   rows.innerHTML=`<div class="line ix head"><span>Project</span><span>Client</span><span>Discipline</span><span>Year</span></div>`;
@@ -721,11 +721,11 @@ function build(){
   const prev=$('#preview');let curI=-1;
   const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>{unload(c);c.remove();},500);});
   const focus=i=>{
-    if(i===curI||!IX[i])return;curI=i;
+    if(i===curI||!IX[i]||state.view!=='home')return;curI=i;
     rows.classList.add('hovering');
     rows.querySelectorAll('a.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
     const m=IX[i].thumb;clearPrev();if(!m)return;
-    const el=mediaEl(m,1200,true);prev.appendChild(el);if(el.tagName==='VIDEO'){io.unobserve(el);el.play().catch(()=>{});}
+    const el=mediaEl(m,THUMB_W,true);prev.appendChild(el);if(el.tagName==='VIDEO'){io.unobserve(el);el.play().catch(()=>{});}
   };
   const unfocus=()=>{rows.classList.remove('hovering');curI=-1;clearPrev();};
   rows.addEventListener('pointerover',e=>{const a=e.target.closest('a.line');if(a&&canHover())focus(+a.dataset.i);});
@@ -772,7 +772,10 @@ function hueKey(m){
   let h=mx===r?((g-b)/c+6)%6:mx===g?(b-r)/c+2:(r-g)/c+4;h*=60;
   return((h-335+360)%360)/180;
 }
+/* measured and sorted once, at the first visit (or ahead of it, while its link is on the Index) */
+let galBuilt=false;
 async function buildGallery(){
+  if(galBuilt||!P.length)return;galBuilt=true;
   const all=P.flatMap(p=>p.media);
   /* lengths and proportions first (remembered after the first visit), so films stay out */
   await Promise.race([Promise.all(all.filter(m=>m.video).map(async m=>{await probe(m.url);if(!m.ar&&AR[m.url])m.ar=AR[m.url];})),new Promise(r=>setTimeout(r,6000))]);
@@ -793,9 +796,9 @@ function galDeal(){
   G.g={n,col,gap:g.gap,x0:g.m};G.W=g.W;
   G.els.forEach(dropTile);G.els.clear();
   if(!N)return;
-  const P=N/gcd(N,n),pre=[0];
-  for(let r=0;r<P;r++){let h=0;for(let c=0;c<n;c++){const it=G.items[(r*n+c)%N];h=Math.max(h,col/(it.m.ar||1.5));}pre.push(pre[r]+h+g.gap);}
-  G.P=P;G.pre=pre;G.Hp=pre[P];
+  const rows=N/gcd(N,n),pre=[0];
+  for(let r=0;r<rows;r++){let h=0;for(let c=0;c<n;c++){const it=G.items[(r*n+c)%N];h=Math.max(h,col/(it.m.ar||1.5));}pre.push(pre[r]+h+g.gap);}
+  G.P=rows;G.pre=pre;G.Hp=pre[rows];
   ovGrid.style.height=G.BIG+'px';
 }
 const rowY=r=>G.O+Math.floor(r/G.P)*G.Hp+G.pre[((r%G.P)+G.P)%G.P];
@@ -815,16 +818,20 @@ function galTile(i){
 }
 function galRender(){
   if(!G.ready||!G.P||state.view!=='gallery'||LB)return;
-  const g=G.g,N=G.items.length,y0=scrollY-innerHeight*.6,y1=scrollY+innerHeight*1.6,need=new Set();
-  for(let r=rowAt(y0);rowY(r)<=y1;r++){const y=rowY(r);
+  const g=G.g,N=G.items.length,r0=rowAt(scrollY-innerHeight*.6),r1=rowAt(scrollY+innerHeight*1.6);
+  /* the same rows in the same place: nothing to do */
+  const at=r0+'|'+r1+'|'+G.O;if(at===G.at&&G.els.size)return;G.at=at;
+  const need=new Set();
+  for(let r=r0;r<=r1;r++){const y=rowY(r);
     for(let c=0;c<g.n;c++){const i=((r*g.n+c)%N+N)%N,key=r+':'+c;need.add(key);
       let el=G.els.get(key);if(!el){el=galTile(i);G.els.set(key,el);ovGrid.appendChild(el);}
-      el.style.transform=`translate(${g.x0+c*(g.col+g.gap)}px,${y}px)`;}}
+      if(el._y!==y){el._y=y;el.style.transform=`translate(${g.x0+c*(g.col+g.gap)}px,${y}px)`;}}}
   G.els.forEach((el,key)=>{if(!need.has(key)){dropTile(el);G.els.delete(key);}});
 }
 /* landing: the page's middle, a row picked at random at its top */
 function galLand(){
-  if(!G.ready||!G.P)return;
+  if(!G.ready){buildGallery();return;}
+  if(!G.P)return;
   G.O=G.BIG/2-G.pre[Math.floor(Math.random()*G.P)];
   scrollTo(0,G.BIG/2);galRender();
 }
@@ -835,7 +842,9 @@ addEventListener('scroll',()=>{
   galRender();
 },{passive:true});
 addEventListener('resize',()=>{if(!G.ready||(G.g&&GRID().phone&&innerWidth===G.W))return;clearTimeout(G.rt);
-  G.rt=setTimeout(()=>{const y=scrollY;galDeal();if(state.view==='gallery'){scrollTo(0,y);galRender();}},150);});
+  /* the picture at the window's top stays there, whatever the new widths */
+  G.rt=setTimeout(()=>{if(!G.P)return;const at=state.view==='gallery'?scrollY:G.pos??G.BIG/2,r=rowAt(at),off=at-rowY(r),i=r*G.g.n;
+    galDeal();G.O+=at-off-rowY(Math.floor(i/G.g.n));galRender();},150);});
 function hoverSay(p){
   const line=hoverLabel.firstElementChild;if(!p&&!line._said)return;
   say(line,p?()=>{fillP(line,p);hoverLabel.classList.add('on');}:null);
@@ -847,9 +856,8 @@ function galLight(t){
   G.els.forEach(el=>el.classList.toggle('lit',el.dataset.slug===s));
   hoverSay(t?._it.p);
 }
-ovGrid.addEventListener('pointerover',e=>{if(!canHover())return;galLight(e.target.closest('.tile'));});
-ovGrid.addEventListener('pointerleave',()=>galLight(null));
-$('#gallery').addEventListener('pointerover',e=>{if(!e.target.closest('.tile'))galLight(null);});
+$('#wall').addEventListener('pointerover',e=>{if(canHover())galLight(e.target.closest('.tile'));});
+$('#wall').addEventListener('pointerleave',()=>galLight(null));
 /* enlarged from the wall: it goes back to the piece of that number nearest the window's middle */
 function galOpen(t){
   const find=j=>{if(+t.dataset.i===j&&t.isConnected)return t;let best=null,bd=1e9;
@@ -877,7 +885,7 @@ function renderProject(p,m){
   }else{
     /* every project's pictures three across, on c2–c4 */
     const g=document.createElement('div');g.className='mason';stage.appendChild(g);
-    mason(g,p.stills.map(m=>({m})),3,(t,it,i)=>{t.tabIndex=0;t.addEventListener('click',()=>go(`${p.base}/${i+1}`));
+    mason(g,p.stills.map(m=>({m})),(t,it,i)=>{t.tabIndex=0;t.addEventListener('click',()=>go(`${p.base}/${i+1}`));
       t.addEventListener('keydown',e=>{if(e.key==='Enter')go(`${p.base}/${i+1}`);});});
     const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}
   }
@@ -901,7 +909,7 @@ const prevOf=p=>{const i=IX.indexOf(p);return IX[(i<1?IX.length:i)-1];};
 const infoText=()=>ptext.querySelectorAll('.para p,.credits .line>span,.visit');
 /* the infos open over the faded page; Previous and Next step out of the way */
 function texting(on){$('#project').classList.toggle('texting',on);ctl();wipe(infoText(),on);wipe([...pnav.children],!on);}
-/* the bar, on the grid: Index (c1) · Sound (c2) · Full Screen (the middle) · Stills or Film (c4's right edge) · infos (the margin) */
+/* the bar, on the grid: Projects (c1) · Sound (c2) · Full Screen (the middle) · Stills or Film (c4's right edge) · infos (the margin) */
 function ctl(){
   const p=cur,open=$('#project').classList.contains('texting');
   let h=`<a class="hl cap s1" href="#">Projects</a>`;
@@ -1022,6 +1030,7 @@ function lbClose(now){
   else fig.style.opacity=0;
   setTimeout(done,660);
 }
+addEventListener('resize',()=>{const f=LB&&[...lb.querySelectorAll('.fig')].pop();if(f){f.style.transition='none';place(f,lbRect(LB.list[LB.i]));}});
 lb.querySelector('.veil').addEventListener('click',()=>{if(LB)go(LB.back);});
 let sx=null,sy=null;
 lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
@@ -1115,7 +1124,7 @@ const CARD=(()=>{
   function kick(){if(CALM.matches||document.hidden){jump();return;}if(!raf){t0=performance.now();raf=requestAnimationFrame(frame);}}
   function set(w){
     if(loading()){pend=w;return;}
-    if(w===want)return;
+    pend=null;if(w===want)return;
     const was=want;want=w;
     root.classList.toggle('carded',w==='open');
     el.setAttribute('aria-expanded',String(w==='open'));
@@ -1165,7 +1174,7 @@ function show(id,key,render,after){
   hoverSay(null);PL?.unfocus();
   document.querySelectorAll('.hovering').forEach(g=>g.classList.remove('hovering'));G.hov=null;
   const pv=$('#preview');unload(pv);pv.replaceChildren();
-  const now=document.querySelector('.view.on'),next=$('#'+id);
+  const now=document.querySelector('.view.on'),next=$('#'+(id==='gallery'?'wall':id));
   clearTimeout(leaveT);afterShow=after||null;
   const lively=now&&!CALM.matches&&!loading();
   if(lively&&now===next&&TEXT[id]){afterShow=null;wipe(wordsOf(next),1);return;}
@@ -1181,8 +1190,7 @@ function show(id,key,render,after){
       afterShow=null;
       wipe(wordsOf(next),1);next.getBoundingClientRect();next.classList.remove('still');return;
     }
-    if(lively&&id==='project'&&!next.classList.contains('intro'))wipe(wordsOf(next),1,{delay:60});
-    else if(lively)wipe(wordsOf(next),1,{delay:60});
+    if(lively)wipe(wordsOf(next),1,{delay:60});
     next.getBoundingClientRect();
     requestAnimationFrame(()=>{next.classList.add('shown');replayVisible();const a=afterShow;afterShow=null;a?.();});
   };
@@ -1213,10 +1221,11 @@ function intro(p){
 pintro.addEventListener('click',introLeave);
 async function route(){
   const n=++routeN;
-  const h0=decodeURIComponent(location.hash.slice(1)),h={'':'index',projects:'index',overview:'gallery',infos:'about'}[h0]??h0;
+  let h0=location.hash.slice(1);try{h0=decodeURIComponent(h0);}catch(e){}
+  const h={'':'index',projects:'index',overview:'gallery',infos:'about'}[h0]??h0;
   const pm=h.match(/^p\/([^/]+)(?:\/(.+))?$/);
   if(pm){
-    const p=ALL.find(x=>x.slug===pm[1]);if(!p){go('#');return;}
+    const p=ALL.find(x=>x.slug===pm[1]);if(!p){history.replaceState(null,'','#');route();return;}
     CARD.set('away');
     if(!p.filmKnown){await ensureFilm(p);if(n!==routeN)return;}
     const sub=pm[2],num=+sub;
