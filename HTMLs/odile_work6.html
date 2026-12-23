@@ -5,17 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>D-NG.XYZ</title>
+<script>
+/* the data, asked for before anything else */
+const PID='zgrgr7sj',DS='production';
+const Q=`{
+  "projects":*[_type=="project"]|order(year desc){
+    title,subtitle,client,displayTitle,"year":string(year),description,link,"apart":apart==true,"fav":favorite==true,"mode":coalesce(mode,"main"),"credits":credits[]{role,name,url},
+    "tags":tags[]->title,
+    "thumb":thumbnail.asset->{url,"ar":metadata.dimensions.aspectRatio},
+    "thumbV":thumbnailVideo.asset->url,
+    "media":media[]{_type,"hidden":hidden==true,
+      _type=="image"=>{"url":asset->url,"ar":asset->metadata.dimensions.aspectRatio,"c":asset->metadata.palette.dominant.background},
+      _type=="file"=>{"url":asset->url},
+      _type=="mediaImage"=>{"url":image.asset->url,"ar":image.asset->metadata.dimensions.aspectRatio,"c":image.asset->metadata.palette.dominant.background},
+      _type=="mediaVideo"=>{"url":video.asset->url}}
+  },
+  "about":*[_id=="about"][0]{commercialCode,experiences[]{company,url}}
+}`;
+const DATA=fetch(`https://${PID}.api.sanity.io/v2021-10-21/data/query/${DS}?query=${encodeURIComponent(Q)}`).then(r=>r.json());
+DATA.catch(()=>{});
+</script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/lexendgiga/v27/PlIuFl67Mah5Y8yMHE7lkUZPlTBo4MWFfNRC2Li07MApy-S5YA.woff2">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend+Giga&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="closed/motion.css">
 <link rel="stylesheet" href="closed/orb.css?v=2">
 <link rel="preconnect" href="https://cdn.sanity.io" crossorigin>
 <link rel="preconnect" href="https://zgrgr7sj.api.sanity.io" crossorigin>
 <style>
+  /* Lexend Giga (Google Fonts), its files straight from here */
+  @font-face{font-family:'Lexend Giga';font-display:swap;src:url(https://fonts.gstatic.com/s/lexendgiga/v27/PlIuFl67Mah5Y8yMHE7lkUZPlTBo4MWFfNRC2Li04sApy-S5YEy1.woff2) format('woff2');
+    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:'Lexend Giga';font-display:swap;src:url(https://fonts.gstatic.com/s/lexendgiga/v27/PlIuFl67Mah5Y8yMHE7lkUZPlTBo4MWFfNRC2Li07MApy-S5YA.woff2) format('woff2');
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
   /* work6 — a new version, from work3. Home is the Index.
 
      ONE GRID, on every page — read off the mockups (2000 wide: a margin of
@@ -63,7 +86,7 @@
   a,a:visited,a:hover{color:inherit;text-decoration:none;}
   button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-transform:inherit;}
   img,video{display:block;max-width:100%;}
-  .cap,.line>span{text-box:trim-both cap alphabetic;}
+  .cap{text-box:trim-both cap alphabetic;}
   .tc{text-transform:capitalize;}
   i.nc{font-style:normal;text-transform:none;}   /* 444 x Unveil, Gober l'huile: as written */
   :focus-visible{outline:1px solid currentColor;outline-offset:4px;}
@@ -114,17 +137,21 @@
 
   /* ── THE LINES ── */
   .line{display:grid;align-items:baseline;line-height:1;}
-  .line>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.35em 0;margin:-.35em 0;}
+  /* cut at its box, the box a little larger than the letters: they stand out on every side (the tight
+     letter-spacing pushes the last one past its own width). The margins bring the line back to its
+     capitals' height — by hand: Safari loses count with text-box here, and cut the g's and the i's */
+  .line>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;padding:0 .3em;margin:-.375em -.3em -.325em;}
   /* a project's line: title c1 · client c2 · discipline to c4's right edge · year to the margin */
   .line.pl{grid-template-columns:var(--step) minmax(0,1fr) auto var(--step);padding:0 var(--m);}
-  .line.pl>span:nth-child(2){padding-right:1.5em;}
+  .line.pl>span:nth-child(2){padding-right:1.8em;}
   .line.pl>span:nth-child(n+3){text-align:right;}
   /* the Index's rows: on the frame, by half steps (project c2 · client c2½ ·
      discipline c3½), the year to c4's right edge */
-  .line.ix{grid-template-columns:calc(var(--step) / 2) var(--step) minmax(0,1fr) auto;width:var(--fw);margin-left:var(--c2);
+  .line.ix{grid-template-columns:max(calc(var(--step) / 2),15em) var(--step) minmax(0,1fr) auto;width:var(--fw);margin-left:var(--c2);
     height:var(--row);align-items:center;}
-  .line.ix>span{padding-right:1.5em;}
-  .line.ix>span:last-child{padding-right:0;text-align:right;}
+  @media (min-width:761px) and (max-width:1100px){.line.ix{grid-template-columns:24% 34% minmax(0,1fr) auto;width:auto;margin:0 var(--m);}}
+  .line.ix>span{padding-right:1.8em;}
+  .line.ix>span:last-child{padding-right:.3em;text-align:right;}
   /* a credit: the role in c1, the name in c2 */
   .line.cr{grid-template-columns:var(--step) minmax(0,1fr);padding-left:var(--m);}
   /* the top line, the bottom bar, the sides */
@@ -300,7 +327,7 @@
     .line.ix>span:nth-child(2),.line.ix>span:nth-child(3){display:none;}
     #rows .head{height:auto;margin-bottom:1em;}
     .line.cr{grid-template-columns:36% minmax(0,1fr);column-gap:12px;padding-left:0;}
-    .line.cr>span{white-space:normal;line-height:1.4;}
+    .line.cr>span{white-space:normal;}
     .mason{grid-template-columns:minmax(0,1fr);padding:0 var(--m);}
     #home .frame,#project .stage{min-height:100svh;}
     #home .frame{padding:var(--top) 0 150px;}
@@ -475,14 +502,14 @@
 <div id="veil" aria-hidden="true"></div>
 <div id="card" role="button" tabindex="0" aria-label="About" aria-expanded="false"><i class="sh"></i>
   <!-- RECTO — the print, and by each link its underline; by the email, "copied" as well -->
-  <div class="face recto"><img src="card.webp" alt="Thomas Ding — Paris, France. Art Direction + Graphic Design + Image Making + Video Making + AI. Currently Designer At UNVEIL®" draggable="false">
+  <div class="face recto"><img src="card.webp" fetchpriority="high" alt="Thomas Ding — Paris, France. Art Direction + Graphic Design + Image Making + Video Making + AI. Currently Designer At UNVEIL®" draggable="false">
     <a class="lk" style="--x:730;--y:584;--w:148;--h:78" href="https://unveil.fr" target="_blank" rel="noopener" aria-label="UNVEIL®"></a><img class="ink" style="--x:728;--y:612;--w:140;--h:50" src="card-unveil.webp" alt="" draggable="false">
     <a class="lk" id="cinsta" style="--x:178;--y:736;--w:170;--h:42" href="https://instagram.com/diiiiiiiiiiiiing" target="_blank" rel="noopener" aria-label="Instagram"></a><img class="ink" style="--x:181;--y:756;--w:163;--h:20" src="card-instagram.webp" alt="" draggable="false">
     <button class="lk" id="cmail" style="--x:63;--y:692;--w:390;--h:44" data-email="thomasding227@gmail.com" aria-label="Copy the email address"></button><img class="ink" style="--x:63;--y:712;--w:389;--h:32" src="card-email.webp" alt="" draggable="false">
     <img class="ink ok" style="--x:63;--y:689;--w:393;--h:47" src="card-copied.webp" alt="" draggable="false">
   </div>
   <!-- VERSO -->
-  <div class="face verso"><img src="card-back.webp" alt="" draggable="false"></div>
+  <div class="face verso"><img src="card-back.webp" fetchpriority="low" alt="" draggable="false"></div>
 </div>
 
 <div id="lb" aria-hidden="true">
@@ -493,22 +520,7 @@
 </div>
 
 <script>
-/* ── DATA — the CMS (Sanity) ── */
-const PID='zgrgr7sj',DS='production';
-const Q=`{
-  "projects":*[_type=="project"]|order(year desc){
-    title,subtitle,client,displayTitle,"year":string(year),description,link,"apart":apart==true,"fav":favorite==true,"mode":coalesce(mode,"main"),"credits":credits[]{role,name,url},
-    "tags":tags[]->title,
-    "thumb":thumbnail.asset->{url,"ar":metadata.dimensions.aspectRatio},
-    "thumbV":thumbnailVideo.asset->url,
-    "media":media[]{_type,"hidden":hidden==true,
-      _type=="image"=>{"url":asset->url,"ar":asset->metadata.dimensions.aspectRatio,"c":asset->metadata.palette.dominant.background},
-      _type=="file"=>{"url":asset->url},
-      _type=="mediaImage"=>{"url":image.asset->url,"ar":image.asset->metadata.dimensions.aspectRatio,"c":image.asset->metadata.palette.dominant.background},
-      _type=="mediaVideo"=>{"url":video.asset->url}}
-  },
-  "about":*[_id=="about"][0]{commercialCode,experiences[]{company,url}}
-}`;
+/* ── DATA — the CMS (Sanity), asked for at the top of the page (DATA) ── */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const isVid=u=>/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u||'');
@@ -539,10 +551,15 @@ function people(){
   (ABOUT?.experiences||[]).forEach(x=>put(x.company,x.url));
 }
 const AR=recall('w3-ar');
+/* the videos measured once and for all — [seconds, proportions], by the first eight
+   letters of their file — each with its first picture in posters/. One added since
+   to the CMS is measured by the page itself, and has no poster: it only comes later */
+const KNOWN={'02d62a9e':[10,1.7778],'03445487':[6.8,1.2222],'0cb93390':[10,0.75],'113adc82':[10,1.7778],'13e00582':[10,1.7778],'1f33da3c':[10,0.75],'23d98743':[6.2,0.8],'23e9a85f':[10,1.7778],'24949d8f':[10,1.7778],'26aade2d':[45,1.7778],'28db72df':[10,1.2222],'31d14a76':[10,1.7778],'444a9996':[10,1.7778],'4a8e2e96':[10,1.3333],'4e0b04b4':[10,1.7778],'551dd216':[10,1.3333],'570ac2da':[257.7,1.3333],'5bbc69cb':[8.1,0.5625],'5dd9c640':[10,1.7778],'5ec44c68':[10,0.75],'6a98cd47':[14.8,1.2222],'6c133814':[10,1.3333],'6dc900fc':[12,0.75],'76b280ed':[10,1.7778],'7807637b':[180,1.3333],'79c63e1b':[7.3,0.75],'7ac30f26':[10,1.3333],'7ec27b6d':[10,1.3333],'85d5c8db':[224.3,1.2167],'8bdf66a9':[10.3,1.2222],'956afc1b':[10.5,1.2222],'96905ea2':[8,0.75],'9e38e001':[1.8,0.8],'a17a53fa':[10,1.3333],'afe335ff':[10,1.3333],'b011bfc9':[10,0.7503],'b65240c1':[10,0.7503],'b76b5e96':[10,0.75],'ca16d725':[10,1.7778],'d2a96633':[10,1.3333],'d8b9d3fb':[10,1.7778],'e1b04b08':[10,1.3333],'e88d0da8':[114,1.7778],'f4e7b883':[10,0.75],'f7412128':[10,1.3333],'fb546663':[10,1.7778],'fd5710ff':[9.1,0.75]};
+const vkey=u=>u.split('/').pop().slice(0,8),known=u=>KNOWN[vkey(u)],poster=u=>known(u)?`posters/${vkey(u)}.webp`:null;
 
 function shape(p){
   const shown=(p.media||[]).filter(m=>m&&m.url&&!m.hidden).map(m=>({
-    url:m.url,ar:m.ar||AR[m.url]||null,c:m.c||null,video:m._type==='mediaVideo'||m._type==='file'||isVid(m.url)}));
+    url:m.url,ar:m.ar||known(m.url)?.[1]||AR[m.url]||null,c:m.c||null,video:m._type==='mediaVideo'||m._type==='file'||isVid(m.url)}));
   return{
     title:p.title||p.displayTitle||'Untitled',year:p.year||'',
     client:plus(p.client||(p.displayTitle&&p.displayTitle!==p.title?p.displayTitle:'')),
@@ -553,7 +570,7 @@ function shape(p){
     }).filter(r=>r.some(x=>x.t.trim())),
     credits:(p.credits||[]).filter(c=>c&&(c.role||c.name)),
     link:p.link||'',apart:!!p.apart,fav:!!p.fav,mode:p.mode||'main',
-    thumb:p.thumbV?{url:p.thumbV,ar:AR[p.thumbV]||null,video:true}:p.thumb?.url?{url:p.thumb.url,ar:p.thumb.ar,video:false}:null,
+    thumb:p.thumbV?{url:p.thumbV,ar:known(p.thumbV)?.[1]||AR[p.thumbV]||null,video:true}:p.thumb?.url?{url:p.thumb.url,ar:p.thumb.ar,video:false}:null,
     media:shown,film:null,stills:shown,filmKnown:!shown.some(m=>m.video),
   };
 }
@@ -562,6 +579,7 @@ function shape(p){
    a video longer than 40 seconds (its longest); everything else is a still ── */
 const FILM_MIN=40,DUR=recall('w3-dur'),probing=new Map();
 function probe(url){
+  if(known(url))return Promise.resolve(DUR[url]=known(url)[0]);
   if(url in DUR)return Promise.resolve(DUR[url]);
   if(probing.has(url))return probing.get(url);
   const pr=new Promise(res=>{
@@ -579,13 +597,18 @@ function probe(url){
 }
 const isFilm=m=>m.video&&(DUR[m.url]||0)>FILM_MIN;
 const pending=new Map();
+function settle(p){
+  const vids=p.media.filter(m=>m.video);vids.forEach(m=>{m.d=known(m.url)?.[0]??m.d??0;DUR[m.url]??=m.d;});
+  const long=vids.filter(m=>m.d>FILM_MIN).sort((a,b)=>b.d-a.d)[0]||null;
+  p.film=long;p.stills=long?p.media.filter(m=>m!==long):p.media;p.filmKnown=true;
+}
 function ensureFilm(p){
+  if(!p.filmKnown&&p.media.every(m=>!m.video||known(m.url)))settle(p);
   if(p.filmKnown)return Promise.resolve();
   if(!pending.has(p))pending.set(p,(async()=>{
     const vids=p.media.filter(m=>m.video);
     for(let i=0;i<vids.length;i+=4)await Promise.all(vids.slice(i,i+4).map(async m=>{m.d=await probe(m.url);if(!m.ar&&AR[m.url])m.ar=AR[m.url];}));
-    const long=vids.filter(m=>m.d>FILM_MIN).sort((a,b)=>b.d-a.d)[0]||null;
-    p.film=long;p.stills=long?p.media.filter(m=>m!==long):p.media;p.filmKnown=true;
+    settle(p);
   })());
   return pending.get(p);
 }
@@ -611,8 +634,7 @@ function modeNow(){
 }
 async function load(){
   try{
-    const r=await fetch(`https://${PID}.api.sanity.io/v2021-10-21/data/query/${DS}?query=${encodeURIComponent(Q)}`);
-    const {result}=await r.json();
+    const {result}=await DATA;
     ALL=(result.projects||[]).map(shape);
     /* the Index — and Next — go by kind: films, clips, videos, images, books
        with images, books, graphic design; within a kind the favourite first,
@@ -727,7 +749,9 @@ function mediaEl(m,w,eager,lazy){
     Object.assign(el,{muted:true,loop:true,playsInline:true,preload:'metadata'});
     el.setAttribute('muted','');el.setAttribute('playsinline','');
     el.addEventListener('loadedmetadata',()=>{if(!m.ar&&el.videoWidth){m.ar=el.videoWidth/el.videoHeight;AR[m.url]=m.ar;store('w3-ar',AR);relayout();}},{once:true});
-    el.addEventListener('loadeddata',()=>{el.classList.add('in');el.parentNode?.classList.add('ready');},{once:true});
+    const on=()=>{el.classList.add('in');el.parentNode?.classList.add('ready');},ps=poster(m.url);
+    el.addEventListener('loadeddata',on,{once:true});
+    if(ps){el.poster=ps;const im=new Image();im.onload=on;im.src=ps;}
     if(lazy){el.dataset.src=m.url;lazyIO.observe(el);}else{el.src=m.url;io.observe(el);}
   }else{
     el=new Image();el.decoding='async';el.loading=eager?'eager':'lazy';el.alt='';el.src=sized(m.url,w);
@@ -764,9 +788,18 @@ function toggle(v){if(Date.now()-armedAt<500)return;if(v.paused){v._held=false;v
    pieces (one picture sits on c3, two half a step over), so a short grid
    always stands in the middle ── */
 const COLS=3,grids=new Set();
+/* as many pixels as the column shows, by steps (so that they stay in the CDN's memory) */
+const TILE_W=()=>{const g=GRID(),w=(g.phone?(g.W>g.H?(g.fw-g.gap)/2:g.fw):g.col)*Math.min(devicePixelRatio||1,g.phone?3:2);return[600,800,1000].find(x=>x>=w*.95)||1200;};
+/* what a project shows first, fetched as soon as it is likely to be opened */
+const warmed=new Set();
+function warm(p){
+  if(!p||warmed.has(p)||navigator.connection?.saveData)return;warmed.add(p);
+  if(!p.filmKnown)return;
+  (p.film?[p.film]:p.stills.slice(0,PHONE.matches?2:3)).forEach(m=>{const u=m.video?poster(m.url):sized(m.url,TILE_W());if(u)new Image().src=u;});
+}
 function mason(el,items,make,first=0){
   el._tiles=items.map((it,i)=>{const t=document.createElement('div');t.className='tile';t._it=it;t.dataset.i=i;
-    t.appendChild(mediaEl(it.m,1000,i<first));make(t,it,i);return t;});
+    t.appendChild(mediaEl(it.m,TILE_W(),i<first,true));make(t,it,i);return t;});
   grids.add(el);deal(el);
 }
 function deal(el){
@@ -841,6 +874,7 @@ function build(){
     if(i===curI||!IX[i]||state.view!=='home')return;curI=i;
     rows.classList.add('hovering');
     rows.querySelectorAll('a.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
+    warm(IX[i]);
     const m=IX[i].thumb;clearPrev();if(!m)return;
     const el=mediaEl(m,THUMB_W,true);prev.appendChild(el);if(el.tagName==='VIDEO'){io.unobserve(el);el.play().catch(()=>{});}
   };
@@ -853,7 +887,7 @@ function build(){
   let hold=null;const rowAtY=(x,y)=>document.elementFromPoint(x,y)?.closest('#rows a.line');
   const letGo=()=>{if(!hold)return;clearTimeout(hold.t);const on=hold.on;hold=null;if(on)unfocus();};
   rows.addEventListener('touchstart',e=>{
-    letGo();const a=e.target.closest('a.line');if(!a||canHover()||e.touches.length>1)return;
+    letGo();const a=e.target.closest('a.line');if(!a||canHover()||e.touches.length>1)return;warm(IX[+a.dataset.i]);
     const q=e.touches[0];hold={x:q.clientX,y:q.clientY,a,t:setTimeout(()=>{if(!hold)return;hold.on=true;focus(+a.dataset.i);},240)};
   },{passive:true});
   rows.addEventListener('touchmove',e=>{
@@ -885,6 +919,10 @@ const COL=recall('w3-col'),tinting=new Map();
 function tint(url){
   if(COL[url])return Promise.resolve(COL[url]);
   if(tinting.has(url))return tinting.get(url);
+  if(poster(url)){
+    const im=new Image(),pr=new Promise(res=>{im.onerror=()=>res(null);im.onload=()=>{let c=null;try{const k=document.createElement('canvas');k.width=k.height=20;const x=k.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,20,20);COL[url]=c=dominant(x.getImageData(0,0,20,20).data);store('w3-col',COL);}catch(e){}res(c);};});
+    tinting.set(url,pr);im.src=poster(url);return pr;
+  }
   const pr=new Promise(res=>{
     const v=document.createElement('video');let done=false;
     const end=c=>{if(done)return;done=true;if(c){COL[url]=c;store('w3-col',COL);}v.removeAttribute('src');v.load();res(c||null);};
@@ -1033,6 +1071,7 @@ function renderProject(p,m){
   const sv=stageSolo();if(sv){sound=aloud(sv._m);sv.muted=!sound;}
   dress(p);
   PG.ready(1500);
+  if(!PHONE.matches)setTimeout(()=>{if(cur===p){warm(nextOf(p));warm(prevOf(p));}},1200);
 }
 /* what goes with the project shown: its infos, the bar, the ways to its neighbours */
 function dress(p){
@@ -1681,7 +1720,7 @@ function intro(p){
   $('#project').classList.add('intro');pintro.className='on';pintro.getBoundingClientRect();
   pintro.classList.add('in');
   wipe(words,1,{delay:100,ms:300});
-  introT.push(setTimeout(introLeave,850));
+  introT.push(setTimeout(introLeave,680));
 }
 pintro.addEventListener('click',introLeave);
 async function route(){
@@ -1736,17 +1775,18 @@ $('#project').addEventListener('click',e=>{
   if(pr.classList.contains('texting')&&!e.target.closest('#ptext')){texting(false);e.stopPropagation();}
 },true);
 load();
-/* the loading Siri: three seconds, then it dissolves — the white lifts off
+/* the loading Siri: three seconds (one, when the page is only loaded again), then it dissolves — the white lifts off
    the site while it is still going, the words written as the white thins,
    and the card comes up into its corner */
 (()=>{
-  const l=$('#loader');
-  setTimeout(()=>l.classList.add('bye'),2400);
+  const l=$('#loader');let T0=2400;
+  try{if(sessionStorage.getItem('w6-seen'))T0=700;sessionStorage.setItem('w6-seen',1);}catch(e){}
+  setTimeout(()=>l.classList.add('bye'),T0);
   setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),1550);
     const v=document.querySelector('.view.on');
     wipe(LB?[...$('#lbline .line').children,...$('#lbctl').children,...$('#lbnav').children]:v?wordsOf(v):[],1,{delay:320,ms:520});
     setTimeout(()=>CARD.flush(),420);
-  },2550);
+  },T0+150);
 })();
 </script>
 <script src="closed/orb.js?v=2"></script>
