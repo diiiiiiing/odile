@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>D-NG.XYZ</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -73,7 +74,7 @@
      on the white page, the negative of the picture over one */
   #home,.tline,.bar,.side,#pintro .line{color:#fff;mix-blend-mode:difference;}
   #project{background:#fff;}
-  @media (min-width:761px){#ptext{color:#fff;mix-blend-mode:difference;}}
+  @media (min-width:761px) and (min-height:481px),(min-width:761px) and (hover:hover){#ptext{color:#fff;mix-blend-mode:difference;}}
   /* while a picture is enlarged, or the card is out, the page holds still */
   html.locked,html.carded{overflow:hidden;}
 
@@ -98,7 +99,7 @@
   @property --w{syntax:'<number>';inherits:false;initial-value:1;}
 
   /* ── VIEWS ── only the open one is on the page; it rises in as the last one fades out */
-  .view{display:none;overflow:clip;}
+  .view{display:none;overflow:hidden;overflow:clip;}
   .view.on{display:block;opacity:0;transition:opacity .5s var(--ease);}
   .view.on.shown{opacity:1;}
   .view.on.leaving{opacity:0;transition:opacity .2s ease;}
@@ -209,7 +210,7 @@
     transition:opacity .35s var(--ease),transform .5s var(--ease),visibility 0s .35s;}
   #ptext::-webkit-scrollbar{display:none;}
   #project.texting #ptext{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease),transform .6s var(--ease);}
-  @media (min-width:761px){
+  @media (min-width:761px) and (min-height:481px),(min-width:761px) and (hover:hover){
     #ptext{opacity:1;transform:none;transition:visibility 0s .2s;}
     #project.texting #ptext{transition:none;}
   }
@@ -256,7 +257,8 @@
   html.carded #veil{opacity:1;visibility:visible;transition:opacity .9s var(--ease);}
   #card{position:fixed;left:0;top:0;z-index:71;cursor:pointer;transform-origin:50% 50%;transform-style:preserve-3d;will-change:transform;visibility:hidden;}
   html.carded #card{cursor:default;}
-  html.carded #card.atcorner{cursor:pointer;}
+  html.carded #card.atcorner,html.carded #card.turned{cursor:pointer;}
+  #card,#veil{touch-action:none;}
   #card .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
   #card .face>img:not(.ink){width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;}
   #card .verso{transform:rotateY(180deg);}
@@ -272,42 +274,76 @@
   #card #cmail.done~.ok{opacity:1;}
   #card .sh{position:absolute;inset:5% 4%;background:#000;filter:blur(24px);opacity:.07;will-change:transform,opacity;}
 
-  /* ── PHONE — the same grid on one column: pictures edge to edge within the
-     margins (two across in the gallery), a project's line its title and
-     year, Previous · Next just over the bar ── */
-  @media (max-width:760px){
-    :root{--fs:10px;--m:16px;--gap:12px;--top:88px;--fh:calc(100svh - 176px);--fw:calc(100vw - 32px);--c2:var(--m);}
-    html{-webkit-tap-highlight-color:transparent;}
-    .hl:active{opacity:var(--mute);transition:none;}
-    .bar>a,.bar>button,.side>a,.side>button{position:relative;}
-    .bar>a::after,.bar>button::after,.side>a::after,.side>button::after{content:"";position:absolute;inset:-14px -9px;}
+  /* ── PHONE (upright, or on its side) — the same grid on one column, and
+     everything by the finger (see FINGER): a project slides to the next one,
+     an enlarged picture too, and is pinched, or pulled away; the infos are a
+     sheet; the card is drawn out and turned. Previous · Next stay for a
+     screen reader only ── */
+  .stage.ghost{position:absolute;left:0;right:0;top:0;pointer-events:none;transition:none!important;}
+  @media (max-width:760px),(hover:none) and (max-height:480px){
+    :root{--fs:12px;--m:16px;--gap:12px;--top:88px;--fh:calc(100svh - 176px);--fw:calc(100vw - 32px);--c2:var(--m);
+      --safe:env(safe-area-inset-bottom);--sheet:cubic-bezier(.32,.72,0,1);}
+    html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-x:none;}
+    a,button,.tile,.fig,#card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;}
+    .hl:active,#rows a.line:active{opacity:var(--mute);transition:none;}
+    /* what is touched is 44 px high, whatever the size of its word */
+    .bar>*{position:relative;}
+    .bar>a::after,.bar>button::after{content:"";position:absolute;inset:-18px -8px;}
     .tline{top:calc(var(--m) + env(safe-area-inset-top));}
     #hoverlabel{display:none;}
-    .bar{display:flex;justify-content:space-between;gap:14px;bottom:calc(var(--m) + env(safe-area-inset-bottom));}
-    .side{top:auto;translate:none;bottom:calc(var(--m) + 30px + env(safe-area-inset-bottom));}
+    .bar{display:flex;justify-content:space-between;gap:10px;bottom:calc(var(--m) + var(--safe));}
+    .side{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+    .side>*{pointer-events:none;}
     .line.pl{grid-template-columns:minmax(0,1fr) auto;}
     .line.pl>span:nth-child(2),.line.pl>span:nth-child(3){display:none;}
-    .line.ix{grid-template-columns:minmax(0,1fr) auto;width:auto;margin:0 var(--m);height:auto;padding:7px 0;}
+    .line.ix{grid-template-columns:minmax(0,1fr) auto;width:auto;margin:0 var(--m);height:40px;}
     .line.ix>span:nth-child(2),.line.ix>span:nth-child(3){display:none;}
-    .line.cr{grid-template-columns:minmax(0,1fr);row-gap:6px;padding-left:0;}
+    #rows .head{height:auto;margin-bottom:1em;}
+    .line.cr{grid-template-columns:36% minmax(0,1fr);column-gap:12px;padding-left:0;}
+    .line.cr>span{white-space:normal;line-height:1.4;}
     .mason{grid-template-columns:minmax(0,1fr);padding:0 var(--m);}
     #home .frame,#project .stage{min-height:100svh;}
+    #home .frame{padding:var(--top) 0 150px;}
     #project .stage{padding:var(--top) 0 120px;}
-    .film video{max-width:100vw;max-height:60svh;}
-    #preview{display:none;}
+    #project{position:relative;touch-action:pan-y pinch-zoom;}   /* (relative: it holds its neighbours in) */
+    #project.filmed,#pveil,#veil,#card{touch-action:none;}
+    .film video{--h:60svh;max-width:100vw;max-height:var(--h);width:min(100vw,calc(var(--h) * var(--ar,1.78)));aspect-ratio:var(--ar,1.78);height:auto;}
+    .pzone{top:calc(100% - 14px);height:44px;}
+    .pl .pbar{--k:1.5;}
+    .pl.scrub .pbar{--k:3;}
+    /* a finger held on the Index: the thumbnails under it */
+    #preview{top:0;height:100%;padding:0;}
+    #lb{overflow:hidden;}
+    #lb .fig{position:absolute;cursor:default;transition:none;}
+    #lb .fig.aside{pointer-events:none;}
+    #lb .tline,#lb.open .tline,#lb .bar,#lb.open .bar{transition:opacity .25s ease;}
+    #lb.bare .tline,#lb.bare .bar{opacity:0;pointer-events:none;}
+    #lb.bare .bar>*{pointer-events:none;}
     #card .lk::after{content:"";position:absolute;inset:-6px -14px;}
     #card #cmail::after{inset:-16px -10px 0;}
     #card #cinsta::after{inset:0 -20px -18px;}
     #pintro .line{padding-right:var(--m);}
-    /* the project's text: a sheet of frosted glass rising from the bottom */
-    #ptext{left:0;right:0;top:auto;bottom:0;width:auto;max-height:74svh;padding:30px var(--m) calc(64px + env(safe-area-inset-bottom));
-      background:rgba(255,255,255,.84);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
-      border-radius:16px 16px 0 0;box-shadow:0 -.5px 0 rgba(0,0,0,.08);opacity:1;transform:translateY(100%);
-      transition:transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s;}
-    #project.texting #ptext{transform:none;transition:transform .5s cubic-bezier(.32,.72,0,1);}
-    #ptext::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(0,0,0,.16);margin:-16px auto 22px;}
+    /* the project's text: a sheet of frosted glass rising from the bottom, let go of downwards */
+    #ptext{left:0;right:0;top:auto;bottom:0;width:auto;max-height:78svh;padding:32px var(--m) calc(34px + var(--safe));z-index:31;
+      background:rgba(255,255,255,.93);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+      border-radius:16px 16px 0 0;box-shadow:0 -.5px 0 rgba(0,0,0,.08);opacity:1;transform:translateY(100%);overscroll-behavior:contain;
+      transition:transform .5s var(--sheet),visibility 0s .5s;}
+    #project.texting #ptext{transform:none;transition:transform .5s var(--sheet);}
+    #ptext::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(0,0,0,.16);margin:-22px auto 26px;}
     #ptext .para,#ptext .visit{margin-left:0;}
-    #ptext .credits .line{height:auto;padding:4px 0;}
+    #ptext .para{line-height:1.6;}
+    #ptext .credits .line{height:auto;padding:6px 0;}
+    #ptext .visit{padding:8px 0;margin-top:1.4em;}
+  }
+  @media (max-width:354px){:root{--fs:10.5px;}}
+  /* on its side: the film takes the whole height, pictures go two across */
+  @media (hover:none) and (max-height:480px) and (orientation:landscape){
+    :root{--top:48px;--fh:calc(100svh - 96px);}
+    #project.filmed .stage{padding:0;}
+    .film video{--h:100svh;}
+    .mason{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .bar,.tline .line{padding-left:max(var(--m),env(safe-area-inset-left));padding-right:max(var(--m),env(safe-area-inset-right));}
+    #ptext{max-height:86svh;}
   }
   @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;}}
 </style>
@@ -483,15 +519,15 @@ const NONE='-',or=s=>String(s??'').trim()||NONE;
 const T=s=>esc(s).replace(/(^|[\s(+])(x|×|[a-zà-ÿ]['’][^\s]*)(?=$|[\s)+,])/g,'$1<i class="nc">$2</i>');
 const href=u=>{u=String(u||'').trim();if(!u)return null;if(/^(https?:|mailto:)/i.test(u))return u;if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u))return'https://'+u;return null;};
 const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project';
-const HOVER=matchMedia('(hover:hover) and (min-width:761px)'),PHONE=matchMedia('(max-width:760px)');
+const HOVER=matchMedia('(hover:hover) and (min-width:761px)'),PHONE=matchMedia('(max-width:760px),(hover:none) and (max-height:480px)');
 const canHover=()=>HOVER.matches;
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return{};}};
 let P=[],IX=[],ALL=[],MODE='main',ABOUT=null,PL=null;
 /* the grid, in pixels (the same as the CSS's) */
 function GRID(){
-  const W=innerWidth,H=innerHeight,phone=W<=760,u=W/1920,m=phone?16:Math.max(12,13.5*u),gap=phone?12:80*u,
-    col=(W-2*m-4*gap)/5,top=phone?88:H*.26;
+  const W=innerWidth,H=innerHeight,phone=PHONE.matches,u=W/1920,m=phone?16:Math.max(12,13.5*u),gap=phone?12:80*u,
+    col=(W-2*m-4*gap)/5,top=phone?(W>H&&H<=480?48:88):H*.26;
   return{W,H,phone,m,gap,col,top,c2:m+col+gap,fw:phone?W-2*m:3*col+2*gap,fh:H-2*top};
 }
 /* everyone the CMS links somewhere, so a name has its link wherever it's credited */
@@ -597,6 +633,66 @@ async function load(){
   if(canHover())for(const p of IX)if(p.thumb&&!p.thumb.video)await new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src=sized(p.thumb.url,THUMB_W);});
 }
 
+/* ── FINGER ── what follows a finger, on a phone. Every movement keeps the
+   finger's own speed when it is let go (a spring, never a set duration), can
+   be caught again on its way, and resists where there is nothing further ── */
+const touched=e=>e.pointerType!=='mouse';
+const rub=(d,L)=>Math.sign(d)*(1-1/(Math.abs(d)*.55/L+1))*L;
+/* from x at speed v (a second) to where it goes: draw(x) at each frame, then end() */
+function spring(x,v,to,draw,end,k=210,z=1){
+  const o={x,stop(){cancelAnimationFrame(o.raf);o.raf=0;return o.x;}};
+  if(CALM.matches||document.hidden){o.x=to;draw(to);end?.();return o;}
+  let t=performance.now();
+  const step=now=>{
+    const dt=Math.min(.04,Math.max(.001,(now-t)/1000)),n=Math.ceil(dt/.004),h=dt/n;t=now;
+    for(let i=0;i<n;i++){v+=(k*(to-o.x)-2*z*Math.sqrt(k)*v)*h;o.x+=v*h;}
+    if(Math.abs(to-o.x)<.4&&Math.abs(v)<10){o.x=to;o.raf=0;draw(to);end?.();return;}
+    draw(o.x);o.raf=requestAnimationFrame(step);
+  };
+  o.raf=requestAnimationFrame(step);return o;
+}
+/* let go sideways: -1, 0 or 1 — a flick goes its way (or, flicked back, stays), a slow one to the nearest */
+const fast=v=>Math.max(-4000,Math.min(4000,v));
+const flick=(g,x)=>Math.abs(g.vx)>300?(Math.sign(g.vx)===Math.sign(g.dx)?-Math.sign(g.vx):0):Math.abs(x)>innerWidth*.45?-Math.sign(x):0;
+/* the row moved on by d: what stays beside it, what is let go of (drop) */
+function shift(side,d,old,drop){
+  const out={};for(const k in side){if(+k===d)continue;const j=k-d;if(Math.abs(j)<3)out[j]=side[k];else drop(side[k]);}
+  out[-d]=old;return out;
+}
+/* one finger on el: once it has gone 8 px one way (its axis), lock(g) says
+   whether it is ours; then move(g) as it goes and end(g) when it is let go */
+let slid=0;   // when a finger last slid something: the click that may follow is not one
+function finger(el,{can,lock,move,end,still}){
+  let g=null;
+  el.addEventListener('pointerdown',e=>{
+    if(!touched(e))return;
+    if(!e.isPrimary){if(g?.axis)end(g,true);g=null;return;}
+    if(!can(e))return;
+    g={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,t:e.timeStamp,dx:0,dy:0,vx:0,vy:0,axis:null,e};
+  });
+  addEventListener('pointermove',e=>{
+    if(!g||e.pointerId!==g.id)return;
+    const dt=Math.max(1,e.timeStamp-g.t),f=Math.min(1,dt/40);
+    g.vx+=((e.clientX-g.x)/dt*1000-g.vx)*f;g.vy+=((e.clientY-g.y)/dt*1000-g.vy)*f;
+    g.x=e.clientX;g.y=e.clientY;g.t=e.timeStamp;
+    if(!g.axis){
+      const dx=g.x-g.x0,dy=g.y-g.y0;if(Math.hypot(dx,dy)<8)return;
+      g.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';g.x0=g.x;g.y0=g.y;g.dir=Math.sign(g.axis==='x'?dx:dy);
+      if(!lock(g)){g=null;return;}
+    }
+    g.dx=g.x-g.x0;g.dy=g.y-g.y0;move(g);
+  });
+  const up=e=>{
+    if(!g||e.pointerId!==g.id)return;const q=g;g=null;
+    if(!q.axis){still?.(q);return;}
+    if(e.timeStamp-q.t>90)q.vx=q.vy=0;
+    slid=Date.now();end(q,e.type==='pointercancel');
+  };
+  addEventListener('pointerup',up);addEventListener('pointercancel',up);
+}
+addEventListener('click',e=>{if(Date.now()-slid<80){slid=0;e.stopPropagation();e.preventDefault();}},true);
+addEventListener('touchstart',()=>{},{passive:true});   // iOS: without it, nothing answers to :active
+
 /* ── MEDIA ── */
 const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&v.closest('.view.on')&&!LB&&!v._held)v.play().catch(()=>{if(!v.muted)blocked(v);});else v.pause();}),{threshold:.1});
 /* the gallery's videos load only as they come near the window */
@@ -607,17 +703,21 @@ const lazyIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)re
    gets it muted, and the sound comes on with the first click ── */
 let armed=null,armedAt=0;
 const stageSolo=()=>{const vs=stage.querySelectorAll('video');return vs.length===1?vs[0]:null;};
-const soundTarget=()=>LB?[...lb.querySelectorAll('.fig video')].pop()||null:state.view==='project'?stageSolo():null;
+const soundTarget=()=>LB?lbFig()?.querySelector('video')||null:state.view==='project'?stageSolo():null;
 function refreshSound(){if(LB)lbFill();else if(state.view==='project'&&cur)ctl();}
 function blocked(v){
   v.muted=true;v.play().catch(()=>{});sound=false;refreshSound();
   if(armed)return;
+  /* a phone lets the sound start on a tap, not on a finger only laid down */
+  const on=PHONE.matches?'click':'pointerdown';
   armed=e=>{armed=null;armedAt=Date.now();if(e.target.closest?.('#tSnd,#lSnd'))return;
     const t=soundTarget();if(t){sound=true;t.muted=false;t.play().catch(()=>{});refreshSound();}};
-  addEventListener('pointerdown',armed,{once:true,capture:true});
+  addEventListener(on,armed,{once:true,capture:true});
 }
 const LOUD_MIN=30,loud=m=>!!m&&(DUR[m.url]||0)>=LOUD_MIN;
-function setSound(on){sound=on;const v=soundTarget();if(v){v.muted=!on;if(on)v.play().catch(()=>blocked(v));}refreshSound();}
+/* on a phone, a sound turned off stays off from one project to the next */
+let hush=false;const aloud=m=>loud(m)&&!(hush&&PHONE.matches);
+function setSound(on){sound=on;hush=!on;const v=soundTarget();if(v){v.muted=!on;if(on)v.play().catch(()=>blocked(v));}refreshSound();}
 function unload(root){(root.tagName==='VIDEO'?[root]:root.querySelectorAll('video')).forEach(v=>{io.unobserve(v);lazyIO.unobserve(v);v.pause();v.removeAttribute('src');v.load();});}
 function replayVisible(){document.querySelectorAll('.view.on video').forEach(v=>{if(v.dataset.src)return;io.unobserve(v);io.observe(v);});}
 function mediaEl(m,w,eager,lazy){
@@ -664,9 +764,9 @@ function toggle(v){if(Date.now()-armedAt<500)return;if(v.paused){v._held=false;v
    pieces (one picture sits on c3, two half a step over), so a short grid
    always stands in the middle ── */
 const COLS=3,grids=new Set();
-function mason(el,items,make){
+function mason(el,items,make,first=0){
   el._tiles=items.map((it,i)=>{const t=document.createElement('div');t.className='tile';t._it=it;t.dataset.i=i;
-    t.appendChild(mediaEl(it.m,1000));make(t,it,i);return t;});
+    t.appendChild(mediaEl(it.m,1000,i<first));make(t,it,i);return t;});
   grids.add(el);deal(el);
 }
 function deal(el){
@@ -733,7 +833,7 @@ const THUMB_W=1200;
 function build(){
   const rows=$('#rows');
   rows.innerHTML=`<div class="line ix head"><span>Project</span><span>Client</span><span>Discipline</span><span>Year</span></div>`;
-  IX.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.className='line ix';a.dataset.i=i;
+  IX.forEach((p,i)=>{const a=document.createElement('a');a.href=p.base;a.draggable=false;a.className='line ix';a.dataset.i=i;
     a.innerHTML=`<span>${T(or(p.title))}</span><span>${T(or(p.client))}</span><span>${T(or(p.what))}</span><span>${T(or(p.year))}</span>`;rows.appendChild(a);});
   const prev=$('#preview');let curI=-1;
   const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>{unload(c);c.remove();},500);});
@@ -748,6 +848,23 @@ function build(){
   rows.addEventListener('pointerover',e=>{const a=e.target.closest('a.line');if(a&&canHover())focus(+a.dataset.i);});
   rows.addEventListener('pointerleave',()=>{if(canHover())unfocus();});
   PL={focus,unfocus};
+  /* a finger held on a row: the others step back and its thumbnail comes up
+     behind; slid along the list it shows each in turn, and let go opens the one under it */
+  let hold=null;const rowAtY=(x,y)=>document.elementFromPoint(x,y)?.closest('#rows a.line');
+  const letGo=()=>{if(!hold)return;clearTimeout(hold.t);const on=hold.on;hold=null;if(on)unfocus();};
+  rows.addEventListener('touchstart',e=>{
+    letGo();const a=e.target.closest('a.line');if(!a||canHover()||e.touches.length>1)return;
+    const q=e.touches[0];hold={x:q.clientX,y:q.clientY,a,t:setTimeout(()=>{if(!hold)return;hold.on=true;focus(+a.dataset.i);},240)};
+  },{passive:true});
+  rows.addEventListener('touchmove',e=>{
+    if(!hold)return;const q=e.touches[0];
+    if(!hold.on){if(Math.hypot(q.clientX-hold.x,q.clientY-hold.y)>8)letGo();return;}
+    if(e.cancelable)e.preventDefault();
+    const a=rowAtY(q.clientX,q.clientY);if(a!==hold.a){hold.a=a;if(a)focus(+a.dataset.i);else unfocus();}
+  },{passive:false});
+  rows.addEventListener('touchend',e=>{if(!hold)return;const {on,a}=hold;if(on&&e.cancelable)e.preventDefault();if(on&&a){clearTimeout(hold.t);hold=null;go(a.getAttribute('href'));}else letGo();});
+  rows.addEventListener('touchcancel',letGo);
+  rows.addEventListener('contextmenu',e=>{if(!canHover())e.preventDefault();});
 }
 
 /* ── GALLERY — every picture of every project (not the thumbnails, nor the
@@ -888,24 +1005,38 @@ ovGrid.addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&e.
 
 /* ── PROJECT ── */
 let cur=null,mode='grid',sound=true,from='#';
-const stage=$('#stage'),pctl=$('#pctl'),ptext=$('#ptext'),pnav=$('#pnav');
-function renderProject(p,m){
-  cur=p;mode=m;sound=false;
-  $('#project').classList.remove('texting');
-  fillP($('#plabel .line'),p);
-  unload(stage);stage.querySelectorAll('.mason').forEach(g=>grids.delete(g));stage.innerHTML='';
-  if(mode==='film'){
-    const box=document.createElement('div');box.className='film';
-    const v=mediaEl(p.film,0,true);sound=loud(p.film);v.muted=!sound;
-    const pl=document.createElement('div');pl.appendChild(v);box.appendChild(pl);stage.appendChild(box);
+let stage=$('#stage');const pctl=$('#pctl'),ptext=$('#ptext'),pnav=$('#pnav');
+/* a project's pictures (or its film) into a stage: the page's own, or — on a phone — a neighbour's, waiting beside it */
+function fillStage(box,p,m,aside){
+  box._p=p;box._m=m;
+  if(m==='film'){
+    const f=document.createElement('div');f.className='film';
+    const v=mediaEl(p.film,0,true);v.muted=true;
+    const pl=document.createElement('div');pl.appendChild(v);f.appendChild(pl);box.appendChild(f);
+    if(p.film.ar)v.style.setProperty('--ar',p.film.ar);
     if(player(v,pl))v.addEventListener('click',()=>toggle(v));else v.addEventListener('click',()=>setSound(!sound));
   }else{
     /* every project's pictures three across, on c2–c4 */
-    const g=document.createElement('div');g.className='mason';stage.appendChild(g);
+    const g=document.createElement('div');g.className='mason';box.appendChild(g);
     mason(g,p.stills.map(m=>({m})),(t,it,i)=>{t.tabIndex=0;t.addEventListener('click',()=>go(`${p.base}/${i+1}`));
-      t.addEventListener('keydown',e=>{if(e.key==='Enter')go(`${p.base}/${i+1}`);});});
-    const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}
+      t.addEventListener('keydown',e=>{if(e.key==='Enter')go(`${p.base}/${i+1}`);});},aside?2:0);
   }
+}
+const dropStage=box=>{unload(box);box.querySelectorAll('.mason').forEach(g=>grids.delete(g));};
+function renderProject(p,m){
+  cur=p;mode=m;sound=false;
+  $('#project').classList.remove('texting');
+  fillP($('#plabel .line'),p);$('#plabel .line')._said=true;
+  PG.clear();
+  dropStage(stage);stage.innerHTML='';stage.style.cssText='';
+  fillStage(stage,p,m);
+  const sv=stageSolo();if(sv){sound=aloud(sv._m);sv.muted=!sound;}
+  dress(p);
+  PG.ready(1500);
+}
+/* what goes with the project shown: its infos, the bar, the ways to its neighbours */
+function dress(p){
+  $('#project').classList.toggle('filmed',mode==='film');
   let h='';
   if(p.desc.length)h+=`<div class="para">${p.desc.map(r=>`<p>${r.map(x=>x.href?`<a class="hl" href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)).join('')}</p>`).join('')}</div>`;
   const a=(u,t)=>`<a class="hl" href="${esc(u)}" target="_blank" rel="noopener">${T(t)}</a>`;
@@ -924,6 +1055,116 @@ function renderProject(p,m){
 const nextOf=p=>IX[(IX.indexOf(p)+1)%IX.length];
 const prevOf=p=>{const i=IX.indexOf(p);return IX[(i<1?IX.length:i)-1];};
 const infoText=()=>ptext.querySelectorAll('.para p,.credits .line>span,.visit');
+/* ── ONE PROJECT TO THE NEXT, by the finger (a phone) ── the neighbours wait
+   on either side, already drawn; the page slides with the finger and, let go
+   far or fast enough, the neighbour takes its place at once — the slide only
+   catches up — while the line at the top is erased and written again. The
+   address changes without a step in the history: Back is always the Index.
+   A film, alone on its page, goes the other ways too: up brings its infos,
+   down puts it back ── */
+const PG={x:0,run:null,side:{},t:0,w:()=>innerWidth+24,
+  clear(){clearTimeout(PG.t);PG.run?.stop();PG.run=null;PG.x=0;for(const d in PG.side)PG.drop(PG.side[d]);PG.side={};},
+  drop:b=>{dropStage(b);b.remove();},
+  of:d=>d>0?nextOf(cur):prevOf(cur),
+  get(d){
+    const q=PG.of(d),had=PG.side[d];
+    if(had&&had._p===q)return had;
+    if(had){PG.drop(had);delete PG.side[d];}
+    if(!q||q===cur||!q.filmKnown)return null;
+    const box=document.createElement('div');box.className='stage ghost';
+    $('#project').insertBefore(box,$('#pveil'));fillStage(box,q,q.film?'film':'grid',true);
+    PG.side[d]=box;PG.draw();return box;
+  },
+  /* both neighbours, once the page is at rest; the first time, the page shows that it slides */
+  ready(ms){
+    clearTimeout(PG.t);if(!PHONE.matches||IX.length<2)return;const p=cur;
+    PG.t=setTimeout(async()=>{
+      await Promise.all([ensureFilm(PG.of(1)),ensureFilm(PG.of(-1))]);
+      const calm=()=>cur===p&&state.view==='project'&&!LB&&!PG.run&&!PG.x&&!$('#project').classList.contains('texting');
+      if(!calm())return;PG.get(1);PG.get(-1);
+      if(!recall('w6-slid').done&&!PG.hinted){PG.hinted=true;
+        PG.t=setTimeout(()=>{if(calm())PG.settle(-1500,95);},900);}
+    },ms);
+  },
+  draw(){
+    const w=PG.w(),t=x=>`translate3d(${x.toFixed(2)}px,0,0)`;
+    if(PG.x||PG.run){stage.style.transition='none';stage.style.transform=t(PG.x);}else stage.style.transform=stage.style.transition='';
+    for(const d in PG.side)PG.side[d].style.transform=t(PG.x+d*w);
+  },
+  settle(v,k){PG.run?.stop();
+    PG.run=spring(PG.x,v,0,x=>{PG.x=x;PG.draw();},()=>{PG.run=null;PG.x=0;PG.draw();
+    for(const d in PG.side)if(Math.abs(d)>1){PG.drop(PG.side[d]);delete PG.side[d];}else PG.side[d].style.top='';PG.ready(250);},k);},
+  /* the neighbour becomes the page, the page the neighbour */
+  turn(d){
+    const box=PG.side[d],old=stage,y=scrollY;
+    old.querySelectorAll('video').forEach(v=>{v.muted=true;v._held=false;});
+    old.removeAttribute('id');old.className='stage ghost';old.style.top=-y+'px';old.style.opacity='';
+    const y1=-parseFloat(box.style.top||0);box.style.top='';
+    box.id='stage';box.className='stage rise';stage=box;PG.side=shift(PG.side,d,old,PG.drop);
+    scrollTo(0,y1);PG.x+=d*PG.w();
+    cur=box._p;mode=box._m;state.key=cur.slug+'|'+mode;swap(cur.base+(cur.film&&mode==='grid'?'/stills':''));
+    sound=false;const v=stageSolo();
+    if(v){sound=aloud(v._m);v.muted=!sound;v.play().catch(()=>{if(!v.muted)blocked(v);});}
+    say($('#plabel .line'),()=>fillP($('#plabel .line'),cur));dress(cur);
+    PG.draw();store('w6-slid',{done:1});
+  },
+};
+{
+  const pr=$('#project');let base=0,sheet=0;
+  finger(pr,{
+    can:e=>{
+      if(!PHONE.matches||state.view!=='project'||!cur||LB||pr.classList.contains('texting')||pr.classList.contains('intro')||e.target.closest('.bar'))return false;
+      /* the window's very edges are Safari's own: back, forward */
+      if(e.clientX<20||e.clientX>innerWidth-20)return false;
+      base=PG.run?PG.run.stop():0;if(PG.run)PG.x=base;PG.run=null;clearTimeout(PG.t);return true;},
+    still:()=>{if(PG.x)PG.settle(0);else PG.ready(250);},
+    lock:g=>{
+      if(g.axis==='y'){
+        if(PG.x)PG.settle(0);
+        if(mode!=='film'){PG.ready(400);return false;}
+        g.up=g.dir<0;if(g.up&&!$('#tTxt'))return false;
+        sheet=ptext.offsetHeight;stage.style.transition='none';return true;
+      }
+      if(IX.length<2)return false;
+      PG.get(1);PG.get(-1);
+      for(const d in PG.side)PG.side[d].querySelectorAll('.film video').forEach(v=>v.play().catch(()=>{}));
+      return true;},
+    move:g=>{
+      if(g.axis==='x'){let x=base+g.dx;if(!PG.side[x<0?1:-1])x=rub(x,innerWidth);PG.x=x;PG.draw();return;}
+      if(g.up){const y=sheet+g.dy;ptext.style.cssText=`visibility:visible;transition:none;transform:translateY(${y<0?rub(y,120):Math.min(sheet,y)}px)`;}
+      else{const y=Math.max(0,g.dy);stage.style.transform=`translate3d(0,${y}px,0) scale(${1-Math.min(.25,y/1600)})`;stage.style.opacity=1-Math.min(.75,y/420);}},
+    end:(g,off)=>{
+      if(g.axis==='x'){
+        const d=off?0:flick(g,PG.x);if(d&&PG.side[d])PG.turn(d);
+        PG.settle(fast(g.vx));return;}
+      PG.ready(400);
+      if(g.up){const yes=!off&&(-g.dy>80||g.vy<-350);ptext.getBoundingClientRect();if(yes)texting(true);ptext.style.cssText='';return;}
+      if(!off&&(g.dy>110||g.vy>600)){up('#');return;}
+      const y0=Math.max(0,g.dy);stage.style.transition='opacity .3s ease';stage.style.opacity='';
+      PG.run=spring(y0,g.vy,0,y=>{stage.style.transform=`translate3d(0,${y}px,0)`;},()=>{PG.run=null;PG.draw();});},
+  });
+}
+/* the infos sheet follows the finger down (from its top), and is let go of */
+{
+  let g=null;
+  ptext.addEventListener('touchstart',e=>{g=PHONE.matches&&e.touches.length===1&&$('#project').classList.contains('texting')?{x:e.touches[0].clientX,y:e.touches[0].clientY,ly:e.touches[0].clientY,t:e.timeStamp,v:0}:null;},{passive:true});
+  ptext.addEventListener('touchmove',e=>{
+    if(!g)return;const y=e.touches[0].clientY,dt=Math.max(1,e.timeStamp-g.t);
+    g.v+=((y-g.ly)/dt*1000-g.v)*Math.min(1,dt/40);g.ly=y;g.t=e.timeStamp;
+    if(!g.on){if(y-g.y<-4||ptext.scrollTop>0){if(y-g.y<-4)g=null;else g.y=y;return;}if(y-g.y<5){return;}g.on=true;g.y=y;}
+    if(e.cancelable)e.preventDefault();
+    const d=Math.max(0,y-g.y);ptext.style.transition='none';ptext.style.transform=`translateY(${d}px)`;
+    $('#pveil').style.transition='none';$('#pveil').style.opacity=1-Math.min(.8,d/ptext.offsetHeight*.8);
+  },{passive:false});
+  const drop=e=>{
+    if(!g)return;const q=g;g=null;if(!q.on)return;
+    const d=q.ly-q.y,v=e.timeStamp-q.t>90?0:q.v;ptext.getBoundingClientRect();slid=Date.now();
+    if(e.type==='touchend'&&(d>90||v>450))texting(false);
+    ptext.style.cssText='';$('#pveil').style.cssText='';};
+  /* its handle, touched, closes it as well */
+  ptext.addEventListener('click',e=>{if(PHONE.matches&&e.clientY<ptext.getBoundingClientRect().top+30&&!e.target.closest('a'))texting(false);});
+  ptext.addEventListener('touchend',drop);ptext.addEventListener('touchcancel',drop);
+}
 /* the infos open over the faded page; Previous and Next step out of the way */
 function texting(on){$('#project').classList.toggle('texting',on);ctl();wipe(infoText(),on);wipe([...pnav.children],!on);}
 /* the bar, on the grid: Projects (c1) · Sound (c2) · Full Screen (the middle) · Stills or Film (c4's right edge) · infos (the margin) */
@@ -942,13 +1183,14 @@ function ctl(){
 }
 
 /* ── ENLARGED ── */
-const lb=$('#lb');let LB=null;   // {p, list, i, grid, back}
+const lb=$('#lb');const lbFig=()=>[...lb.querySelectorAll('.fig:not(.aside)')].pop()||null;let LB=null;   // {p, list, i, grid, back}
 /* an enlarged picture fills the frame, as a film does */
 function lbRect(m){
   const g=GRID(),mw=g.phone?g.W:g.fw,mh=g.fh;
   const ar=m.ar||1.5;let w=mw,h=w/ar;if(h>mh){h=mh;w=h*ar;}
   return{x:(g.W-w)/2,y:(g.H-h)/2,w,h};
 }
+const LB_W=()=>PHONE.matches?1600:2400;
 const tileOf=i=>LB?.find?LB.find(i):(LB?.grid?._tiles||[])[i]||null;
 const unaway=()=>document.querySelectorAll('.tile.away').forEach(t=>t.classList.remove('away'));
 function place(fig,r){Object.assign(fig.style,{width:r.w+'px',height:r.h+'px',transform:`translate(${r.x}px,${r.y}px)`});}
@@ -962,33 +1204,40 @@ function lbFill(){
   /* the bar on the same columns: Close · Sound · View Project (to the margin) */
   let h=`<button class="hl cap s1" id="lClose">Close</button>`;
   if(m.video)h+=`<button class="hl cap s2" id="lSnd">Sound ${sound?'On':'Off'}</button>`;
+  if(PHONE.matches&&list.length>1&&!gp)h+=`<span class="cap s5">${i+1} / ${list.length}</span>`;
   if(gp)h+=`<a class="hl cap s5" href="${gp.base}">View Project</a>`;
   if(first){$('#lbctl').innerHTML='';$('#lbnav').innerHTML='';}
   redraw($('#lbctl'),h,{delay:first?160:0});
   redraw($('#lbnav'),list.length>1||!p.isGal?`<button class="hl cap" id="lPrev">Previous</button><button class="hl cap" id="lNext">Next</button>`:'',{delay:first?160:0});
-  $('#lClose').addEventListener('click',()=>{if(LB)go(LB.back);});
+  $('#lClose').addEventListener('click',()=>{if(LB)up(LB.back);});
   $('#lSnd')?.addEventListener('click',()=>setSound(!sound));
   $('#lPrev')?.addEventListener('click',()=>lbStep(-1));
   $('#lNext')?.addEventListener('click',()=>lbStep(1));
 }
-function figFor(m,thumbImg){
+/* aside: a neighbour's, silent and waiting (a phone); lbWake() gives it its voice when it comes to the middle */
+function lbWake(fig){
+  const v=fig.querySelector('video');if(!v)return;
+  sound=aloud(v._m);v.muted=!sound;v._held=false;v.play().catch(()=>{if(sound)blocked(v);});
+}
+function figFor(m,thumbImg,aside){
   const fig=document.createElement('div');fig.className='fig';
   if(thumbImg&&thumbImg.tagName==='IMG'){const lo=new Image();lo.src=thumbImg.currentSrc||thumbImg.src;fig.appendChild(lo);}
-  const hi=mediaEl(m,2400,true);hi.classList.add('hi');
-  if(hi.tagName==='VIDEO'){io.unobserve(hi);sound=loud(m);hi.muted=!sound;hi.play().catch(()=>{if(sound)blocked(hi);});}
+  const hi=mediaEl(m,LB_W(),true);hi.classList.add('hi');fig._m=m;
+  if(hi.tagName==='VIDEO')io.unobserve(hi);
   fig.appendChild(hi);
+  if(aside)fig.classList.add('aside');else lbWake(fig);
   const long=hi.tagName==='VIDEO'&&player(hi,fig);
   if(LB.list.length<2)fig.classList.add('solo');
   const side=e=>{const r=fig.getBoundingClientRect();return e.clientX<r.left+r.width/2?-1:1;};
   fig.addEventListener('pointermove',e=>fig.classList.toggle('back',side(e)<0));
-  fig.addEventListener('click',e=>{if(!LB)return;if(long){toggle(hi);return;}LB.list.length>1?lbStep(side(e)):go(LB.back);});
+  fig.addEventListener('click',e=>{if(!LB)return;if(PHONE.matches){lbTap(e,fig,long&&hi);return;}if(long){toggle(hi);return;}LB.list.length>1?lbStep(side(e)):go(LB.back);});
   return fig;
 }
 function lbOpen(p,grid,i,back,find){
   const list=p.stills;i=Math.max(0,Math.min(i,list.length-1));const m=list[i];if(!m)return;
   if(LB&&LB.p===p){
     if(LB.wait){LB.wait=false;tileOf(LB.i)?.classList.add('away');
-      const v=[...lb.querySelectorAll('.fig video')].pop();sound=!!v&&!v.muted;lbFill();return;}
+      const v=lbFig()?.querySelector('video');sound=!!v&&!v.muted;lbFill();LX.ready();return;}
     if(LB.i!==i){LB.i=i;lbShow();}return;}
   if(LB)lbClose(true);
   LB={p,list,i,grid,back,find};
@@ -1003,13 +1252,14 @@ function lbOpen(p,grid,i,back,find){
   }else{fig.style.transition='none';fig.style.opacity=0;}
   fig.getBoundingClientRect();
   lbFill();lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.documentElement.classList.add('locked');
-  requestAnimationFrame(()=>{fig.style.transition='transform .8s var(--ease),opacity .45s ease';place(fig,r1);fig.style.opacity=1;});
+  requestAnimationFrame(()=>{fig.style.transition=PHONE.matches?'transform .5s cubic-bezier(.32,.72,0,1),opacity .3s ease':'transform .8s var(--ease),opacity .45s ease';place(fig,r1);fig.style.opacity=1;});
+  LX.reset();LX.ready(550);
 }
 /* past a project's last picture comes the next project's first (the gallery goes round on itself) */
 function lbStep(d,axis='x'){
   if(!LB)return;const n=LB.list.length,i=LB.i+d;
   if(!LB.p.isGal&&(i<0||i>=n)){const q=d>0?nextOf(LB.p):prevOf(LB.p);if(q&&q!==LB.p){lbCross(q,d,axis);return;}}
-  if(n<2)return;LB.i=(i%n+n)%n;if(!LB.p.isGal)history.replaceState(null,'',`${LB.p.base}/${LB.i+1}`);lbShow(d,axis);
+  if(n<2)return;LB.i=(i%n+n)%n;if(!LB.p.isGal)swap(`${LB.p.base}/${LB.i+1}`);lbShow(d,axis);
 }
 async function lbCross(q,d,axis){
   const at=LB;if(!q.filmKnown){await ensureFilm(q);if(LB!==at)return;}
@@ -1017,10 +1267,11 @@ async function lbCross(q,d,axis){
   const i=d>0?0:q.stills.length-1;
   LB={p:q,list:q.stills,i,grid:null,wait:true,back:q.film?`${q.base}/stills`:q.base,
     up:true,find:k=>cur===q?(stage.querySelector('.mason')?._tiles||[])[k]:null};
-  history.replaceState(null,'',`${q.base}/${i+1}`);
+  swap(`${q.base}/${i+1}`);
   lbShow(d,axis);route();
 }
 function lbShow(d=0,axis='x'){
+  LX.reset();LX.ready(650);
   const old=[...lb.querySelectorAll('.fig')];const m=LB.list[LB.i];
   unaway();tileOf(LB.i)?.classList.add('away');
   const r=lbRect(m),fig=figFor(m,tileOf(LB.i)?.querySelector('img'));place(fig,r);
@@ -1031,26 +1282,137 @@ function lbShow(d=0,axis='x'){
   old.forEach(o=>{const ox=parseFloat(o.style.transform.match(/translate\(([-\d.]+)px/)?.[1]||0),oy=parseFloat(o.style.transform.match(/,\s*([-\d.]+)px\)/)?.[1]||0);
     o.style.transition='opacity .3s ease,transform .5s var(--ease)';o.style.opacity=0;o.style.transform=`translate(${ox-dx}px,${oy-dy}px)`;setTimeout(()=>{unload(o);o.remove();},520);});
   lbFill();
-  const nx=LB.list[LB.i+1]||(LB.p.isGal?LB.list[0]:nextOf(LB.p)?.stills[0]);if(nx&&!nx.video){const im=new Image();im.src=sized(nx.url,2400);}
+  const nx=LB.list[LB.i+1]||(LB.p.isGal?LB.list[0]:nextOf(LB.p)?.stills[0]);if(nx&&!nx.video){const im=new Image();im.src=sized(nx.url,LB_W());}
 }
 function lbClose(now){
   if(!LB)return;
-  const figs=[...lb.querySelectorAll('.fig')],fig=figs[figs.length-1],t=tileOf(LB.i);LB=null;
+  LX.reset();
+  const figs=[...lb.querySelectorAll('.fig')],fig=lbFig(),t=tileOf(LB.i);LB=null;
   wipe([...$('#lbline .line').children,...$('#lbctl').children,...$('#lbnav').children],0);
-  lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.documentElement.classList.remove('locked');
+  lb.classList.remove('open','bare');lb.querySelector('.veil').style.cssText='';lb.setAttribute('aria-hidden','true');document.documentElement.classList.remove('locked');
   const done=()=>{figs.forEach(f=>{unload(f);f.remove();});unaway();galRender();
-    const sv=stageSolo();if(sv){sound=loud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur)ctl();};
+    const sv=stageSolo();if(sv){sound=aloud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur)ctl();};
   if(now||!fig){done();return;}
   const r0=t?.getBoundingClientRect(),w=parseFloat(fig.style.width),h=parseFloat(fig.style.height);
-  fig.style.transition='transform .65s var(--ease),opacity .45s ease';
+  fig.style.transition=PHONE.matches?'transform .42s cubic-bezier(.32,.72,0,1),opacity .3s ease':'transform .65s var(--ease),opacity .45s ease';
   if(r0&&r0.bottom>0&&r0.top<innerHeight)fig.style.transform=`translate(${r0.left}px,${r0.top}px) scale(${r0.width/w},${r0.height/h})`;
   else fig.style.opacity=0;
   setTimeout(done,660);
 }
-addEventListener('resize',()=>{const f=LB&&[...lb.querySelectorAll('.fig')].pop();if(f){f.style.transition='none';place(f,lbRect(LB.list[LB.i]));}});
-lb.querySelector('.veil').addEventListener('click',()=>{if(LB)go(LB.back);});
-let sx=null,sy=null;
-lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+addEventListener('resize',()=>{const f=LB&&lbFig();LX.reset();if(f){f._r=null;LX.ready(300);f.style.transition='none';place(f,lbRect(LB.list[LB.i]));}});
+lb.querySelector('.veil').addEventListener('click',()=>{if(LB)up(LB.back);});
+/* ── ENLARGED, BY THE FINGER (a phone) ── as in Photos: the next picture is
+   there at the edge, and follows; pulled down (or up), the picture shrinks
+   under the finger and goes back to its place; two fingers, or a double tap,
+   bring it closer, one moves it about; a tap clears the words away.
+   x: the row of three · px,py,z: the picture itself, moved and enlarged */
+const LX={x:0,px:0,py:0,z:1,run:null,side:{},nb:{},t:0,w:()=>innerWidth+24,
+  reset(){clearTimeout(LX.t);LX.run?.stop();LX.run=null;LX.x=LX.px=LX.py=0;LX.z=1;
+    for(const d in LX.side)LX.drop(LX.side[d]);LX.side={};LX.nb={};},
+  drop:f=>{unload(f);f.remove();},
+  /* what lies on either side: past a project's last picture, the next project's first */
+  of(d){
+    const n=LB.list.length,i=LB.i+d;
+    if(i>=0&&i<n)return{m:LB.list[i],i,p:LB.p};
+    if(LB.p.isGal)return n>1?{m:LB.list[(i+n)%n],i:(i+n)%n,p:LB.p}:null;
+    const q=d>0?nextOf(LB.p):prevOf(LB.p);if(!q||q===LB.p||!q.filmKnown||!q.stills.length)return null;
+    const k=d>0?0:q.stills.length-1;return{m:q.stills[k],i:k,p:q};
+  },
+  get(d){
+    if(!LX.side[d]){const n=LX.of(d);if(!n)return null;
+      LX.nb[d]=n;const f=LX.side[d]=figFor(n.m,null,true);lb.insertBefore(f,$('#lbline'));LX.draw();}
+    return LX.side[d];},
+  ready(ms=250){clearTimeout(LX.t);if(!PHONE.matches)return;
+    LX.t=setTimeout(async()=>{const at=LB;if(!at||at.p.isGal&&at.list.length<2)return;
+      if(!at.p.isGal)await Promise.all([ensureFilm(nextOf(at.p)),ensureFilm(prevOf(at.p))]);
+      if(LB!==at||LB.wait||LX.run||LX.x)return;LX.get(1);LX.get(-1);},ms);},
+  put(f,x,y,z){const r=f._r||(f._r=lbRect(f._m));f.style.transition='none';f.style.opacity=1;
+    Object.assign(f.style,{width:r.w+'px',height:r.h+'px',transform:`translate(${(r.x+r.w*(1-z)/2+x).toFixed(2)}px,${(r.y+r.h*(1-z)/2+y).toFixed(2)}px) scale(${z.toFixed(4)})`});},
+  draw(){const f=lbFig();if(f&&(LX.x||LX.px||LX.py||LX.z!==1||f._r))LX.put(f,LX.x+LX.px,LX.py,LX.z);
+    for(const d in LX.side)LX.put(LX.side[d],LX.x+d*LX.w(),0,1);},
+  settle(v){LX.run?.stop();LX.run=spring(LX.x,v,0,x=>{LX.x=x;LX.draw();},()=>{LX.run=null;LX.x=0;LX.draw();
+    for(const d in LX.side)if(Math.abs(d)>1){LX.drop(LX.side[d]);delete LX.side[d];delete LX.nb[d];}else LX.side[d].querySelector('video')?.pause();LX.ready();});},
+  turn(d){
+    const f=LX.side[d],n=LX.nb[d],old=lbFig();
+    old.classList.add('aside');const ov=old.querySelector('video');if(ov)ov.muted=true;
+    f.classList.remove('aside');
+    LX.side=shift(LX.side,d,old,LX.drop);LX.nb=shift(LX.nb,d,{m:LB.list[LB.i],i:LB.i,p:LB.p},()=>{});LX.x+=d*LX.w();
+    if(n.p===LB.p){
+      LB.i=n.i;if(!LB.p.isGal)swap(`${LB.p.base}/${LB.i+1}`);
+      unaway();const t=tileOf(LB.i);if(t){if(!LB.p.isGal)t.scrollIntoView({block:'center'});t.classList.add('away');}
+      lbWake(f);lbFill();
+    }else{
+      const q=n.p;LB={p:q,list:q.stills,i:n.i,grid:null,wait:true,back:q.film?`${q.base}/stills`:q.base,up:true,
+        find:k=>cur===q?(stage.querySelector('.mason')?._tiles||[])[k]:null};
+      swap(`${q.base}/${n.i+1}`);lbWake(f);lbFill();route();
+    }
+  },
+  /* the picture brought back within its bounds, or to its size */
+  bound(){
+    const f=lbFig(),r=f._r||(f._r=lbRect(f._m)),z=LX.z<1.08?1:Math.min(4,LX.z);
+    /* past its largest, it comes back about the same point */
+    const k=z/LX.z,mx=Math.max(0,(r.w*z-innerWidth)/2),my=Math.max(0,(r.h*z-innerHeight)/2);
+    LX.to(Math.max(-mx,Math.min(mx,LX.px*k)),Math.max(-my,Math.min(my,LX.py*k)),z);},
+  to(px,py,z,end){
+    const a=[LX.px,LX.py,LX.z];LX.run?.stop();
+    LX.run=spring(0,0,1000,t=>{t/=1000;LX.px=a[0]+(px-a[0])*t;LX.py=a[1]+(py-a[1])*t;LX.z=a[2]+(z-a[2])*t;LX.draw();},()=>{LX.run=null;lb.classList.toggle('zoomed',z>1);end?.();},190);},
+};
+let tapT=0;
+function lbTap(e,fig,film){
+  if(fig.classList.contains('aside'))return;
+  if(film){toggle(film);return;}
+  if(tapT){
+    clearTimeout(tapT);tapT=0;
+    if(LX.z>1.05)LX.to(0,0,1);
+    else{const z=2.5,k=1-z,r=fig._r||(fig._r=lbRect(fig._m)),mx=Math.max(0,(r.w*z-innerWidth)/2),my=Math.max(0,(r.h*z-innerHeight)/2);
+      LX.to(Math.max(-mx,Math.min(mx,(e.clientX-innerWidth/2)*k)),Math.max(-my,Math.min(my,(e.clientY-innerHeight/2)*k)),z);lb.classList.add('bare');}
+    return;}
+  tapT=setTimeout(()=>{tapT=0;if(LB)lb.classList.toggle('bare');},260);
+}
+{
+  let base=0,p0=null,bare=false;const pts=new Map(),veil=lb.querySelector('.veil');
+  const pair=()=>{const [a,b]=[...pts.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1};};
+  finger(lb,{
+    can:e=>{if(!PHONE.matches||!LB||e.target.closest('.bar'))return false;
+      base=LX.x;const y=LX.run;if(y){y.stop();LX.run=null;}p0={x:LX.px,y:LX.py};return true;},
+    still:()=>{if(p0&&pts.size===0){if(LX.x)LX.settle(0);else if(LX.z!==1||LX.px||LX.py)LX.bound();}},
+    lock:g=>{
+      if(pts.size>1||pinch)return false;
+      if(LX.z>1.02)return true;
+      if(g.axis==='x'){LX.get(1);LX.get(-1);for(const d in LX.side)LX.side[d].querySelector('video')?.play().catch(()=>{});return true;}
+      if(LX.x){LX.settle(0);return false;}
+      bare=lb.classList.contains('bare');lb.classList.add('bare');return true;},
+    move:g=>{
+      if(LX.z>1.02){LX.px=p0.x+g.dx;LX.py=p0.y+g.dy;LX.draw();return;}
+      if(g.axis==='x'){let x=base+g.dx;if(!LX.side[x<0?1:-1])x=rub(x,innerWidth);LX.x=x;LX.draw();return;}
+      const k=Math.min(1,Math.abs(g.dy)/(innerHeight*.5));LX.px=g.dx;LX.py=g.dy;LX.z=1-.35*k;LX.draw();
+      veil.style.transition='none';veil.style.opacity=1-Math.min(1,k*1.25);},
+    end:(g,off)=>{
+      if(!LB)return;
+      if(LX.z>1.02){LX.px+=g.vx*.12;LX.py+=g.vy*.12;const a=[LX.px,LX.py];LX.px-=g.vx*.12;LX.py-=g.vy*.12;
+        const f=lbFig(),r=f._r,mx=Math.max(0,(r.w*LX.z-innerWidth)/2),my=Math.max(0,(r.h*LX.z-innerHeight)/2);
+        LX.to(Math.max(-mx,Math.min(mx,a[0])),Math.max(-my,Math.min(my,a[1])),LX.z);return;}
+      if(g.axis==='x'){
+        const d=off?0:flick(g,LX.x);if(d&&LX.side[d])LX.turn(d);LX.settle(fast(g.vx));return;}
+      if(!off&&Math.abs(g.dy+g.vy*.15)>110&&Math.sign(g.dy)===Math.sign(g.dy+g.vy*.15)){up(LB.back);return;}
+      if(!bare)lb.classList.remove('bare');veil.style.cssText='';LX.to(0,0,1);},
+  });
+  /* two fingers */
+  let pinch=null;
+  lb.addEventListener('pointerdown',e=>{if(!PHONE.matches||!touched(e)||!LB||e.target.closest('.bar'))return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2&&!LX.x){LX.run?.stop();LX.run=null;const c=pair();pinch={c,z:LX.z,x:LX.px,y:LX.py};lb.classList.add('bare');veil.style.cssText='';}});
+  addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(!q)return;q.x=e.clientX;q.y=e.clientY;
+    if(!pinch||pts.size<2||!LB)return;
+    const c=pair();let z=pinch.z*c.d/pinch.c.d;z=z<1?1-(1-z)*.45:z>4?4+(z-4)*.3:z;
+    const k=z/pinch.z,ox=innerWidth/2,oy=innerHeight/2;
+    LX.z=z;LX.px=c.x-ox-(pinch.c.x-ox-pinch.x)*k;LX.py=c.y-oy-(pinch.c.y-oy-pinch.y)*k;LX.draw();});
+  const off=e=>{if(!pts.delete(e.pointerId))return;
+    if(pinch){slid=Date.now();if(pts.size===0)pinch=null;else if(pts.size===1&&LB){LX.bound();if(LX.z<1.08)lb.classList.remove('bare');}}};
+  addEventListener('pointerup',off);addEventListener('pointercancel',off);
+}
+let sx=null,sy=null;   // (a tablet)
+lb.addEventListener('touchstart',e=>{if(PHONE.matches)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
 lb.addEventListener('touchend',e=>{if(sx===null||!LB)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=sy=null;
   if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;
   if(Math.abs(dy)>Math.abs(dx))lbStep(dy<0?1:-1,'y');else lbStep(dx<0?1:-1,'x');},{passive:true});
@@ -1081,7 +1443,18 @@ lb.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault
    curve, leaning with its speed, lifted towards you while it moves, and
    settling with a last small sway. Out, it leans a little towards the
    pointer. Put back (a click round it, Esc), it slides home the same way.
+   By the finger: drawn up out of its corner; then turned freely, any way
+   round (two fingers twist it and bring it closer) — let go, it spins on
+   and comes to rest on the side that faces you.
    Transform and opacity only ── */
+/* turns in space, as quaternions [x,y,z,w] */
+const qMul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+/* a turn of |v| radians about v, and back (the short way round) */
+const qOf=v=>{const a=Math.hypot(...v);if(a<1e-9)return[0,0,0,1];const s=Math.sin(a/2)/a;return[v[0]*s,v[1]*s,v[2]*s,Math.cos(a/2)];};
+const qVec=q=>{const g=q[3]<0?-1:1,s=Math.hypot(q[0],q[1],q[2]);if(s<1e-9)return[0,0,0];const a=2*Math.atan2(s,q[3]*g)*g/s;return[q[0]*a,q[1]*a,q[2]*a];};
+const qUnit=q=>{const n=Math.hypot(...q);return q.map(c=>c/n);};
+/* how much a side turned by q faces you: 1 full on, -1 its back */
+const qFace=q=>1-2*(q[0]*q[0]+q[1]*q[1]);
 const CARD=(()=>{
   const el=$('#card'),sh=el.querySelector('.sh'),root=document.documentElement,RATIO=1114/827;
   const S={x:0,y:0,r:0,s:1,rx:0,ry:0,f:0},V={x:0,y:0,r:0,s:0,rx:0,ry:0,f:0},T={x:0,y:0,r:0,s:1,rx:0,ry:0,f:0};
@@ -1091,35 +1464,42 @@ const CARD=(()=>{
   const L={x:0,y:0,r:0},LV={x:0,y:0,r:0},LK={x:30,y:52,r:34};
   const K={x:[150,.82],y:[190,.8],r:[90,.62],s:[200,.75],rx:[80,.55],ry:[80,.55],f:[55,.74]};
   /* turns: half turns made about its own height, recto ↔ verso, always the same way, the right edge coming towards you; hovC: the pointer on the corner that does it */
+  /* Q: the turn the finger gave it, over the rest; W: how fast it still turns (radians a second); Z: how much closer two fingers bring it */
+  let Q=[0,0,0,1],W=[0,0,0],Z=1,held=false,pull=null;const ONE=[0,0,0,1],RAD=Math.PI/180;
+  const own=()=>qMul(qMul(qMul(qOf([S.rx*RAD,0,0]),qOf([0,S.ry*RAD,0])),qOf([0,0,S.r*RAD])),qOf([0,S.f*RAD,0]));
   let g=null,want='away',hov=false,hovC=false,turns=0,ptr=null,raf=0,t0=0,pend=null;
   const lim=(v,a)=>Math.max(-a,Math.min(a,v));
   function geo(){
     const G=GRID(),W=G.W,H=G.H;
     /* out: as high as the frame (a hair less, for its tilt), never wider than c2–c4 */
-    let h=G.phone?W*.86/RATIO:Math.min(G.fh*.955,G.fw/RATIO);
-    h=Math.max(h,Math.min(H*.42,W*.5/RATIO));
+    let h=G.phone?Math.min(W*.9/RATIO,H*.8):Math.min(G.fh*.955,G.fw/RATIO);
+    if(!G.phone)h=Math.max(h,Math.min(H*.42,W*.5/RATIO));
     const w=h*RATIO;
     /* the centre that puts the card's top-right corner at (cx,cy), turned by deg */
     const at=(cx,cy,deg)=>{const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return{x:cx-(w/2*c+h/2*s),y:cy-(w/2*s-h/2*c),r:deg};};
     /* in its corner: turned back 8°, its top-right corner just short of c2, a good quarter of it showing */
-    const peek=at(G.phone?W*.6:G.m+G.col+G.gap*.58,H-h*.265,-8);
+    const peek=at(G.phone?w*.68:G.m+G.col+G.gap*.58,H-h*(G.phone&&W>H?.17:.265),-8);
     return{w,h,W,H,open:{x:W/2,y:H/2,r:4},peek,away:{x:peek.x-w*.12,y:peek.y+h*.95,r:-13}};
   }
   function size(){g=geo();el.style.width=g.w+'px';el.style.height=g.h+'px';}
   function target(){
     const p=g[want];Object.assign(T,{x:p.x,y:p.y,r:p.r,s:1,rx:0,ry:0,f:-180*turns});
     if(want==='peek'&&hov){T.y-=g.h*.045;T.r+=1.4;}
+    /* the finger drawing it out: with it, straightening as it comes */
+    if(want==='peek'&&pull){T.x+=pull.x;T.y+=pull.y;T.r+=Math.min(12,Math.max(0,-pull.y/g.H*24));T.s=1.02;}
+    if(held)T.s=1.03;
     if(want==='open'&&ptr){const dx=(ptr.x-g.W/2)/g.W,dy=(ptr.y-g.H/2)/g.H;
       T.x+=dx*g.W*.022;T.y+=dy*g.H*.022;T.r+=dx*1.6;T.ry=dx*9;T.rx=-dy*9;}
     /* the pointer on the corner: it lifts a little there, as if about to be turned */
     if(want==='open'&&hovC){T.rx+=4.5;T.ry-=4.5;T.s=1.008;}
   }
+  const free=()=>{const v=qVec(Q),a=Math.hypot(...v);return a<1e-4?'':` rotate3d(${v.map(c=>(c/a).toFixed(5)).join(',')},${(a/RAD).toFixed(2)}deg)`;};
   function apply(){
     const lift=Math.max(0,Math.min(1,(S.s-1)/.035));
-    el.style.transform=`translate3d(${(S.x-g.w/2).toFixed(2)}px,${(S.y-g.h/2).toFixed(2)}px,0) perspective(${Math.round(g.w*2.4)}px) rotateX(${S.rx.toFixed(2)}deg) rotateY(${S.ry.toFixed(2)}deg) rotate(${S.r.toFixed(2)}deg) rotateY(${S.f.toFixed(2)}deg) scale(${S.s.toFixed(4)})`;
-    sh.style.opacity=(.07+.2*lift).toFixed(3);sh.style.transform=`translate3d(0,${(3+20*lift).toFixed(1)}px,-2px)`;
+    el.style.transform=`translate3d(${(S.x-g.w/2).toFixed(2)}px,${(S.y-g.h/2).toFixed(2)}px,0) perspective(${Math.round(g.w*2.4)}px)${free()} rotateX(${S.rx.toFixed(2)}deg) rotateY(${S.ry.toFixed(2)}deg) rotate(${S.r.toFixed(2)}deg) rotateY(${S.f.toFixed(2)}deg) scale(${(S.s*Z).toFixed(4)})`;
+    sh.style.opacity=(.07+.2*lift).toFixed(3);sh.style.transform=`translate3d(0,${(3+20*lift).toFixed(1)}px,${qFace(qMul(Q,own()))<0?2:-2}px)`;
   }
-  const jump=()=>{Object.assign(S,T);for(const k in V)V[k]=0;for(const k in LK){L[k]=T[k];LV[k]=0;}apply();settle();};
+  const jump=()=>{if(held||pull){apply();return;}Q=ONE;W=[0,0,0];Z=1;Object.assign(S,T);for(const k in V)V[k]=0;for(const k in LK){L[k]=T[k];LV[k]=0;}apply();settle();};
   const settle=()=>{if(want==='away')el.style.visibility='hidden';};
   function frame(now){
     raf=0;const dt=Math.min(.05,Math.max(.001,(now-t0)/1000));t0=now;
@@ -1132,10 +1512,12 @@ const CARD=(()=>{
       /* turning over, it rises towards you and tips a little on the diagonal, lifted from its corner */
       const tg={x:L.x,y:L.y,r:L.r+lim(V.x*.0022,4.5),s:T.s+Math.min(.035,sp/36000+Math.abs(V.f)/14000),
         rx:T.rx-lim(V.y*.0032,6)+Math.sin(S.f*Math.PI/180)**2*7,ry:T.ry+lim(V.x*.0032,6),f:T.f};
+      /* let go, it swings back from where the finger left it, the short way */
+      if(!held){const v=qVec(Q);for(let j=0;j<3;j++)W[j]+=(-62*v[j]-9.6*W[j])*h;Q=qUnit(qMul(qOf(W.map(c=>c*h)),Q));Z+=(1-Z)*Math.min(1,9*h);}
       for(const k in K){const [kk,z]=K[k];V[k]+=(kk*(tg[k]-S[k])-2*z*Math.sqrt(kk)*V[k])*h;S[k]+=V[k]*h;}
     }
     apply();
-    if(Object.keys(K).every(k=>Math.abs(T[k]-S[k])<.02&&Math.abs(V[k])<.05)&&Object.keys(LK).every(k=>Math.abs(T[k]-L[k])<.02)){jump();return;}
+    if(!held&&!pull&&Math.hypot(...qVec(Q))<.002&&Math.hypot(...W)<.01&&Math.abs(Z-1)<.001&&Object.keys(K).every(k=>Math.abs(T[k]-S[k])<.02&&Math.abs(V[k])<.05)&&Object.keys(LK).every(k=>Math.abs(T[k]-L[k])<.02)){jump();return;}
     kick();
   }
   function kick(){if(CALM.matches||document.hidden){jump();return;}if(!raf){t0=performance.now();raf=requestAnimationFrame(frame);}}
@@ -1148,18 +1530,21 @@ const CARD=(()=>{
     if(w!=='away')el.style.visibility='visible';
     if(w==='open'){PL?.unfocus();ptr=null;}
     /* taken from its corner: a small pluck — up, a turn, a lift */
-    if(w==='open'&&was==='peek'){V.y-=120;V.r-=6;V.s+=.25;}
+    if(w==='open'&&was==='peek'){if(!pull){V.y-=120;V.r-=6;}V.s+=.25;
+      /* on a phone, a swing as it arrives: it can be turned */
+      if(PHONE.matches)W[1]+=2.4;}
+    pull=null;held=false;F.clear();
     if(w==='peek'&&was==='open'){V.s+=.2;}
     if(w!=='open'){turns+=turns%2;hovC=false;el.classList.remove('atcorner','turned');}
     target();kick();
   }
   size();Object.assign(S,g.away);Object.assign(L,{x:g.away.x,y:g.away.y,r:g.away.r});apply();
   el.addEventListener('click',()=>{if(want==='peek')go('#about');});
-  /* out, a click on its bottom-right corner turns it over (recto ↔ verso) */
+  /* out, a click on its bottom-right corner turns it over; on its back, a click anywhere does */
   /* the corner is found where the card is drawn (its bottom-right as you see it, whichever face is up) */
   const atCorner=e=>{const a=-S.r*Math.PI/180,dx=e.clientX-S.x,dy=e.clientY-S.y,c=Math.cos(a),s=Math.sin(a);
     const lx=dx*c-dy*s,ly=dx*s+dy*c;return lx<g.w/2&&lx>g.w/2-g.w*.2&&ly<g.h/2&&ly>g.h/2-g.h*.28;};
-  el.addEventListener('click',e=>{if(want!=='open'||!atCorner(e))return;turns++;el.classList.toggle('turned',turns%2===1);hovC=false;el.classList.remove('atcorner');target();kick();});
+  el.addEventListener('click',e=>{if(want!=='open'||!(turns%2||atCorner(e))||e.target.closest('.lk'))return;turns++;el.classList.toggle('turned',turns%2===1);hovC=false;el.classList.remove('atcorner');target();kick();});
   el.addEventListener('pointermove',e=>{if(want!=='open'||e.pointerType!=='mouse')return;const c=atCorner(e);
     el.classList.toggle('atcorner',c);if(c!==hovC){hovC=c;target();kick();}});
   el.addEventListener('pointerleave',()=>{el.classList.remove('atcorner');if(hovC){hovC=false;target();kick();}});
@@ -1172,7 +1557,50 @@ const CARD=(()=>{
   el.addEventListener('pointerleave',()=>{hov=false;if(want==='peek'){target();kick();}});
   addEventListener('pointermove',e=>{if(want!=='open'||e.pointerType!=='mouse')return;ptr={x:e.clientX,y:e.clientY};target();kick();},{passive:true});
   addEventListener('resize',()=>{size();target();kick();});
-  $('#veil').addEventListener('click',()=>go('#'));
+  $('#veil').addEventListener('click',()=>up('#'));
+  /* in its corner, a finger draws it out */
+  finger(el,{
+    can:()=>want==='peek',
+    lock:g0=>{pull={x:0,y:0};return true;},
+    move:q=>{pull={x:q.dx*.9,y:q.dy>0?rub(q.dy,60):q.dy};target();
+      for(const k of['x','y']){L[k]=S[k]=T[k];LV[k]=V[k]=0;}kick();},
+    end:(q,off)=>{V.x=LV.x=q.vx;V.y=LV.y=q.vy;
+      if(!off&&(-q.dy>g.H*.09&&q.vy<200||q.vy<-350)){go('#about');return;}
+      pull=null;target();kick();},
+  });
+  /* round it, a finger sliding puts it back */
+  finger($('#veil'),{can:()=>want==='open',lock:()=>true,move:()=>{},end:(q,off)=>{if(!off&&(q.dy>50||q.vy>400))up('#');}});
+  /* out, one finger turns it — half its width, a quarter turn — two twist it and bring it closer */
+  const F=new Map();let far=0;
+  const mid=()=>{const a=[...F.values()],n=a.length;const c={x:a.reduce((t,p)=>t+p.x,0)/n,y:a.reduce((t,p)=>t+p.y,0)/n,a:0,d:0};
+    if(n>1){c.a=Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x);c.d=Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y);}return c;};
+  let was=null,wT=0;
+  el.addEventListener('pointerdown',e=>{
+    if(!touched(e)||want!=='open'||F.size>1)return;
+    F.set(e.pointerId,{x:e.clientX,y:e.clientY});if(F.size===1)far=0;was=mid();wT=e.timeStamp;});
+  addEventListener('pointermove',e=>{
+    const p=F.get(e.pointerId);if(!p)return;const x0=p.x,y0=p.y;p.x=e.clientX;p.y=e.clientY;
+    if(want!=='open')return;
+    far+=Math.hypot(p.x-x0,p.y-y0);
+    const c=mid();
+    if(!held){if(far<7)return;held=true;W=[0,0,0];was=c;wT=e.timeStamp;target();kick();return;}
+    const R=g.w*.32;let tw=0;
+    if(F.size>1&&was.d){tw=c.a-was.a;tw-=Math.round(tw/(2*Math.PI))*2*Math.PI;Z=Math.max(.7,Math.min(2.2,Z*c.d/was.d));}
+    const v=[-(c.y-was.y)/R,(c.x-was.x)/R,tw],dt=Math.max(1,e.timeStamp-wT)/1000,f=Math.min(1,dt/.04);
+    Q=qUnit(qMul(qOf(v),Q));for(let j=0;j<3;j++)W[j]+=(v[j]/dt-W[j])*f;
+    was=c;wT=e.timeStamp;kick();});
+  const drop=e=>{
+    if(!F.delete(e.pointerId))return;
+    if(F.size){was=mid();return;}
+    if(!held)return;held=false;slid=Date.now();
+    if(e.timeStamp-wT>90)W=[0,0,0];
+    const n=Math.hypot(...W);if(n>20)W=W.map(c=>c*20/n);
+    /* the side it will be showing in a moment is the one it comes to rest on */
+    const now=qMul(Q,own());
+    if((qFace(qMul(qOf(W.map(c=>c*.16)),now))<0)!==(turns%2===1))turns++;
+    S.f=-180*turns;V.f=0;Q=qMul(now,own().map((c,j)=>j<3?-c:c));
+    el.classList.toggle('turned',turns%2===1);target();kick();};
+  addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
   return{set,open:()=>want==='open',flush:()=>{if(pend){const w=pend;pend=null;set(w);}}};
 })();
 
@@ -1185,6 +1613,21 @@ const TEXT={home:1};
 const wordsOf=v=>v.id!=='project'?v.querySelectorAll('.line>span,.w')
   :[...$('#plabel .line').children,...pctl.children,...pnav.children,...(v.classList.contains('texting')?infoText():[])];
 function go(h){if((location.hash||'#')===h)route();else location.hash=h;}
+/* each step in the history remembers the one it came from (state.from): up(h)
+   goes back when that is where it leads, so that Back — the finger from the
+   window's edge — never goes round in circles; swap(h) changes the address in place */
+let lastH=null,upT=0;
+const swap=h=>{history.replaceState(history.state,'',h);lastH=h;};
+function up(h){
+  if(!PHONE.matches){go(h);return;}
+  if(Date.now()-upT<400)return;
+  if(history.state?.from===h){upT=Date.now();history.back();}else if((location.hash||'#')!==h){swap(h);route();}else route();
+}
+if(PHONE.matches)history.scrollRestoration='manual';
+/* the browser has already shown the way back, under the finger: no second movement */
+let swift=false;
+addEventListener('popstate',e=>{swift=!!e.hasUAVisualTransition;});
+document.addEventListener('click',e=>{if(PHONE.matches&&e.target.closest?.('#pctl a.s1')){e.preventDefault();up('#');}});
 function show(id,key,render,after){
   if(state.view===id&&state.key===key){after?.();return;}
   /* back to the gallery from a project opened there: where you were; from anywhere else, somewhere new */
@@ -1197,7 +1640,8 @@ function show(id,key,render,after){
   const pv=$('#preview');unload(pv);pv.replaceChildren();
   const now=document.querySelector('.view.on'),next=$('#'+(id==='gallery'?'wall':id));
   clearTimeout(leaveT);afterShow=after||null;
-  const lively=now&&!CALM.matches&&!loading();
+  const quick=swift;swift=false;
+  const lively=now&&!CALM.matches&&!loading()&&!quick;
   if(lively&&now===next&&TEXT[id]){afterShow=null;wipe(wordsOf(next),1);return;}
   const enter=()=>{
     if(now)unwipe(wordsOf(now));
@@ -1215,7 +1659,7 @@ function show(id,key,render,after){
     next.getBoundingClientRect();
     requestAnimationFrame(()=>{next.classList.add('shown');replayVisible();const a=afterShow;afterShow=null;a?.();});
   };
-  if(!now){enter();return;}
+  if(!now||quick){enter();return;}
   const ms=lively?wipe(wordsOf(now),0):0,text=lively&&TEXT[now.id];
   if(!text)now.classList.add('leaving');
   leaveT=setTimeout(enter,text?ms:200);
@@ -1232,7 +1676,7 @@ function introLeave(){
   introT.push(setTimeout(()=>{$('#project').classList.remove('intro');introT.push(setTimeout(introEnd,60));},620));
 }
 function intro(p){
-  introEnd();if(loading())return;
+  introEnd();if(loading()||swift)return;
   const words=pintro.firstElementChild.children;unwipe(words);fillP(pintro.firstElementChild,p);
   $('#project').classList.add('intro');pintro.className='on';pintro.getBoundingClientRect();
   pintro.classList.add('in');
@@ -1241,12 +1685,14 @@ function intro(p){
 }
 pintro.addEventListener('click',introLeave);
 async function route(){
-  const n=++routeN;
+  const n=++routeN,here=location.hash||'#';
+  if(!history.state||!('from' in history.state))history.replaceState({from:lastH},'');
+  lastH=here;
   let h0=location.hash.slice(1);try{h0=decodeURIComponent(h0);}catch(e){}
   const h={'':'index',projects:'index',overview:'gallery',infos:'about'}[h0]??h0;
   const pm=h.match(/^p\/([^/]+)(?:\/(.+))?$/);
   if(pm){
-    const p=ALL.find(x=>x.slug===pm[1]);if(!p){history.replaceState(null,'','#');route();return;}
+    const p=ALL.find(x=>x.slug===pm[1]);if(!p){swap('#');route();return;}
     CARD.set('away');
     if(!p.filmKnown){await ensureFilm(p);if(n!==routeN)return;}
     const sub=pm[2],num=+sub;
@@ -1285,8 +1731,8 @@ addEventListener('keydown',e=>{
 });
 /* a click on the blur round the infos closes them */
 $('#pveil').addEventListener('click',()=>texting(false));
-stage.addEventListener('click',e=>{
-  const pr=$('#project');
+$('#project').addEventListener('click',e=>{
+  if(!e.target.closest('.stage'))return;const pr=$('#project');
   if(pr.classList.contains('texting')&&!e.target.closest('#ptext')){texting(false);e.stopPropagation();}
 },true);
 load();
