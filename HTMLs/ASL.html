@@ -68,7 +68,9 @@ main{max-width:760px;margin:0 auto;padding:8px 20px calc(120px + var(--sb))}
 
 /* video */
 .yv{position:absolute;inset:0;overflow:hidden;background:#fff}
-.yv iframe{position:absolute;left:50%;top:50%;height:124%;transform:translate(-50%,-50%);border:0;pointer-events:none}
+.yv iframe{position:absolute;left:50%;top:50%;height:136%;transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity .25s}
+.yv.live iframe{opacity:1}
+.yv{pointer-events:none;user-select:none;-webkit-user-select:none}
 .yv::after{content:"";position:absolute;inset:0}
 
 /* bottom bar */
@@ -270,19 +272,25 @@ const PV={autoplay:1,mute:1,controls:0,disablekb:1,fs:0,rel:0,modestbranding:1,i
 let minis=[],apiReady=false,pend=[],ytFailed=false;
 let yt=null,ytReady=false,ytQueue=null,onYtEnd=null,cur=-1;
 let speed=1,playing=false,cards=[],timers=[];
+let liveT=new Map();
+function live(p,s){try{const b=p.getIframe().closest(".yv");if(!b)return;clearTimeout(liveT.get(b));
+  if(s===1)liveT.set(b,setTimeout(()=>b.classList.add("live","seen"),350));else if(s!==3||!b.classList.contains("live"))b.classList.remove("live")}catch(e){}}
+setInterval(()=>{for(const p of [...minis,yt]){try{if(!p||!p.getDuration)continue;const d=p.getDuration(),c=p.getCurrentTime();
+  if(d>0&&c>d-0.25&&p.getPlayerState()===1&&!(p===yt&&onYtEnd))p.seekTo(0,true)}catch(e){}}},100);
 function fit(p){try{const f=p.getIframe();const r=()=>{f.style.width=(f.offsetHeight*16/9)+"px"};r();new ResizeObserver(r).observe(f.parentNode)}catch(e){}}
 function mini(el,c,fail){
   const make=()=>{const p=new YT.Player(el,{videoId:c.vid,playerVars:PV,events:{
     onReady:e=>{fit(e.target);e.target.mute();e.target.setPlaybackRate(speed);e.target.playVideo()},
-    onStateChange:e=>{if(e.data===1)e.target.setPlaybackRate(speed);if(e.data===0){e.target.seekTo(0);e.target.playVideo()}},
+    onStateChange:e=>{live(e.target,e.data);if(e.data===1)e.target.setPlaybackRate(speed);if(e.data===0||e.data===2){if(e.data===0)e.target.seekTo(0,true);e.target.playVideo()}},
     onError:()=>{c.vidBad=true;fail()}}});minis.push(p)};
   if(apiReady)make();else pend.push(make);
+  const box=el.parentNode;setTimeout(()=>{if(box&&box.isConnected&&!box.classList.contains("seen")&&c.draw)fail()},9000);
 }
 window.onYouTubeIframeAPIReady=()=>{
   apiReady=true;pend.forEach(f=>f());pend=[];
   yt=new YT.Player("yt",{playerVars:PV,events:{
     onReady:()=>{fit(yt);ytReady=true;if(ytQueue){const q=ytQueue;ytQueue=null;loadVid(q)}},
-    onStateChange:e=>{if(e.data===1)yt.setPlaybackRate(speed);if(e.data===0){if(onYtEnd)onYtEnd();else{yt.seekTo(0);yt.playVideo()}}},
+    onStateChange:e=>{live(yt,e.data);if(e.data===1)yt.setPlaybackRate(speed);if(e.data===2&&!onYtEnd)yt.playVideo();if(e.data===0){if(onYtEnd)onYtEnd();else{yt.seekTo(0);yt.playVideo()}}},
     onError:()=>{const c=cards[cur];if(c){c.vidBad=true;showImages(c,!playing)}if(playing&&onYtEnd)onYtEnd()}}});
 };
 if(location.protocol==="file:")ytFailed=true;
