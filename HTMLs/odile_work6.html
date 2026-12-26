@@ -44,7 +44,7 @@ DATA.catch(()=>{});
      ONE GRID, on every page — read off the mockups (2000 wide: a margin of
      14, five columns of 328, 83 apart, which comes to 1986 exactly) and
      scaled to the window:
-       c1       the margin column: a project's title, Previous, Projects
+       c1       the margin column: a project's title, Previous, Back
        c2 – c4  the frame's width: a project's pictures three across, its
                 film, the Index's columns, the card, an enlarged picture
        c5       the right edge: the year, Next, infos
@@ -170,6 +170,7 @@ DATA.catch(()=>{});
   .side{position:fixed;left:0;right:0;top:50%;z-index:30;padding:0 var(--m);display:flex;justify-content:space-between;
     line-height:1;pointer-events:none;translate:0 -50%;}
   .side>*{pointer-events:auto;}
+  .yr{display:none;}   /* on a phone, the year is in the bar */
   #project.texting #pnav>*{pointer-events:none;}
 
   /* ── INDEX (home) — the rows in the frame's middle (the name on its top line
@@ -187,10 +188,11 @@ DATA.catch(()=>{});
   #rows.hovering .line.near{opacity:var(--mute);}
   #rows.hovering .line.lit{opacity:1;}
   /* the project under the pointer: its thumbnail in the frame, under the rows */
-  #preview{position:fixed;left:var(--c2);top:var(--top);width:var(--fw);height:var(--fh);z-index:58;pointer-events:none;}
+  #preview{position:fixed;left:var(--c2);top:var(--top);width:var(--fw);height:var(--fh);z-index:56;pointer-events:none;}
   #preview>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .45s var(--ease);}
   #preview>.in{opacity:1;}
   #preview>.out{opacity:0!important;}
+  #preview.quit>*{transition:opacity .18s ease;}   /* its project is being opened */
 
   /* ── A PROJECT'S GRID — three columns (c2–c4), a gap apart, centred. Every
      picture takes its column's full width at its own proportions, rows hung
@@ -251,8 +253,9 @@ DATA.catch(()=>{});
      screen, holds, then goes up to its place as the white lifts ── */
   #pintro{display:none;cursor:pointer;}
   #pintro.on{display:contents;}
-  #pintro::before{content:"";position:fixed;inset:0;z-index:57;background:#fff;opacity:0;transition:opacity .3s var(--ease);}
+  #pintro::before{content:"";position:fixed;inset:0;z-index:57;background:#fff;opacity:0;transition:opacity .18s ease-out;}
   #pintro.in::before{opacity:1;}
+  #pintro.flat::before{transition:none;}   /* over a page already white: nothing of the pictures shows through */
   #pintro .line{position:fixed;z-index:57;left:0;right:0;top:calc(50% - var(--fs) / 2);}
   #pintro.go{pointer-events:none;}
   #pintro.go::before{opacity:0;transition:opacity .5s cubic-bezier(.5,0,.2,1) .08s;}
@@ -261,19 +264,26 @@ DATA.catch(()=>{});
 
   /* ── ENLARGED — a picture grows out of its place to the frame as the page
      whitens behind it ── */
-  #lb{position:fixed;inset:0;z-index:50;pointer-events:none;}
+  /* (#lb itself makes no layer: its words are in negative over the page as well as over the picture) */
+  #lb{display:contents;pointer-events:none;}
+  #lb .pic{position:fixed;inset:0;z-index:50;}
   #lb:not(.open) *{pointer-events:none!important;}
   #lb .veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s var(--ease);cursor:zoom-out;}
-  #lb.open{pointer-events:auto;touch-action:none;}
+  #lb.open{pointer-events:auto;}
+  #lb.open .pic,#lb.open .bar,#lb.open .side{touch-action:none;}
   #lb.open .veil{opacity:1;}
   #lb .fig{position:fixed;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;cursor:e-resize;}
   #lb .fig.back{cursor:w-resize;}
   #lb .fig.solo{cursor:zoom-out;}
-  #lb .fig img,#lb .fig video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+  #lb .fig img,#lb .fig video,#lb .fig canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
   #lb .fig .hi{opacity:0;transition:opacity .5s ease;}
   #lb .fig .hi.in{opacity:1;}
-  #lb .tline,#lb .bar,#lb .side{opacity:0;transition:opacity .35s var(--ease);z-index:2;}
-  #lb.open .tline,#lb.open .bar,#lb.open .side{opacity:1;transition:none;}
+  #lb .fig .hi.wait{opacity:0;}
+  /* its words, over the page's own: those that say the same take their place, exactly there, for as long
+     as it is out (.lbing) — two copies at once, in negative, would cancel each other */
+  #lb .tline,#lb .bar,#lb .side{visibility:hidden;z-index:52;}
+  #lb.words .tline,#lb.words .bar,#lb.words .side{visibility:visible;}
+  html.lbing .view .tline,html.lbing .view .side,html.lbing .view .yr,html.lbing #hoverlabel{opacity:0;}
 
   /* ── THE CARD — in place of About: a card left in the Index's corner. Taken
      out, it comes to the middle as the page blurs behind it, and leans a
@@ -322,7 +332,11 @@ DATA.catch(()=>{});
     .side{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
     .side>*{pointer-events:none;}
     .line.pl{grid-template-columns:minmax(0,1fr) auto;}
-    .line.pl>span:nth-child(2),.line.pl>span:nth-child(3){display:none;}
+    .line.pl>span:nth-child(2),.line.pl>span:nth-child(3),.tline .line.pl>span:nth-child(4){display:none;}
+    /* a project: its title and, across from it, Back (Close, on a picture); its year down in the bar */
+    .tline .line.pl{padding-right:calc(var(--m) + 5.5em);}
+    .yr{display:block;}
+    #pctl>.s1,#lbctl>.s1{position:fixed;top:calc(var(--m) + env(safe-area-inset-top));right:var(--m);}
     .line.ix{grid-template-columns:minmax(0,1fr) auto;width:auto;margin:0 var(--m);height:40px;}
     .line.ix>span:nth-child(2),.line.ix>span:nth-child(3){display:none;}
     #rows .head{height:auto;margin-bottom:1em;}
@@ -340,10 +354,10 @@ DATA.catch(()=>{});
     .pl.scrub .pbar{--k:3;}
     /* a finger held on the Index: the thumbnails under it */
     #preview{top:0;height:100%;padding:0;}
-    #lb{overflow:hidden;}
+    #lb .pic{overflow:hidden;}
     #lb .fig{position:absolute;cursor:default;transition:none;}
     #lb .fig.aside{pointer-events:none;}
-    #lb .tline,#lb.open .tline,#lb .bar,#lb.open .bar{transition:opacity .25s ease;}
+    #lb .tline,#lb .bar{transition:opacity .25s ease;}
     #lb.bare .tline,#lb.bare .bar{opacity:0;pointer-events:none;}
     #lb.bare .bar>*{pointer-events:none;}
     #card .lk::after{content:"";position:absolute;inset:-6px -14px;}
@@ -369,6 +383,7 @@ DATA.catch(()=>{});
     #project.filmed .stage{padding:0;}
     .film video{--h:100svh;}
     .mason{grid-template-columns:repeat(2,minmax(0,1fr));}
+    #pctl>.s1,#lbctl>.s1{right:max(var(--m),env(safe-area-inset-right));}
     .bar,.tline .line{padding-left:max(var(--m),env(safe-area-inset-left));padding-right:max(var(--m),env(safe-area-inset-right));}
     #ptext{max-height:86svh;}
   }
@@ -485,7 +500,7 @@ DATA.catch(()=>{});
   <!-- not id="gallery": the browser would scroll to it when the address becomes #gallery -->
   <section class="view" id="wall" aria-label="Gallery">
     <div class="rise"><div id="ovGrid"></div></div>
-    <div class="bar"><a class="w cap hl s1" href="#">Projects</a></div>
+    <div class="bar"><a class="w cap hl s1" href="#">Back</a></div>
   </section>
   <section class="view" id="project" aria-label="Project">
     <div class="stage rise" id="stage"></div>
@@ -513,7 +528,7 @@ DATA.catch(()=>{});
 </div>
 
 <div id="lb" aria-hidden="true">
-  <div class="veil"></div>
+  <div class="pic"><div class="veil"></div></div>
   <div class="tline" id="lbline"><div class="line pl tc"><span></span><span></span><span></span><span></span></div></div>
   <div class="side" id="lbnav"></div>
   <div class="bar" id="lbctl"></div>
@@ -846,11 +861,16 @@ function say(line,set,o){
   if(set)line._said=true;
   if(ms)line._t=setTimeout(then,ms);else then();
 }
-/* buttons drawn again: only the ones that were not there are written */
+/* buttons drawn again: those already there stay (and go on with what they were doing), only the others are written */
 function redraw(box,html,o){
-  const had=new Set([...box.children].map(e=>e.textContent));
-  box.innerHTML=html;wipe([...box.children].filter(e=>!had.has(e.textContent)),1,o);
+  const old=[...box.children],t=document.createElement('div'),fresh=[];t.innerHTML=html;
+  box.replaceChildren(...[...t.children].map(e=>{
+    const k=old.findIndex(x=>x.tagName===e.tagName&&x.id===e.id&&x.textContent===e.textContent);
+    if(k<0){fresh.push(e);return e;}
+    const x=old.splice(k,1)[0];x.className=e.className+(x._w?' wipe':'');if(e.hasAttribute('href'))x.setAttribute('href',e.getAttribute('href'));return x;}));
+  wipe(fresh,1,o);
 }
+const yearOf=p=>p.apart?'':`<span class="cap yr">${T(or(p.year))}</span>`;
 
 /* ── THE LINE — title · client · discipline · year ── */
 function fill(lineEl,a,b,c,d=''){const s=lineEl.children;s[0].innerHTML=T(a);s[1].innerHTML=T(b);s[2].innerHTML=T(c);if(s[3])s[3].innerHTML=T(d);}
@@ -871,7 +891,7 @@ function build(){
   const prev=$('#preview');let curI=-1;
   const clearPrev=()=>[...prev.children].forEach(c=>{c.classList.add('out');setTimeout(()=>{unload(c);c.remove();},500);});
   const focus=i=>{
-    if(i===curI||!IX[i]||state.view!=='home')return;curI=i;
+    if(i===curI||!IX[i]||state.view!=='home')return;curI=i;prev.classList.remove('quit');
     rows.classList.add('hovering');
     rows.querySelectorAll('a.line').forEach((r,k)=>{r.classList.toggle('lit',k===i);r.classList.toggle('near',k!==i&&Math.abs(k-i)<=2);});
     warm(IX[i]);
@@ -1206,23 +1226,24 @@ const PG={x:0,run:null,side:{},t:0,w:()=>innerWidth+24,
 }
 /* the infos open over the faded page; Previous and Next step out of the way */
 function texting(on){$('#project').classList.toggle('texting',on);ctl();wipe(infoText(),on);wipe([...pnav.children],!on);}
-/* the bar, on the grid: Projects (c1) · Sound (c2) · Full Screen (the middle) · Stills or Film (c4's right edge) · infos (the margin) */
+/* the bar, on the grid: Back (c1) · Sound (c2) · Full Screen (the middle) · Stills or Film (c4's right edge) · infos (the margin) */
 function ctl(){
   const p=cur,open=$('#project').classList.contains('texting');
-  let h=`<a class="hl cap s1" href="#">Projects</a>`;
+  let h=`${yearOf(p)}<a class="hl cap s1" href="${from}">Back</a>`;
   if(stageSolo())h+=`<button class="hl cap s2" id="tSnd">Sound ${sound?'On':'Off'}</button>`;
   if(mode==='film')h+=`<button class="hl cap s3" id="tFs">Full Screen</button>`;
   if(p.film)h+=mode==='film'?(p.stills.length?`<a class="hl cap s4" href="${p.base}/stills">Stills</a>`:''):`<a class="hl cap s4" href="${p.base}">Film</a>`;
   if(p.desc.length||p.credits.length||p.link)h+=`<button class="hl cap s5" id="tTxt">${open?'[−]':'[+]'} infos</button>`;
   redraw(pctl,h);
-  $('#tTxt')?.addEventListener('click',()=>texting(!open));
-  $('#tSnd')?.addEventListener('click',()=>setSound(!sound));
-  $('#tFs')?.addEventListener('click',()=>{const v=stage.querySelector('.film video');if(!v)return;
+  const on=(q,f)=>{const b=$(q);if(b)b.onclick=f;};
+  on('#tTxt',()=>texting(!open));
+  on('#tSnd',()=>setSound(!sound));
+  on('#tFs',()=>{const v=stage.querySelector('.film video');if(!v)return;
     if(v.requestFullscreen)v.requestFullscreen().catch(()=>{});else v.webkitEnterFullscreen?.();});
 }
 
 /* ── ENLARGED ── */
-const lb=$('#lb');const lbFig=()=>[...lb.querySelectorAll('.fig:not(.aside)')].pop()||null;let LB=null;   // {p, list, i, grid, back}
+const lb=$('#lb'),lbx=$('#lb .pic');const lbFig=()=>[...lb.querySelectorAll('.fig:not(.aside)')].pop()||null;let LB=null;   // {p, list, i, grid, back}
 /* an enlarged picture fills the frame, as a film does */
 function lbRect(m){
   const g=GRID(),mw=g.phone?g.W:g.fw,mh=g.fh;
@@ -1239,19 +1260,31 @@ function lbFill(){
   const gp=p.isGal?G.items[i].p:null;
   const who=gp||p,first=!LB.up;LB.up=true;
   if(first){clearTimeout(line._t);line._said=null;}
-  if(first||line._p!==who){line._p=who;say(line,()=>fillP(line,who),{delay:first?160:0});}
+  const steady=first&&LB.steady;
+  if(steady){unwipe(line.children);fillP(line,who);line._p=who;line._said=true;}
+  else if(first||line._p!==who){line._p=who;say(line,()=>fillP(line,who),{delay:first?160:0});}
   /* the bar on the same columns: Close · Sound · View Project (to the margin) */
-  let h=`<button class="hl cap s1" id="lClose">Close</button>`;
+  let h=`${yearOf(who)}<button class="hl cap s1" id="lClose">Close</button>`;
   if(m.video)h+=`<button class="hl cap s2" id="lSnd">Sound ${sound?'On':'Off'}</button>`;
   if(PHONE.matches&&list.length>1&&!gp)h+=`<span class="cap s5">${i+1} / ${list.length}</span>`;
   if(gp)h+=`<a class="hl cap s5" href="${gp.base}">View Project</a>`;
   if(first){$('#lbctl').innerHTML='';$('#lbnav').innerHTML='';}
   redraw($('#lbctl'),h,{delay:first?160:0});
   redraw($('#lbnav'),list.length>1||!p.isGal?`<button class="hl cap" id="lPrev">Previous</button><button class="hl cap" id="lNext">Next</button>`:'',{delay:first?160:0});
-  $('#lClose').addEventListener('click',()=>{if(LB)up(LB.back);});
-  $('#lSnd')?.addEventListener('click',()=>setSound(!sound));
-  $('#lPrev')?.addEventListener('click',()=>lbStep(-1));
-  $('#lNext')?.addEventListener('click',()=>lbStep(1));
+  if(steady)unwipe([...$('#lbnav').children,...lb.querySelectorAll('.yr')]);
+  const on=(q,f)=>{const b=$(q);if(b)b.onclick=f;};
+  on('#lClose',()=>{if(LB)up(LB.back);});
+  on('#lSnd',()=>setSound(!sound));
+  on('#lPrev',()=>lbStep(-1));
+  on('#lNext',()=>lbStep(1));
+}
+const lbWords=()=>[...$('#lbline .line').children,...$('#lbctl').children,...$('#lbnav').children];
+/* the page's own buttons, which the enlarged picture's take the place of */
+const under=()=>[...document.querySelectorAll('.view.on .bar>*:not(.yr)')];
+/* the picture's place on the page, brought into the window while the page is hidden */
+function bring(t){
+  if(!t)return;const im=t.querySelector('img');if(im)im.loading='eager';
+  const r=t.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)t.scrollIntoView({block:'center'});
 }
 /* aside: a neighbour's, silent and waiting (a phone); lbWake() gives it its voice when it comes to the middle */
 function lbWake(fig){
@@ -1260,8 +1293,21 @@ function lbWake(fig){
 }
 function figFor(m,thumbImg,aside){
   const fig=document.createElement('div');fig.className='fig';
-  if(thumbImg&&thumbImg.tagName==='IMG'){const lo=new Image();lo.src=thumbImg.currentSrc||thumbImg.src;fig.appendChild(lo);}
+  /* under it, what its place on the page shows: the picture, smaller, or the video at the moment it was at */
+  let lo=null,t0=0;
+  if(thumbImg?.tagName==='IMG'){lo=new Image();lo.src=thumbImg.currentSrc||thumbImg.src;}
+  else if(thumbImg?.tagName==='VIDEO'){
+    if(thumbImg.readyState>1&&thumbImg.videoWidth){lo=document.createElement('canvas');const k=Math.min(1,1000/thumbImg.videoWidth);
+      lo.width=thumbImg.videoWidth*k;lo.height=thumbImg.videoHeight*k;lo.getContext('2d').drawImage(thumbImg,0,0,lo.width,lo.height);
+      if(!loud(m))t0=thumbImg.currentTime;}
+    else if(poster(m.url)){lo=new Image();lo.src=poster(m.url);}
+  }
+  if(lo)fig.appendChild(lo);
   const hi=mediaEl(m,LB_W(),true);hi.classList.add('hi');fig._m=m;
+  if(lo&&hi.tagName==='VIDEO'){
+    hi.removeAttribute('poster');hi.classList.add('wait');
+    hi.addEventListener('loadedmetadata',()=>{if(t0)hi.currentTime=t0;hi.addEventListener(t0?'seeked':'loadeddata',()=>hi.classList.remove('wait'),{once:true});},{once:true});
+  }
   if(hi.tagName==='VIDEO')io.unobserve(hi);
   fig.appendChild(hi);
   if(aside)fig.classList.add('aside');else lbWake(fig);
@@ -1275,14 +1321,14 @@ function figFor(m,thumbImg,aside){
 function lbOpen(p,grid,i,back,find){
   const list=p.stills;i=Math.max(0,Math.min(i,list.length-1));const m=list[i];if(!m)return;
   if(LB&&LB.p===p){
-    if(LB.wait){LB.wait=false;tileOf(LB.i)?.classList.add('away');
+    if(LB.wait){LB.wait=false;const w=tileOf(LB.i);bring(w);w?.classList.add('away');
       const v=lbFig()?.querySelector('video');sound=!!v&&!v.muted;lbFill();LX.ready();return;}
     if(LB.i!==i){LB.i=i;lbShow();}return;}
-  if(LB)lbClose(true);
-  LB={p,list,i,grid,back,find};
+  lbClose(true);
+  LB={p,list,i,grid,back,find,steady:state.view==='project'&&cur===p&&!loading()&&!$('#plabel .line').firstElementChild._w};
   document.querySelectorAll('.view.on video').forEach(v=>v.pause());
   const t=tileOf(i),r1=lbRect(m);
-  const fig=figFor(m,t?.querySelector('img'));lb.appendChild(fig);place(fig,r1);
+  const fig=figFor(m,t?.querySelector('img,video'));lbx.appendChild(fig);place(fig,r1);
   const r0=t?.getBoundingClientRect();
   if(r0&&r0.bottom>0&&r0.top<innerHeight){
     fig.style.transition='none';
@@ -1290,7 +1336,8 @@ function lbOpen(p,grid,i,back,find){
     t.classList.add('away');
   }else{fig.style.transition='none';fig.style.opacity=0;}
   fig.getBoundingClientRect();
-  lbFill();lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.documentElement.classList.add('locked');
+  lbFill();if(!loading())wipe(under(),0);
+  document.documentElement.classList.add('lbing');lb.classList.add('open','words');lb.setAttribute('aria-hidden','false');document.documentElement.classList.add('locked');
   requestAnimationFrame(()=>{fig.style.transition=PHONE.matches?'transform .5s cubic-bezier(.32,.72,0,1),opacity .3s ease':'transform .8s var(--ease),opacity .45s ease';place(fig,r1);fig.style.opacity=1;});
   LX.reset();LX.ready(550);
 }
@@ -1312,10 +1359,10 @@ async function lbCross(q,d,axis){
 function lbShow(d=0,axis='x'){
   LX.reset();LX.ready(650);
   const old=[...lb.querySelectorAll('.fig')];const m=LB.list[LB.i];
-  unaway();tileOf(LB.i)?.classList.add('away');
-  const r=lbRect(m),fig=figFor(m,tileOf(LB.i)?.querySelector('img'));place(fig,r);
+  unaway();const t=LB.wait?null:tileOf(LB.i);if(!LB.p.isGal)bring(t);t?.classList.add('away');
+  const r=lbRect(m),fig=figFor(m,t?.querySelector('img,video'));place(fig,r);
   const k=Math.min(innerWidth,innerHeight)*.06*d,dx=axis==='x'?k:0,dy=axis==='y'?k:0;
-  fig.style.opacity=0;fig.style.transform=`translate(${r.x+dx}px,${r.y+dy}px)`;lb.appendChild(fig);fig.getBoundingClientRect();
+  fig.style.opacity=0;fig.style.transform=`translate(${r.x+dx}px,${r.y+dy}px)`;lbx.appendChild(fig);fig.getBoundingClientRect();
   fig.style.transition='opacity .45s var(--ease),transform .6s var(--ease)';
   requestAnimationFrame(()=>{fig.style.opacity=1;fig.style.transform=`translate(${r.x}px,${r.y}px)`;});
   old.forEach(o=>{const ox=parseFloat(o.style.transform.match(/translate\(([-\d.]+)px/)?.[1]||0),oy=parseFloat(o.style.transform.match(/,\s*([-\d.]+)px\)/)?.[1]||0);
@@ -1323,20 +1370,43 @@ function lbShow(d=0,axis='x'){
   lbFill();
   const nx=LB.list[LB.i+1]||(LB.p.isGal?LB.list[0]:nextOf(LB.p)?.stills[0]);if(nx&&!nx.video){const im=new Image();im.src=sized(nx.url,LB_W());}
 }
+/* it goes back to its place, and leaves only once what is there shows the same thing; the title, Previous,
+   Next and the year, which the page has too, stay still from one to the other. LC(): done at once */
+let LC=null;
 function lbClose(now){
+  if(LC&&(LB||now))LC();
   if(!LB)return;
   LX.reset();
-  const figs=[...lb.querySelectorAll('.fig')],fig=lbFig(),t=tileOf(LB.i);LB=null;
-  wipe([...$('#lbline .line').children,...$('#lbctl').children,...$('#lbnav').children],0);
-  lb.classList.remove('open','bare');lb.querySelector('.veil').style.cssText='';lb.setAttribute('aria-hidden','true');document.documentElement.classList.remove('locked');
-  const done=()=>{figs.forEach(f=>{unload(f);f.remove();});unaway();galRender();
+  const at=LB,html=document.documentElement,figs=[...lb.querySelectorAll('.fig')],fig=lbFig(),t=at.wait?null:tileOf(at.i),el=t?.querySelector('img,video');
+  const same=!at.wait&&!at.p.isGal&&state.view==='project'&&cur===at.p&&!lb.classList.contains('bare');
+  if(!now&&!at.p.isGal)bring(t);
+  const fv=fig?.querySelector('video');
+  if(fv&&!now){fv.pause();if(el?.tagName==='VIDEO'&&el.getAttribute('src')&&fv.readyState)el.currentTime=fv.currentTime;}
+  LB=null;let T=0;
+  lb.classList.remove('open');lb.querySelector('.veil').style.cssText='';lb.setAttribute('aria-hidden','true');html.classList.remove('locked');
+  const end=()=>{
+    clearTimeout(T);LC=null;lb.classList.remove('words','bare');html.classList.remove('lbing');
+    figs.forEach(f=>{unload(f);f.remove();});unaway();galRender();
     const sv=stageSolo();if(sv){sound=aloud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur)ctl();};
-  if(now||!fig){done();return;}
-  const r0=t?.getBoundingClientRect(),w=parseFloat(fig.style.width),h=parseFloat(fig.style.height);
-  fig.style.transition=PHONE.matches?'transform .42s cubic-bezier(.32,.72,0,1),opacity .3s ease':'transform .65s var(--ease),opacity .45s ease';
-  if(r0&&r0.bottom>0&&r0.top<innerHeight)fig.style.transform=`translate(${r0.left}px,${r0.top}px) scale(${r0.width/w},${r0.height/h})`;
-  else fig.style.opacity=0;
-  setTimeout(done,660);
+  if(now||!fig){unwipe(under());end();return;}
+  LC=end;
+  if(same){wipe([...$('#lbctl').children].filter(e=>!e.classList.contains('yr')),0);wipe(under(),1,{delay:140});}
+  else{
+    if(lb.classList.contains('bare'))lb.classList.remove('words');else wipe(lbWords(),0);
+    html.classList.remove('lbing');
+    if(!at.wait)wipe(state.view==='project'?wordsOf($('#project')):under(),1,{delay:140});}
+  const r0=t?.getBoundingClientRect(),w=parseFloat(fig.style.width),h=parseFloat(fig.style.height),phone=PHONE.matches;
+  fig.style.transition=phone?'transform .42s cubic-bezier(.32,.72,0,1),opacity .3s ease':'transform .65s var(--ease),opacity .45s ease';
+  if(!(r0&&r0.bottom>0&&r0.top<innerHeight)){fig.style.opacity=0;T=setTimeout(end,470);return;}
+  fig.style.transform=`translate(${r0.left}px,${r0.top}px) scale(${r0.width/w},${r0.height/h})`;
+  /* there: its place is shown under it as soon as it has its picture, and it melts into it */
+  let n=0;
+  const land=()=>{
+    if(el&&n++<20&&(!el.classList.contains('in')||el.seeking)){T=setTimeout(land,60);return;}
+    if(el){el.style.transition='none';el.getBoundingClientRect();}
+    unaway();fig.style.transition='opacity .16s linear';fig.style.opacity=0;
+    T=setTimeout(()=>{if(el)el.style.transition='';end();},180);};
+  T=setTimeout(land,phone?440:660);
 }
 addEventListener('resize',()=>{const f=LB&&lbFig();LX.reset();if(f){f._r=null;LX.ready(300);f.style.transition='none';place(f,lbRect(LB.list[LB.i]));}});
 lb.querySelector('.veil').addEventListener('click',()=>{if(LB)up(LB.back);});
@@ -1359,7 +1429,7 @@ const LX={x:0,px:0,py:0,z:1,run:null,side:{},nb:{},t:0,w:()=>innerWidth+24,
   },
   get(d){
     if(!LX.side[d]){const n=LX.of(d);if(!n)return null;
-      LX.nb[d]=n;const f=LX.side[d]=figFor(n.m,null,true);lb.insertBefore(f,$('#lbline'));LX.draw();}
+      LX.nb[d]=n;const f=LX.side[d]=figFor(n.m,null,true);lbx.appendChild(f);LX.draw();}
     return LX.side[d];},
   ready(ms=250){clearTimeout(LX.t);if(!PHONE.matches)return;
     LX.t=setTimeout(async()=>{const at=LB;if(!at||at.p.isGal&&at.list.length<2)return;
@@ -1646,7 +1716,7 @@ const CARD=(()=>{
 /* ── ROUTES ── # (the Index) · #about (the card out) · #gallery · #p/slug[/stills|/n]
    (#projects, #index, #overview, #infos — the old names — still lead somewhere)
    Views cross-fade (out .2s, in .5s); an enlarged piece opens over its grid */
-let state={view:null,key:null},routeN=0,leaveT=0,afterShow=null;
+let state={view:null,key:null},routeN=0,leaveT=0,afterShow=null,entering=false;
 /* the pages made of text: erased, then written — no fade */
 const TEXT={home:1};
 const wordsOf=v=>v.id!=='project'?v.querySelectorAll('.line>span,.w')
@@ -1666,9 +1736,9 @@ if(PHONE.matches)history.scrollRestoration='manual';
 /* the browser has already shown the way back, under the finger: no second movement */
 let swift=false;
 addEventListener('popstate',e=>{swift=!!e.hasUAVisualTransition;});
-document.addEventListener('click',e=>{if(PHONE.matches&&e.target.closest?.('#pctl a.s1')){e.preventDefault();up('#');}});
+document.addEventListener('click',e=>{if(PHONE.matches&&e.target.closest?.('#pctl a.s1')){e.preventDefault();up(from);}});
 function show(id,key,render,after){
-  if(state.view===id&&state.key===key){after?.();return;}
+  if(state.view===id&&state.key===key){if(entering)afterShow=after||null;else after?.();return;}
   /* back to the gallery from a project opened there: where you were; from anywhere else, somewhere new */
   if(state.view==='gallery'){G.pos=scrollY;G.left=id;}
   const back=state.view==='project'&&G.left==='project';
@@ -1676,13 +1746,16 @@ function show(id,key,render,after){
   document.body.dataset.view=id;
   hoverSay(null);PL?.unfocus();
   document.querySelectorAll('.hovering').forEach(g=>g.classList.remove('hovering'));G.hov=null;
-  const pv=$('#preview');unload(pv);pv.replaceChildren();
+  $('#preview').classList.add('quit');
   const now=document.querySelector('.view.on'),next=$('#'+(id==='gallery'?'wall':id));
   clearTimeout(leaveT);afterShow=after||null;
   const quick=swift;swift=false;
   const lively=now&&!CALM.matches&&!loading()&&!quick;
-  if(lively&&now===next&&TEXT[id]){afterShow=null;wipe(wordsOf(next),1);return;}
+  if(LC&&lively)wipe(lbWords(),0);
+  if(lively&&now===next&&TEXT[id]){afterShow=null;entering=false;wipe(wordsOf(next),1);return;}
+  entering=true;
   const enter=()=>{
+    LC?.();
     if(now)unwipe(wordsOf(now));
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('on','shown','leaving'));
     render?.();
@@ -1691,12 +1764,12 @@ function show(id,key,render,after){
     if(id==='gallery'){if(back&&G.pos!=null){scrollTo(0,G.pos);galRender();}else galLand();}
     else window.scrollTo(0,0);
     if(text){
-      afterShow=null;
+      afterShow=null;entering=false;
       wipe(wordsOf(next),1);next.getBoundingClientRect();next.classList.remove('still');return;
     }
     if(lively)wipe(wordsOf(next),1,{delay:60});
     next.getBoundingClientRect();
-    requestAnimationFrame(()=>{next.classList.add('shown');replayVisible();const a=afterShow;afterShow=null;a?.();});
+    requestAnimationFrame(()=>{next.classList.add('shown');replayVisible();const a=afterShow;afterShow=null;entering=false;a?.();});
   };
   if(!now||quick){enter();return;}
   const ms=lively?wipe(wordsOf(now),0):0,text=lively&&TEXT[now.id];
@@ -1712,12 +1785,13 @@ function introLeave(){
   const a=pintro.firstElementChild.getBoundingClientRect(),b=$('#plabel .line').getBoundingClientRect();
   pintro.style.setProperty('--dy',(b.top-a.top)+'px');pintro.classList.add('go');
   wipe([...pctl.children,...pnav.children],1,{delay:260});
-  introT.push(setTimeout(()=>{$('#project').classList.remove('intro');introT.push(setTimeout(introEnd,60));},620));
+  if(PHONE.matches)wipe([pintro.firstElementChild.children[3]],0);   // the year has its place at the bottom
+  introT.push(setTimeout(introEnd,620));   // the two lines change places at once: together, in negative, they would cancel each other
 }
-function intro(p){
+function intro(p,flat){
   introEnd();if(loading()||swift)return;
   const words=pintro.firstElementChild.children;unwipe(words);fillP(pintro.firstElementChild,p);
-  $('#project').classList.add('intro');pintro.className='on';pintro.getBoundingClientRect();
+  $('#project').classList.add('intro');pintro.className=flat?'on flat':'on';pintro.getBoundingClientRect();
   pintro.classList.add('in');
   wipe(words,1,{delay:100,ms:300});
   introT.push(setTimeout(introLeave,680));
@@ -1736,15 +1810,15 @@ async function route(){
     if(!p.filmKnown){await ensureFilm(p);if(n!==routeN)return;}
     const sub=pm[2],num=+sub;
     const m=p.film&&!sub?'film':'grid';
-    if(!(num>0))lbClose();
+    if(!(num>0))lbClose(swift);
     const fresh=state.view!=='project'||!String(state.key).startsWith(p.slug+'|');
     const say=fresh&&!(num>0),late=say&&TEXT[state.view];
     if(say&&!late)intro(p);else if(fresh)introEnd();
-    show('project',p.slug+'|'+m,()=>{if(late)intro(p);renderProject(p,m);},
+    show('project',p.slug+'|'+m,()=>{if(late)intro(p,true);renderProject(p,m);},
       num>0?()=>lbOpen(p,stage.querySelector('.mason'),num-1,p.film?`${p.base}/stills`:p.base):null);
     return;
   }
-  lbClose();
+  lbClose(swift);
   const v=h==='gallery'?'gallery':'index';
   from=v==='gallery'?'#gallery':'#';
   document.title=(v==='gallery'?'Gallery — ':'')+'ding';
@@ -1784,7 +1858,7 @@ load();
   setTimeout(()=>l.classList.add('bye'),T0);
   setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),1550);
     const v=document.querySelector('.view.on');
-    wipe(LB?[...$('#lbline .line').children,...$('#lbctl').children,...$('#lbnav').children]:v?wordsOf(v):[],1,{delay:320,ms:520});
+    wipe(LB?lbWords():v?wordsOf(v):[],1,{delay:320,ms:520});
     setTimeout(()=>CARD.flush(),420);
   },T0+150);
 })();
