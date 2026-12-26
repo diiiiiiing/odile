@@ -1142,9 +1142,11 @@ const PG={x:0,run:null,side:{},t:0,w:()=>innerWidth+24,
       const calm=()=>cur===p&&state.view==='project'&&!LB&&!PG.run&&!PG.x&&!$('#project').classList.contains('texting');
       if(!calm())return;PG.get(1);PG.get(-1);
       if(!recall('w6-slid').done&&!PG.hinted){PG.hinted=true;
-        PG.t=setTimeout(()=>{if(calm())PG.settle(-1500,95);},900);}
+        PG.t=setTimeout(()=>{if(calm()){PG.level();PG.settle(-1500,95);}},900);}
     },ms);
   },
+  /* the neighbours come in by their top, wherever this page has been scrolled to */
+  level(){const y=scrollY;for(const d in PG.side){const b=PG.side[d];if(!b.style.top)b.style.top=y+'px';}},
   draw(){
     const w=PG.w(),t=x=>`translate3d(${x.toFixed(2)}px,0,0)`;
     if(PG.x||PG.run){stage.style.transition='none';stage.style.transform=t(PG.x);}else stage.style.transform=stage.style.transition='';
@@ -1157,8 +1159,10 @@ const PG={x:0,run:null,side:{},t:0,w:()=>innerWidth+24,
   turn(d){
     const box=PG.side[d],old=stage,y=scrollY;
     old.querySelectorAll('video').forEach(v=>{v.muted=true;v._held=false;});
-    old.removeAttribute('id');old.className='stage ghost';old.style.top=-y+'px';old.style.opacity='';
-    const y1=-parseFloat(box.style.top||0);box.style.top='';
+    /* the window goes to where the neighbour is seen, and the others move by as much: nothing jumps */
+    const y1=Math.max(0,y-parseFloat(box.style.top||0));box.style.top='';
+    for(const k in PG.side){const b=PG.side[k];if(b!==box)b.style.top=parseFloat(b.style.top||0)+y1-y+'px';}
+    old.removeAttribute('id');old.className='stage ghost';old.style.top=y1-y+'px';old.style.opacity='';
     box.id='stage';box.className='stage rise';stage=box;PG.side=shift(PG.side,d,old,PG.drop);
     scrollTo(0,y1);PG.x+=d*PG.w();
     cur=box._p;mode=box._m;state.key=cur.slug+'|'+mode;swap(cur.base+(cur.film&&mode==='grid'?'/stills':''));
@@ -1178,6 +1182,7 @@ const PG={x:0,run:null,side:{},t:0,w:()=>innerWidth+24,
       base=PG.run?PG.run.stop():0;if(PG.run)PG.x=base;PG.run=null;clearTimeout(PG.t);return true;},
     still:()=>{if(PG.x)PG.settle(0);else PG.ready(250);},
     lock:g=>{
+      LC?.();   // a picture still on its way back is in its place at once, and goes with the page
       if(g.axis==='y'){
         if(PG.x)PG.settle(0);
         if(mode!=='film'){PG.ready(400);return false;}
@@ -1185,7 +1190,7 @@ const PG={x:0,run:null,side:{},t:0,w:()=>innerWidth+24,
         sheet=ptext.offsetHeight;stage.style.transition='none';return true;
       }
       if(IX.length<2)return false;
-      PG.get(1);PG.get(-1);
+      PG.get(1);PG.get(-1);PG.level();
       for(const d in PG.side)PG.side[d].querySelectorAll('.film video').forEach(v=>v.play().catch(()=>{}));
       return true;},
     move:g=>{
@@ -1339,7 +1344,7 @@ function lbOpen(p,grid,i,back,find){
   lbFill();if(!loading())wipe(under(),0);
   document.documentElement.classList.add('lbing');lb.classList.add('open','words');lb.setAttribute('aria-hidden','false');document.documentElement.classList.add('locked');
   requestAnimationFrame(()=>{fig.style.transition=PHONE.matches?'transform .5s cubic-bezier(.32,.72,0,1),opacity .3s ease':'transform .8s var(--ease),opacity .45s ease';place(fig,r1);fig.style.opacity=1;});
-  LX.reset();LX.ready(550);
+  LX.reset();LX.ready(550);PG.hinted=true;   // (whoever has opened a picture finds out by themselves that things slide)
 }
 /* past a project's last picture comes the next project's first (the gallery goes round on itself) */
 function lbStep(d,axis='x'){
@@ -1387,9 +1392,9 @@ function lbClose(now){
   const end=()=>{
     clearTimeout(T);LC=null;lb.classList.remove('words','bare');html.classList.remove('lbing');
     figs.forEach(f=>{unload(f);f.remove();});unaway();galRender();
-    const sv=stageSolo();if(sv){sound=aloud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur)ctl();};
+    const sv=stageSolo();if(sv){sound=aloud(sv._m);sv.muted=!sound;}replayVisible();if(state.view==='project'&&cur){ctl();if(!LB)PG.ready(250);}};
   if(now||!fig){unwipe(under());end();return;}
-  LC=end;
+  LC=end;end.y=scrollY;
   if(same){wipe([...$('#lbctl').children].filter(e=>!e.classList.contains('yr')),0);wipe(under(),1,{delay:140});}
   else{
     if(lb.classList.contains('bare'))lb.classList.remove('words');else wipe(lbWords(),0);
@@ -1408,6 +1413,8 @@ function lbClose(now){
     T=setTimeout(()=>{if(el)el.style.transition='';end();},180);};
   T=setTimeout(land,phone?440:660);
 }
+/* the page scrolled while it goes back: it is in its place at once, and scrolls with it */
+addEventListener('scroll',()=>{if(LC&&Math.abs(scrollY-LC.y)>1)LC();},{passive:true});
 addEventListener('resize',()=>{const f=LB&&lbFig();LX.reset();if(f){f._r=null;LX.ready(300);f.style.transition='none';place(f,lbRect(LB.list[LB.i]));}});
 lb.querySelector('.veil').addEventListener('click',()=>{if(LB)up(LB.back);});
 /* ── ENLARGED, BY THE FINGER (a phone) ── as in Photos: the next picture is
